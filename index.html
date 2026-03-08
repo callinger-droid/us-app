@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Us"/>
+<meta name="theme-color" content="#090606"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="icon" type="image/svg+xml" href="icon.svg"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
+<title>Us</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#090606;--surface:#170c0c;--card:#201010;--card2:#1a0d0d;
+  --border:rgba(210,150,90,0.15);--gold:#c8925a;--gold-light:#e8b882;
+  --cream:#f0e4d0;--muted:rgba(240,228,208,0.4);
+  --love:#e05555;--skip:#4a7a9b;
+  --cat-surface:#7aaa7a;--cat-deep:#c87a6a;--cat-thought:#7a8ec8;--cat-spicy:#d06080;--cat-wild:#a870c8;
+  --cat-wyr:#e0a040;--cat-faves:#50b8b0;--cat-hypo:#b088d0;
+}
+html,body{height:100%;background:var(--bg);color:var(--cream);font-family:'Jost',sans-serif;font-weight:300;overflow:hidden;touch-action:none;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 70% 50% at 25% 15%,rgba(150,50,20,.1) 0%,transparent 65%),radial-gradient(ellipse 50% 60% at 80% 85%,rgba(60,30,80,.1) 0%,transparent 65%);pointer-events:none;z-index:0;}
+
+/* ── SCREENS ── */
+.screen{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;max-width:480px;margin:0 auto;padding:env(safe-area-inset-top,20px) 0 env(safe-area-inset-bottom,12px);}
+.screen.hidden{display:none;}
+
+/* ── HEADER ── */
+.hdr{padding:20px 24px 10px;display:flex;align-items:center;justify-content:space-between;}
+.hdr-title{font-family:‘Cormorant Garamond’,serif;font-size:2rem;font-weight:300;letter-spacing:.08em;color:var(--gold-light);}
+.hdr-sub{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:2px;}
+.hdr-center{flex:1;text-align:center;}
+.icon-btn{width:40px;height:40px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0;}
+.icon-btn:active{transform:scale(.9);color:var(--gold);}
+
+/* ── FILTERS ── */
+.filters{display:flex;gap:7px;padding:8px 20px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+.filters::-webkit-scrollbar{display:none;}
+.f-btn{flex-shrink:0;padding:6px 14px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:‘Jost’,sans-serif;font-size:.67rem;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:all .2s;}
+.f-btn.on{background:var(--card2);color:var(--cream);border-color:var(--fc,var(--gold));}
+.f-btn[data-c=“all”]{--fc:var(--gold);}
+.f-btn[data-c=“surface”]{--fc:var(--cat-surface);}
+.f-btn[data-c=“deep”]{--fc:var(--cat-deep);}
+.f-btn[data-c=“thought”]{--fc:var(--cat-thought);}
+.f-btn[data-c=“spicy”]{--fc:var(--cat-spicy);}
+.f-btn[data-c=”wild”]{--fc:var(--cat-wild);}
+.f-btn[data-c=”wyr”]{--fc:var(--cat-wyr);}
+.f-btn[data-c=”faves”]{--fc:var(--cat-faves);}
+.f-btn[data-c=”hypo”]{--fc:var(--cat-hypo);}
+
+/* ── CARD STACK ── */
+.stack{flex:1;position:relative;padding:8px 20px;overflow:hidden;}
+.card{position:absolute;inset:0;margin:8px 20px;background:var(--card);border:1px solid var(--border);border-radius:22px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:32px 28px;cursor:grab;user-select:none;will-change:transform;transition:box-shadow .2s;}
+.card:active{cursor:grabbing;}
+.card.back{transform:scale(.94) translateY(16px);z-index:1;opacity:.6;pointer-events:none;}
+.card.front{z-index:2;}
+.card::before{content:’’;position:absolute;inset:0;background:radial-gradient(ellipse 80% 55% at 50% 0%,rgba(210,150,90,.07) 0%,transparent 70%);border-radius:inherit;pointer-events:none;}
+
+.card-cat{font-size:.6rem;letter-spacing:.22em;text-transform:uppercase;margin-bottom:22px;padding:5px 14px;border-radius:12px;border:1px solid currentColor;opacity:.75;}
+.cat-surface{color:var(--cat-surface);} .cat-deep{color:var(--cat-deep);}
+.cat-thought{color:var(--cat-thought);} .cat-spicy{color:var(--cat-spicy);} .cat-wild{color:var(--cat-wild);}
+.cat-wyr{color:var(--cat-wyr);} .cat-faves{color:var(--cat-faves);} .cat-hypo{color:var(--cat-hypo);}
+
+.card-q{font-family:‘Cormorant Garamond’,serif;font-size:clamp(1.4rem,5.2vw,1.9rem);font-weight:400;line-height:1.38;color:var(--cream);position:relative;z-index:1;}
+.card-score{margin-top:16px;font-size:.6rem;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;}
+
+/* Swipe overlays */
+.overlay{position:absolute;inset:0;border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:4rem;opacity:0;transition:opacity .1s;pointer-events:none;z-index:3;}
+.overlay.love{background:radial-gradient(ellipse at center,rgba(220,60,60,.25) 0%,transparent 70%);}
+.overlay.skip{background:radial-gradient(ellipse at center,rgba(50,100,160,.2) 0%,transparent 70%);}
+
+/* ── ACTION BUTTONS ── */
+.actions{padding:12px 28px 8px;display:flex;align-items:center;justify-content:center;gap:20px;}
+.act-btn{width:64px;height:64px;border-radius:50%;border:1.5px solid;background:var(--surface);font-size:1.5rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;position:relative;}
+.act-btn.skip-btn{border-color:rgba(74,122,155,.5);color:var(--skip);}
+.act-btn.skip-btn:active{transform:scale(.88);background:rgba(74,122,155,.15);}
+.act-btn.love-btn{width:74px;height:74px;border-color:rgba(220,80,80,.5);color:var(--love);}
+.act-btn.love-btn:active{transform:scale(.88);background:rgba(220,80,80,.15);}
+.act-hint{font-size:.6rem;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;text-align:center;padding:4px 0 6px;}
+
+/* AI badge */
+.ai-badge{position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;background:var(--gold);color:#000;font-size:.55rem;font-weight:500;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .3s;}
+.ai-badge.show{opacity:1;}
+
+/* ── FAVORITES SCREEN ── */
+.fav-list{flex:1;overflow-y:auto;padding:8px 20px;scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+.fav-item{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:10px;display:flex;align-items:flex-start;gap:14px;}
+.fav-cat-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:7px;}
+.fav-q{font-family:‘Cormorant Garamond’,serif;font-size:1.05rem;line-height:1.4;flex:1;}
+.fav-score{font-size:.7rem;color:var(--gold);flex-shrink:0;font-weight:500;}
+.empty-fav{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--muted);padding:40px;}
+.empty-fav-icon{font-size:3rem;opacity:.3;}
+.empty-fav-txt{font-family:‘Cormorant Garamond’,serif;font-size:1.2rem;text-align:center;}
+
+/* ── SETTINGS SCREEN ── */
+.settings-body{flex:1;overflow-y:auto;padding:16px 24px;scrollbar-width:thin;}
+.setting-group{margin-bottom:28px;}
+.setting-label{font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;}
+.setting-row{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.setting-row-label{font-size:.85rem;color:var(--cream);}
+.setting-row-sub{font-size:.7rem;color:var(--muted);margin-top:2px;}
+.api-input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;color:var(--cream);font-family:‘Jost’,sans-serif;font-size:.8rem;margin-top:8px;outline:none;}
+.api-input:focus{border-color:var(--gold);box-shadow:0 0 0 2px rgba(200,146,90,.15);}
+.save-btn{width:100%;padding:14px;background:linear-gradient(135deg,#8a3a1a,#6b2a12);border:1px solid rgba(200,146,90,.3);border-radius:12px;color:var(--gold-light);font-family:‘Jost’,sans-serif;font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;margin-top:8px;transition:all .2s;}
+.save-btn:active{transform:scale(.97);}
+.stat-row{display:flex;justify-content:space-between;align-items:center;}
+.stat-val{font-family:‘Cormorant Garamond’,serif;font-size:1.6rem;color:var(--gold-light);}
+.stat-lbl{font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
+.reset-btn{background:transparent;border:1px solid rgba(200,80,80,.3);border-radius:10px;color:rgba(200,80,80,.7);font-family:‘Jost’,sans-serif;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;padding:10px 18px;cursor:pointer;transition:all .2s;}
+.reset-btn:active{transform:scale(.95);background:rgba(200,80,80,.1);}
+
+/* ── AI generating toast ── */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--card);border:1px solid var(--border);border-radius:20px;padding:10px 20px;font-size:.72rem;letter-spacing:.1em;color:var(--gold-light);opacity:0;transition:all .4s;z-index:100;white-space:nowrap;pointer-events:none;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ── DIVIDER ── */
+.div{height:1px;background:var(--border);margin:0 20px;}
+
+/* ANIMATIONS */
+@keyframes flyRight{to{transform:translateX(120%) rotate(25deg);opacity:0;}}
+@keyframes flyLeft{to{transform:translateX(-120%) rotate(-25deg);opacity:0;}}
+@keyframes popIn{from{transform:scale(.92) translateY(14px);opacity:.6;}to{transform:scale(1) translateY(0);opacity:1;}}
+@keyframes spring{0%{transform:scale(1);}50%{transform:scale(1.04);}100%{transform:scale(1);}}
+@keyframes pulse{0%,100%{opacity:.5;}50%{opacity:1;}}
+</style>
+
+</head>
+<body>
+
+<!-- MAIN SCREEN -->
+
+<div class="screen" id="mainScreen">
+  <div class="hdr">
+    <button class="icon-btn" onclick="showFavs()" title="Favorites">♡</button>
+    <div class="hdr-center">
+      <div class="hdr-title">Us</div>
+      <div class="hdr-sub" id="qCounter">loading…</div>
+    </div>
+    <button class="icon-btn" onclick="showSettings()" title="Settings">⚙</button>
+  </div>
+  <div class="div"></div>
+  <div class="filters" id="filters">
+    <button class="f-btn on" data-c="all">All</button>
+    <button class="f-btn" data-c="surface">Surface</button>
+    <button class="f-btn" data-c="deep">Deep</button>
+    <button class="f-btn" data-c="thought">Thought</button>
+    <button class="f-btn" data-c="spicy">Spicy</button>
+    <button class="f-btn" data-c="wild">Wild</button>
+    <button class="f-btn" data-c="wyr">Would You Rather</button>
+    <button class="f-btn" data-c="faves">Faves</button>
+    <button class="f-btn" data-c="hypo">Hypotheticals</button>
+  </div>
+  <div class="stack" id="stack">
+    <div class="card back" id="cardBack">
+      <div class="card-q" style="opacity:.3;font-style:italic;">Next up…</div>
+    </div>
+    <div class="card front" id="cardFront">
+      <div class="overlay love" id="loveOverlay">❤️</div>
+      <div class="overlay skip" id="skipOverlay">✕</div>
+      <span class="card-cat" id="cardCat"></span>
+      <div class="card-q" id="cardQ">Loading…</div>
+      <div class="card-score" id="cardScoreEl"></div>
+    </div>
+  </div>
+  <div class="act-hint" id="actHint">swipe right to love · left to skip</div>
+  <div class="actions">
+    <button class="act-btn skip-btn" onclick="vote('skip')">✕</button>
+    <button class="act-btn love-btn" onclick="vote('love')" id="loveBtn">
+      ❤
+      <span class="ai-badge" id="aiBadge">AI</span>
+    </button>
+  </div>
+</div>
+
+<!-- FAVORITES SCREEN -->
+
+<div class="screen hidden" id="favScreen">
+  <div class="hdr">
+    <button class="icon-btn" onclick="showMain()">←</button>
+    <div class="hdr-center">
+      <div class="hdr-title">Loved</div>
+      <div class="hdr-sub">your favorites</div>
+    </div>
+    <div style="width:40px;"></div>
+  </div>
+  <div class="div"></div>
+  <div class="fav-list" id="favList"></div>
+</div>
+
+<!-- SETTINGS SCREEN -->
+
+<div class="screen hidden" id="settingsScreen">
+  <div class="hdr">
+    <button class="icon-btn" onclick="showMain()">←</button>
+    <div class="hdr-center">
+      <div class="hdr-title">Settings</div>
+      <div class="hdr-sub">personalise your experience</div>
+    </div>
+    <div style="width:40px;"></div>
+  </div>
+  <div class="div"></div>
+  <div class="settings-body">
+    <div class="setting-group">
+      <div class="setting-label">Your Stats</div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-row-label">Questions seen</div>
+        </div>
+        <div style="text-align:right">
+          <div class="stat-val" id="statSeen">0</div>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-row-label">Loved</div></div>
+        <div style="text-align:right"><div class="stat-val" id="statLoved" style="color:var(--love)">0</div></div>
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-row-label">AI-generated questions</div></div>
+        <div style="text-align:right"><div class="stat-val" id="statAI">0</div></div>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-label">AI Question Generation</div>
+  <div class="setting-row" style="flex-direction:column;align-items:flex-start;">
+    <div class="setting-row-label">Anthropic API Key</div>
+    <div class="setting-row-sub">Paste your key from console.anthropic.com — stored only on your device, never sent anywhere else</div>
+    <input class="api-input" id="apiKeyInput" type="password" placeholder="sk-ant-…"/>
+    <button class="save-btn" onclick="saveApiKey()">Save Key & Enable AI</button>
+  </div>
+  <div class="setting-row" id="aiStatusRow" style="display:none;">
+    <div>
+      <div class="setting-row-label">AI Learning</div>
+      <div class="setting-row-sub" id="aiStatusText">Active — generates questions from your taste</div>
+    </div>
+    <div style="color:var(--cat-surface);font-size:.8rem;">✓</div>
+  </div>
+</div>
+
+<div class="setting-group">
+  <div class="setting-label">Reset</div>
+  <div class="setting-row" style="flex-direction:column;align-items:flex-start;gap:8px;">
+    <div class="setting-row-label">Clear all votes & scores</div>
+    <div class="setting-row-sub">This resets the learning but keeps the question pool</div>
+    <button class="reset-btn" onclick="resetVotes()">Reset Preferences</button>
+  </div>
+  <div class="setting-row" style="flex-direction:column;align-items:flex-start;gap:8px;">
+    <div class="setting-row-label">Delete AI-generated questions</div>
+    <div class="setting-row-sub">Remove all AI questions, keep originals</div>
+    <button class="reset-btn" onclick="resetAI()">Remove AI Questions</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─────────────────────────────────────────────
+// BASE QUESTIONS  (~380 questions)
+// ─────────────────────────────────────────────
+const BASE_Q = [
+// SURFACE
+{id:'s1',cat:'surface',q:"What's a meal from early in our relationship you still think about?"},
+{id:'s2',cat:'surface',q:"If we could spend one weekend anywhere with no obligations, where right now?"},
+{id:'s3',cat:'surface',q:"What's something I do that still makes you laugh after all these years?"},
+{id:'s4',cat:'surface',q:"What's the best $20 you've spent recently?"},
+{id:'s5',cat:'surface',q:"What skill have you always wanted to learn but never started?"},
+{id:'s6',cat:'surface',q:"If you had to rename yourself, what would you pick?"},
+{id:'s7',cat:'surface',q:"What era of your life had the best music taste?"},
+{id:'s8',cat:'surface',q:"What would your perfect Saturday look like 10 years from now?"},
+{id:'s9',cat:'surface',q:"Is there a trip we haven't taken that you think about more than you let on?"},
+{id:'s10',cat:'surface',q:"What's a hobby you had before us that you sometimes miss?"},
+{id:'s11',cat:'surface',q:"What's the most underrated city we've visited together?"},
+{id:'s12',cat:'surface',q:"What's something you've changed your mind about in the last year?"},
+{id:'s13',cat:'surface',q:"What would a documentary about us be called?"},
+{id:'s14',cat:'surface',q:"If we could swap careers for a month, what would you try?"},
+{id:'s15',cat:'surface',q:"What's the best compliment a stranger has ever given you?"},
+{id:'s16',cat:'surface',q:"What version of us in a parallel universe do you find most fascinating?"},
+{id:'s17',cat:'surface',q:"What TV show or film would you most want to live inside for a week?"},
+{id:'s18',cat:'surface',q:"What's something you're quietly looking forward to that you haven't mentioned?"},
+{id:'s19',cat:'surface',q:"Describe your dream home in specific, embarrassing detail."},
+{id:'s20',cat:'surface',q:"What's a smell that takes you somewhere specific instantly?"},
+{id:'s21',cat:'surface',q:"What's the most fun we've had with under $100?"},
+{id:'s22',cat:'surface',q:"What's a restaurant meal you wish we could replay exactly?"},
+{id:'s23',cat:'surface',q:"What's your most irrational food opinion?"},
+{id:'s24',cat:'surface',q:"What's the last book that actually stayed with you?"},
+{id:'s25',cat:'surface',q:"What's something I don't know you're good at?"},
+{id:'s26',cat:'surface',q:"What's a word in another language you wish existed in English?"},
+{id:'s27',cat:'surface',q:"What movie have you seen most times and never get tired of?"},
+{id:'s28',cat:'surface',q:"What's an animal you'd be and why — be specific?"},
+{id:'s29',cat:'surface',q:"What's a decade you'd time-travel to just to experience the food and music?"},
+{id:'s30',cat:'surface',q:"What's something about being in your 30s/40s that surprised you?"},
+{id:'s31',cat:'surface',q:"What small, everyday thing do you appreciate more than you ever expected to?"},
+{id:'s32',cat:'surface',q:"What's an inside joke between us that will never not be funny?"},
+{id:'s33',cat:'surface',q:"What's something you want more of in your life that costs nothing?"},
+{id:'s34',cat:'surface',q:"What's a decision we made together that you're unexpectedly proud of?"},
+{id:'s35',cat:'surface',q:"If we had to live somewhere totally different for a year, where would you choose?"},
+{id:'s36',cat:'surface',q:"What's a concert or show you wish we'd seen together that's no longer possible?"},
+{id:'s37',cat:'surface',q:"What's a trend you hate that you're slightly embarrassed to admit you secretly like?"},
+{id:'s38',cat:'surface',q:"What was the last thing that made you genuinely, unexpectedly happy?"},
+{id:'s39',cat:'surface',q:"What's something from your childhood you'd love to show me?"},
+{id:'s40',cat:'surface',q:"What game — board, card, sport, video — do you think we'd be unstoppable at if we trained?"},
+{id:'s41',cat:'surface',q:"What's a compliment you've always wanted someone to give you but nobody has yet?"},
+{id:'s42',cat:'surface',q:"What three things would you grab if the house was on fire and we were safe?"},
+{id:'s43',cat:'surface',q:"If money were no object, what would tomorrow look like?"},
+{id:'s44',cat:'surface',q:"What's something on your bucket list that feels more achievable now than five years ago?"},
+{id:'s45',cat:'surface',q:"What's an opinion you hold that most people at dinner parties wouldn't?"},
+{id:'s46',cat:'surface',q:"What's one thing you do alone that you think I'd enjoy if I tried it?"},
+{id:'s47',cat:'surface',q:"What do you think is the single most beautiful place you've ever stood?"},
+{id:'s48',cat:'surface',q:"What's a colour that feels like us?"},
+{id:'s49',cat:'surface',q:"What's something you've bought that was overpriced but you'd buy again instantly?"},
+{id:'s50',cat:'surface',q:"What animal that isn't a dog or cat would make the best pet?"},
+{id:'s51',cat:'surface',q:"What's the most honest review you'd give of the city we live in?"},
+{id:'s52',cat:'surface',q:"What's a sport or activity you'd try if you knew you wouldn't be embarrassed?"},
+{id:'s53',cat:'surface',q:"What's something we haven't done in years that we should bring back?"},
+{id:'s54',cat:'surface',q:"If you could have dinner with any three people from history, who are they and why?"},
+{id:'s55',cat:'surface',q:"What's a risk you took that turned out better than expected?"},
+{id:'s56',cat:'surface',q:"What would the tracklist of the soundtrack to our relationship be?"},
+{id:'s57',cat:'surface',q:"What's a piece of clothing you own that you'd be embarrassed to explain?"},
+{id:'s58',cat:'surface',q:"What do you think is the most underrated human experience?"},
+{id:'s59',cat:'surface',q:"If our relationship had a genre, what would it be?"},
+{id:'s60',cat:'surface',q:"What's something small you do every day that's actually a form of self-care?"},
+
+// DEEP
+{id:'d1',cat:'deep',q:"What's something about yourself you're still genuinely figuring out?"},
+{id:'d2',cat:'deep',q:"Is there a version of the life we didn't choose that you still quietly mourn?"},
+{id:'d3',cat:'deep',q:"When do you feel most like yourself lately?"},
+{id:'d4',cat:'deep',q:"What do you think I misunderstand about how you experience stress?"},
+{id:'d5',cat:'deep',q:"Has the way you think about success changed significantly in the last five years?"},
+{id:'d6',cat:'deep',q:"What's something you wish I asked you more about?"},
+{id:'d7',cat:'deep',q:"What does 'home' mean to you right now — place, feeling, or person?"},
+{id:'d8',cat:'deep',q:"What's a fear you've mostly kept to yourself?"},
+{id:'d9',cat:'deep',q:"What's the hardest thing you've forgiven — yourself or someone else?"},
+{id:'d10',cat:'deep',q:"What part of us feels strongest right now? What's worth nurturing?"},
+{id:'d11',cat:'deep',q:"What would you want your life to have stood for, if you had to sum it up?"},
+{id:'d12',cat:'deep',q:"What's something you gave up for us that you haven't fully processed?"},
+{id:'d13',cat:'deep',q:"When was the last time you felt genuinely proud of yourself?"},
+{id:'d14',cat:'deep',q:"Is there a relationship in your life you wish you'd handled differently?"},
+{id:'d15',cat:'deep',q:"What's something you think we avoid talking about that we probably should?"},
+{id:'d16',cat:'deep',q:"What do you need more of from me that you find hard to ask for?"},
+{id:'d17',cat:'deep',q:"What does a good death look like to you?"},
+{id:'d18',cat:'deep',q:"How has your relationship with your own body changed over the years?"},
+{id:'d19',cat:'deep',q:"What belief did you grow up with that you've completely dismantled?"},
+{id:'d20',cat:'deep',q:"When do you feel closest to me? Is it different from what you'd have said 10 years ago?"},
+{id:'d21',cat:'deep',q:"Is there a part of yourself you feel like you've lost since you were younger? Do you miss it?"},
+{id:'d22',cat:'deep',q:"What's a dream — not a goal, a literal dream — that still lingers?"},
+{id:'d23',cat:'deep',q:"What does loneliness feel like to you, even inside a relationship?"},
+{id:'d24',cat:'deep',q:"Is there something you're tolerating in your life that you've stopped even naming?"},
+{id:'d25',cat:'deep',q:"What do you think is your blind spot — the thing everyone else sees that you struggle to?"},
+{id:'d26',cat:'deep',q:"What's a moment in our relationship that quietly changed you?"},
+{id:'d27',cat:'deep',q:"What do you want the next five years to feel like — not look like, feel like?"},
+{id:'d28',cat:'deep',q:"Is there a version of yourself you abandoned that you sometimes wish you hadn't?"},
+{id:'d29',cat:'deep',q:"What's a compliment I've given you that you've held onto?"},
+{id:'d30',cat:'deep',q:"What do you think I still misunderstand about what you went through growing up?"},
+{id:'d31',cat:'deep',q:"How has your idea of a good friendship changed since we met?"},
+{id:'d32',cat:'deep',q:"What's something you do out of obligation that you wish you could just stop?"},
+{id:'d33',cat:'deep',q:"Is there someone in your life you've quietly outgrown but haven't admitted it to yourself?"},
+{id:'d34',cat:'deep',q:"What's something you've accepted about yourself that used to make you ashamed?"},
+{id:'d35',cat:'deep',q:"What does ambition look like for you now versus when you were 25?"},
+{id:'d36',cat:'deep',q:"What emotion are you least comfortable expressing to me, and why?"},
+{id:'d37',cat:'deep',q:"What's a decision we made that you supported at the time but still wonder about?"},
+{id:'d38',cat:'deep',q:"What is something you've never told me because the moment never felt right?"},
+{id:'d39',cat:'deep',q:"What part of your younger self would be most surprised by who you became?"},
+{id:'d40',cat:'deep',q:"What do you think we both need to let go of to be happier?"},
+{id:'d41',cat:'deep',q:"Is there something you're currently grieving that you haven't named out loud?"},
+{id:'d42',cat:'deep',q:"What's a story you tell about yourself that might not be entirely true anymore?"},
+{id:'d43',cat:'deep',q:"What's something small I do that makes you feel genuinely loved?"},
+{id:'d44',cat:'deep',q:"What do you wish someone had told you before we got together?"},
+{id:'d45',cat:'deep',q:"What part of how we've grown together feels most surprising to you?"},
+{id:'d46',cat:'deep',q:"What does rest actually look like for you — not sleep, but actual restoration?"},
+{id:'d47',cat:'deep',q:"Is there something you've been meaning to do that you keep postponing because it scares you?"},
+{id:'d48',cat:'deep',q:"What would you say to the version of yourself that was most lost?"},
+{id:'d49',cat:'deep',q:"What's a limit I've pushed that you're glad I pushed?"},
+{id:'d50',cat:'deep',q:"What would your relationship with yourself look like if it were a good one?"},
+{id:'d51',cat:'deep',q:"What's something about us that you think has quietly made you a better person?"},
+{id:'d52',cat:'deep',q:"What would you want someone reading our story to understand about who we are?"},
+{id:'d53',cat:'deep',q:"What's something you're afraid you'll regret if you don't do it in the next decade?"},
+{id:'d54',cat:'deep',q:"What do you think you deserve that you don't let yourself have?"},
+{id:'d55',cat:'deep',q:"What does your inner critic sound like — whose voice is it really?"},
+{id:'d56',cat:'deep',q:"What do you think I love about you that you struggle to see in yourself?"},
+{id:'d57',cat:'deep',q:"What would you change about how you were raised — or wouldn't change?"},
+{id:'d58',cat:'deep',q:"When did you last feel genuinely at peace, with no underlying noise?"},
+{id:'d59',cat:'deep',q:"What do you want our relationship to look like when we're 70?"},
+{id:'d60',cat:'deep',q:"What part of your life right now has no language yet — something you're living but can't fully articulate?"},
+
+// THOUGHT
+{id:'t1',cat:'thought',q:"Is there a moral position you hold that most of your social circle would find uncomfortable?"},
+{id:'t2',cat:'thought',q:"Do you think free will is real in any meaningful sense?"},
+{id:'t3',cat:'thought',q:"What institution will we look back on with the most shame?"},
+{id:'t4',cat:'thought',q:"At what point does personal freedom become a moral failure toward others?"},
+{id:'t5',cat:'thought',q:"If you could guarantee one policy change in your lifetime, what would it be?"},
+{id:'t6',cat:'thought',q:"Do you think the internet made people more or less capable of genuine connection?"},
+{id:'t7',cat:'thought',q:"Is there a form of privilege we have that you think we still don't fully account for?"},
+{id:'t8',cat:'thought',q:"What's the most dangerous idea that's currently mainstream?"},
+{id:'t9',cat:'thought',q:"If consciousness can be replicated, does the original version of you still matter?"},
+{id:'t10',cat:'thought',q:"Is radical honesty in relationships actually desirable, or is selective omission a form of care?"},
+{id:'t11',cat:'thought',q:"Do you think humans are fundamentally good, neutral, or something more complicated?"},
+{id:'t12',cat:'thought',q:"What does justice actually mean to you — punishment, restoration, or deterrence?"},
+{id:'t13',cat:'thought',q:"If you had to raise a child in a different country, where would you choose and why?"},
+{id:'t14',cat:'thought',q:"What do you think happens after we die — your gut answer, not the diplomatic one?"},
+{id:'t15',cat:'thought',q:"What's a hill you've decided isn't worth dying on that probably should be?"},
+{id:'t16',cat:'thought',q:"What does the left get consistently wrong? What does the right occasionally get right?"},
+{id:'t17',cat:'thought',q:"Will AI fundamentally change what it means to be human within our lifetime?"},
+{id:'t18',cat:'thought',q:"If you could redesign education from scratch, what would you actually keep?"},
+{id:'t19',cat:'thought',q:"What's a commonly accepted ethical norm you quietly question?"},
+{id:'t20',cat:'thought',q:"Is monogamy a natural human state, a cultural construct, or does the distinction even matter?"},
+{id:'t21',cat:'thought',q:"What's the most intellectually dishonest thing your own political side does?"},
+{id:'t22',cat:'thought',q:"What piece of art — book, film, song — genuinely shifted how you see the world?"},
+{id:'t23',cat:'thought',q:"Is it possible to truly know another person, or do we only know versions they project?"},
+{id:'t24',cat:'thought',q:"What's a conspiracy theory that, while probably wrong, asks a genuinely interesting question?"},
+{id:'t25',cat:'thought',q:"Is there a way to be deeply religious and intellectually honest simultaneously?"},
+{id:'t26',cat:'thought',q:"Should we be optimistic or pessimistic about the next 50 years? Make the actual case."},
+{id:'t27',cat:'thought',q:"What's the strongest argument for a political position you strongly oppose?"},
+{id:'t28',cat:'thought',q:"Is there a crime you think should be legal? A legal thing that should be a crime?"},
+{id:'t29',cat:'thought',q:"What would a truly just economic system actually look like?"},
+{id:'t30',cat:'thought',q:"Do you think suffering has intrinsic meaning or do we construct it retroactively?"},
+{id:'t31',cat:'thought',q:"What's the most under-discussed threat to democracy right now?"},
+{id:'t32',cat:'thought',q:"What does it mean to live a good life — your actual working definition, not the aspirational one?"},
+{id:'t33',cat:'thought',q:"Is there a universal morality or is it always contextual? And does it matter which is true?"},
+{id:'t34',cat:'thought',q:"What would you do differently about climate if you had actual political power tomorrow?"},
+{id:'t35',cat:'thought',q:"Is the nuclear family the best structure for raising children, or just the most convenient?"},
+{id:'t36',cat:'thought',q:"Do you think grief has a correct amount of time to last?"},
+{id:'t37',cat:'thought',q:"What's something you think smart people systematically get wrong?"},
+{id:'t38',cat:'thought',q:"Should humans try to extend lifespans indefinitely? What's the argument against it you find hardest to dismiss?"},
+{id:'t39',cat:'thought',q:"Is cancel culture a real phenomenon, a moral panic, or something more nuanced?"},
+{id:'t40',cat:'thought',q:"What's the most important thing the generation before us got right that we're at risk of losing?"},
+{id:'t41',cat:'thought',q:"Is there a version of nationalism or patriotism that isn't corrosive?"},
+{id:'t42',cat:'thought',q:"What do you think is the relationship between intelligence and happiness?"},
+{id:'t43',cat:'thought',q:"If you could only pass one value to the next generation, what would it be?"},
+{id:'t44',cat:'thought',q:"Is there a point at which it's ethical to lie — and where is that line for you?"},
+{id:'t45',cat:'thought',q:"Do you think social media is making empathy better or worse in practice?"},
+{id:'t46',cat:'thought',q:"What's something the current generation is getting genuinely right that older generations resist?"},
+{id:'t47',cat:'thought',q:"What's a form of violence that we've so normalized we no longer see it as violence?"},
+{id:'t48',cat:'thought',q:"Is there a point where wealth becomes actively immoral? What's the number?"},
+{id:'t49',cat:'thought',q:"What's the strongest case for religion even if you're not religious?"},
+{id:'t50',cat:'thought',q:"What aspect of modern life do you think future historians will find most baffling?"},
+{id:'t51',cat:'thought',q:"Do you think beauty is objective in any sense, or entirely constructed?"},
+{id:'t52',cat:'thought',q:"What's the most interesting philosophical question you've encountered that you can't fully answer?"},
+{id:'t53',cat:'thought',q:"Is there a technology you think we should have never invented?"},
+{id:'t54',cat:'thought',q:"What does 'progress' actually mean when you strip away the politics?"},
+{id:'t55',cat:'thought',q:"Is there something about human nature that makes you genuinely pessimistic — not sad, just honest?"},
+{id:'t56',cat:'thought',q:"What would you want an alien civilization to know about humans if they asked you directly?"},
+{id:'t57',cat:'thought',q:"Is forgiveness always morally required, or are there limits?"},
+{id:'t58',cat:'thought',q:"What's the best argument against something you'd normally defend instinctively?"},
+{id:'t59',cat:'thought',q:"Do you think animals have a form of consciousness we systematically underestimate?"},
+{id:'t60',cat:'thought',q:"What era of history would you genuinely not want to live through and why?"},
+
+// SPICY
+{id:'sp1',cat:'spicy',q:"What's something I did early in our relationship that you found mildly alarming but grew to love?"},
+{id:'sp2',cat:'spicy',q:"What's a fantasy — travel, experience, anything — you've never fully admitted to me?"},
+{id:'sp3',cat:'spicy',q:"What's the most attracted to me you've felt recently, and what triggered it?"},
+{id:'sp4',cat:'spicy',q:"Is there something you've wanted to try together that you've held back from bringing up?"},
+{id:'sp5',cat:'spicy',q:"When was the last time you wanted to be reckless with me and didn't?"},
+{id:'sp6',cat:'spicy',q:"What's the most honest thing you've wanted to say to me but talked yourself out of?"},
+{id:'sp7',cat:'spicy',q:"What's a physical or emotional detail about me that you notice but have never mentioned?"},
+{id:'sp8',cat:'spicy',q:"If we had one night with zero consequences and zero responsibilities, what would you actually want to do?"},
+{id:'sp9',cat:'spicy',q:"What do you think I secretly judge you for, and do you think you're right?"},
+{id:'sp10',cat:'spicy',q:"Has your definition of intimacy changed since we first got together?"},
+{id:'sp11',cat:'spicy',q:"What's something I could do this week that would make you feel deeply seen?"},
+{id:'sp12',cat:'spicy',q:"What part of our relationship do you think outsiders misread most?"},
+{id:'sp13',cat:'spicy',q:"What's an argument we had early on that you think about more than I'd expect?"},
+{id:'sp14',cat:'spicy',q:"What's something you think we've gotten better at than most couples you know?"},
+{id:'sp15',cat:'spicy',q:"Is there anything about how we met or got together that you've romanticized in a way that might not be accurate?"},
+{id:'sp16',cat:'spicy',q:"What's a version of us in our 60s that genuinely excites you?"},
+{id:'sp17',cat:'spicy',q:"What do you think is the sexiest non-physical thing about me right now?"},
+{id:'sp18',cat:'spicy',q:"What's something you've always wanted to ask me but felt was off-limits?"},
+{id:'sp19',cat:'spicy',q:"When do you feel most like partners? When do you feel most like strangers?"},
+{id:'sp20',cat:'spicy',q:"What's a way I've changed that has surprised you — and is it mostly a good surprise?"},
+{id:'sp21',cat:'spicy',q:"What's something you find privately hilarious about me that you'd never say?"},
+{id:'sp22',cat:'spicy',q:"What would you want to revisit from earlier in our relationship — not to fix, just to feel again?"},
+{id:'sp23',cat:'spicy',q:"Is there something we've grown into together that you never would have predicted?"},
+{id:'sp24',cat:'spicy',q:"What's a thing I do that you find quietly, irrationally, annoying — the real answer?"},
+{id:'sp25',cat:'spicy',q:"What makes you feel most desired — and are you getting enough of it?"},
+{id:'sp26',cat:'spicy',q:"What's a secret ambition you've never told me because it felt too vulnerable?"},
+{id:'sp27',cat:'spicy',q:"What's something you'd want our relationship to be that it isn't quite yet?"},
+{id:'sp28',cat:'spicy',q:"When do you feel most alive with me?"},
+{id:'sp29',cat:'spicy',q:"What would you want to change about how we fight — not less, just differently?"},
+{id:'sp30',cat:'spicy',q:"What's the most courageous thing you've done for this relationship?"},
+{id:'sp31',cat:'spicy',q:"What do you think I still don't fully appreciate about what you bring to this?"},
+{id:'sp32',cat:'spicy',q:"What's the most romantic thing I've ever done that I've probably forgotten about?"},
+{id:'sp33',cat:'spicy',q:"Is there something we haven't said out loud in a long time that we should say more?"},
+{id:'sp34',cat:'spicy',q:"What fantasy — life, location, lifestyle — do we share but rarely talk about?"},
+{id:'sp35',cat:'spicy',q:"What would you want the next chapter of us to feel like?"},
+{id:'sp36',cat:'spicy',q:"What's something that still gives you butterflies about me, even after all these years?"},
+{id:'sp37',cat:'spicy',q:"What do you think we need more adventure in — and what would that even look like?"},
+{id:'sp38',cat:'spicy',q:"Is there a dynamic between us that you've noticed shifting, and how do you feel about it?"},
+{id:'sp39',cat:'spicy',q:"What's a boundary you have that you've never fully explained to me?"},
+{id:'sp40',cat:'spicy',q:"What's something you want more of that you're not sure how to ask for?"},
+
+// WILD
+{id:'w1',cat:'wild',q:"If you woke up tomorrow as a different gender for a week, what's the first thing you'd do?"},
+{id:'w2',cat:'wild',q:"What law would you break immediately if you knew you'd never be caught?"},
+{id:'w3',cat:'wild',q:"If you had to pick one person from history to have as a living roommate, who and why?"},
+{id:'w4',cat:'wild',q:"What would you confess if you had total immunity for 24 hours?"},
+{id:'w5',cat:'wild',q:"What's something you've never told anyone, not because it's dark, but because it's embarrassing?"},
+{id:'w6',cat:'wild',q:"If you could give one memory to a stranger, which one would you choose?"},
+{id:'w7',cat:'wild',q:"What's the most chaotic thing you could do tomorrow that you've genuinely considered?"},
+{id:'w8',cat:'wild',q:"If you could erase one invention from history, what would cause the most interesting chaos?"},
+{id:'w9',cat:'wild',q:"What's a conspiracy theory you've caught yourself almost believing for a second?"},
+{id:'w10',cat:'wild',q:"If the world ended in a week and it was just us, how would you spend the last three days?"},
+{id:'w11',cat:'wild',q:"What's the most out-of-character thing you've ever done that you secretly loved?"},
+{id:'w12',cat:'wild',q:"If you could know one unknowable truth — the afterlife, someone's real thoughts, the meaning of life — which one?"},
+{id:'w13',cat:'wild',q:"What would you do with a completely anonymous identity for one month?"},
+{id:'w14',cat:'wild',q:"If our relationship were a country, what would its biggest scandal have been?"},
+{id:'w15',cat:'wild',q:"What's the most expensive thing you've considered buying that you haven't admitted to?"},
+{id:'w16',cat:'wild',q:"If you could live someone else's life for a year — not a famous person, just someone very different — who and why?"},
+{id:'w17',cat:'wild',q:"What would you do differently about your 20s if you could redo them but had to stay together?"},
+{id:'w18',cat:'wild',q:"What's the most unexpected thing that's ever turned you on — completely out of nowhere?"},
+{id:'w19',cat:'wild',q:"If you had to describe us to an alien in three sentences, what would they be?"},
+{id:'w20',cat:'wild',q:"What would you do if you woke up tomorrow and I had completely forgotten all our years together?"},
+{id:'w21',cat:'wild',q:"What would our relationship look like if we'd met in a completely different century?"},
+{id:'w22',cat:'wild',q:"If you could give yourself one completely unfair advantage in life, what would it be?"},
+{id:'w23',cat:'wild',q:"What's something that would scandalize your parents that you don't actually find scandalous?"},
+{id:'w24',cat:'wild',q:"What's the wildest thing you'd do with 10 million dollars — the thing after all the responsible stuff?"},
+{id:'w25',cat:'wild',q:"If you had to live in a completely different culture for the rest of your life, which one?"},
+
+// WOULD YOU RATHER
+{id:'wyr1',cat:'wyr',q:"Would you rather always have to say everything on your mind or never be able to speak again?"},
+{id:'wyr2',cat:'wyr',q:"Would you rather live in a treehouse or a houseboat?"},
+{id:'wyr3',cat:'wyr',q:"Would you rather be able to fly but only at walking speed, or run but only at flying speed?"},
+{id:'wyr4',cat:'wyr',q:"Would you rather relive the same day forever or fast-forward 10 years right now?"},
+{id:'wyr5',cat:'wyr',q:"Would you rather have dinner with your 20-year-old self or your 80-year-old self?"},
+{id:'wyr6',cat:'wyr',q:"Would you rather always be slightly too hot or slightly too cold?"},
+{id:'wyr7',cat:'wyr',q:"Would you rather give up your phone or your bed for a month?"},
+{id:'wyr8',cat:'wyr',q:"Would you rather know the date of your death or the cause?"},
+{id:'wyr9',cat:'wyr',q:"Would you rather have free first-class flights forever or free restaurant meals forever?"},
+{id:'wyr10',cat:'wyr',q:"Would you rather be famous for something embarrassing or unknown for something brilliant?"},
+{id:'wyr11',cat:'wyr',q:"Would you rather lose all your photos or all your music?"},
+{id:'wyr12',cat:'wyr',q:"Would you rather have a rewind button or a pause button for your life?"},
+{id:'wyr13',cat:'wyr',q:"Would you rather live without the internet or without air conditioning and heating?"},
+{id:'wyr14',cat:'wyr',q:"Would you rather be able to talk to animals or speak every human language?"},
+{id:'wyr15',cat:'wyr',q:"Would you rather always get the closest parking spot or never hit a red light again?"},
+{id:'wyr16',cat:'wyr',q:"Would you rather have to sing everything you say or dance everywhere you go?"},
+{id:'wyr17',cat:'wyr',q:"Would you rather be locked in a library for a weekend or a kitchen?"},
+{id:'wyr18',cat:'wyr',q:"Would you rather live in a world with no mirrors or no cameras?"},
+{id:'wyr19',cat:'wyr',q:"Would you rather have the ability to read minds but not turn it off, or be invisible but not turn it off?"},
+{id:'wyr20',cat:'wyr',q:"Would you rather give up cheese or bread for the rest of your life?"},
+{id:'wyr21',cat:'wyr',q:"Would you rather only be able to whisper or only be able to shout?"},
+{id:'wyr22',cat:'wyr',q:"Would you rather never be stuck in traffic again or never have a slow internet connection again?"},
+{id:'wyr23',cat:'wyr',q:"Would you rather have a personal chef or a personal masseuse?"},
+{id:'wyr24',cat:'wyr',q:"Would you rather be the funniest person in every room or the smartest?"},
+{id:'wyr25',cat:'wyr',q:"Would you rather your life had a soundtrack only you could hear, or subtitles only you could see?"},
+{id:'wyr26',cat:'wyr',q:"Would you rather never have to clean again or never have to cook again?"},
+{id:'wyr27',cat:'wyr',q:"Would you rather live in the mountains with fast internet or on the beach with no internet?"},
+{id:'wyr28',cat:'wyr',q:"Would you rather swap lives with each other for a week or with a stranger?"},
+{id:'wyr29',cat:'wyr',q:"Would you rather always know when someone is lying or always get away with lying?"},
+{id:'wyr30',cat:'wyr',q:"Would you rather have one wish granted now or three wishes granted in 10 years?"},
+
+// FAVES
+{id:'fv1',cat:'faves',q:"What's your favourite smell and what memory does it unlock?"},
+{id:'fv2',cat:'faves',q:"What's your all-time favourite meal — the one you'd request as your last?"},
+{id:'fv3',cat:'faves',q:"What's your favourite time of day and what makes it yours?"},
+{id:'fv4',cat:'faves',q:"What's your favourite sound in the world?"},
+{id:'fv5',cat:'faves',q:"What's your favourite word? In any language."},
+{id:'fv6',cat:'faves',q:"What's your favourite item of clothing you've ever owned?"},
+{id:'fv7',cat:'faves',q:"What's your favourite thing about the place we live right now?"},
+{id:'fv8',cat:'faves',q:"What's the best gift you've ever received?"},
+{id:'fv9',cat:'faves',q:"What's your favourite way to waste an afternoon?"},
+{id:'fv10',cat:'faves',q:"What's the best thing you've ever eaten on holiday?"},
+{id:'fv11',cat:'faves',q:"What's your favourite song to drive to?"},
+{id:'fv12',cat:'faves',q:"What's your favourite texture — fabric, food, anything?"},
+{id:'fv13',cat:'faves',q:"What's the best view you've ever had from a window?"},
+{id:'fv14',cat:'faves',q:"What's your favourite thing about yourself that took you years to appreciate?"},
+{id:'fv15',cat:'faves',q:"What's the best conversation you've ever had?"},
+{id:'fv16',cat:'faves',q:"What's your favourite comfort meal from childhood?"},
+{id:'fv17',cat:'faves',q:"What's the best piece of advice anyone ever gave you?"},
+{id:'fv18',cat:'faves',q:"What's your favourite season and what would you lose without it?"},
+{id:'fv19',cat:'faves',q:"What's the best city you've ever walked around aimlessly?"},
+{id:'fv20',cat:'faves',q:"What's your favourite thing we do together that costs nothing?"},
+{id:'fv21',cat:'faves',q:"What's the best thing about being the age you are right now?"},
+{id:'fv22',cat:'faves',q:"What's your favourite drink — the one that makes everything feel a bit better?"},
+{id:'fv23',cat:'faves',q:"What's the most beautiful building you've ever been inside?"},
+{id:'fv24',cat:'faves',q:"What's your favourite photo of us and why?"},
+{id:'fv25',cat:'faves',q:"What's the best first line of any book or film?"},
+{id:'fv26',cat:'faves',q:"What's your favourite random act of kindness you've witnessed?"},
+{id:'fv27',cat:'faves',q:"What's your favourite tradition we've accidentally created?"},
+{id:'fv28',cat:'faves',q:"What's the best compliment you've ever gotten from a kid?"},
+{id:'fv29',cat:'faves',q:"What's your favourite thing about our home that visitors probably don't notice?"},
+{id:'fv30',cat:'faves',q:"What's the most underrated pleasure in life?"},
+
+// HYPOTHETICALS
+{id:'hy1',cat:'hypo',q:"If you had to eat only one cuisine for the rest of your life, what would it be and how would you keep it interesting?"},
+{id:'hy2',cat:'hypo',q:"If you could master one instrument overnight, which one and what's the first thing you'd play?"},
+{id:'hy3',cat:'hypo',q:"If you had to live in one room of our house for a year, which room and how would you set it up?"},
+{id:'hy4',cat:'hypo',q:"If you could only listen to one album forever, what would it be?"},
+{id:'hy5',cat:'hypo',q:"If you had to teach a university course on anything, what would the subject be?"},
+{id:'hy6',cat:'hypo',q:"If you could only wear one outfit for the rest of your life, what would it be?"},
+{id:'hy7',cat:'hypo',q:"If you had to open a small business tomorrow, what would it be?"},
+{id:'hy8',cat:'hypo',q:"If you could live inside any TV show's world, which one and what character would you be?"},
+{id:'hy9',cat:'hypo',q:"If you had to move to a country where you don't speak the language, which one?"},
+{id:'hy10',cat:'hypo',q:"If you could have any animal's ability, what would you pick and what would you use it for?"},
+{id:'hy11',cat:'hypo',q:"If you had to give a TED talk next week, what would you talk about?"},
+{id:'hy12',cat:'hypo',q:"If you could only keep three apps on your phone, which ones?"},
+{id:'hy13',cat:'hypo',q:"If you had unlimited money but could only spend it in one category, what would you choose?"},
+{id:'hy14',cat:'hypo',q:"If you had to pick a different career and start tomorrow, what would it be?"},
+{id:'hy15',cat:'hypo',q:"If you could make one rule that everyone on earth had to follow, what would it be?"},
+{id:'hy16',cat:'hypo',q:"If we had to raise our kids in a completely different way than we were raised, what would you change?"},
+{id:'hy17',cat:'hypo',q:"If you could have a conversation with any fictional character, who and what would you ask?"},
+{id:'hy18',cat:'hypo',q:"If you could only celebrate one holiday for the rest of your life, which one?"},
+{id:'hy19',cat:'hypo',q:"If you had to write a book, what would it be about and what would the title be?"},
+{id:'hy20',cat:'hypo',q:"If we could design our perfect day from scratch — minute by minute — what would it look like?"},
+{id:'hy21',cat:'hypo',q:"If you could add one room to our house that doesn't exist, what would it be?"},
+{id:'hy22',cat:'hypo',q:"If you had to spend a year alone in a cabin, what five things would you bring?"},
+{id:'hy23',cat:'hypo',q:"If you could relive one year of your life just to experience it again, which year?"},
+{id:'hy24',cat:'hypo',q:"If you had to pick one hobby to do every single day, what would it be?"},
+{id:'hy25',cat:'hypo',q:"If you could instantly become an expert in something you know nothing about, what would it be?"},
+{id:'hy26',cat:'hypo',q:"If you could redesign the human body, what one thing would you change?"},
+{id:'hy27',cat:'hypo',q:"If we had to road-trip across one country with no plan, which country?"},
+{id:'hy28',cat:'hypo',q:"If you could guarantee one thing about our future, what would it be?"},
+{id:'hy29',cat:'hypo',q:"If you had to describe your ideal retirement in three sentences, what would they be?"},
+{id:'hy30',cat:'hypo',q:"If you could swap senses — see music, hear colours — which swap would you try?"},
+];
+
+// ─────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────
+let votes = JSON.parse(localStorage.getItem('dv_votes') || '{}');
+let seenIds = JSON.parse(localStorage.getItem('dv_seen') || '[]');
+let seenSet = new Set(seenIds);
+let aiQuestions = JSON.parse(localStorage.getItem('dv_ai_q') || '[]');
+let apiKey = localStorage.getItem('dv_api_key') || '';
+let currentCat = 'all';
+let deck = [];
+let deckIndex = 0;
+let aiGenCount = parseInt(localStorage.getItem('dv_ai_count') || '0');
+
+function saveState() {
+  localStorage.setItem('dv_votes', JSON.stringify(votes));
+  localStorage.setItem('dv_ai_q', JSON.stringify(aiQuestions));
+  localStorage.setItem('dv_ai_count', aiGenCount);
+  localStorage.setItem('dv_seen', JSON.stringify([...seenSet]));
+}
+
+function allQuestions() {
+  return [...BASE_Q, ...aiQuestions];
+}
+
+function getScore(id) { return votes[id] || 0; }
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function buildDeck(cat) {
+  let pool = cat === 'all' ? allQuestions() : allQuestions().filter(q => q.cat === cat);
+  // Filter out heavily disliked
+  pool = pool.filter(q => getScore(q.id) > -4);
+
+  // Split into unseen and seen
+  let unseen = pool.filter(q => !seenSet.has(q.id));
+  let seen = pool.filter(q => seenSet.has(q.id));
+
+  // If all questions have been seen, reset the seen tracker
+  if (unseen.length === 0) {
+    seenSet.clear();
+    saveState();
+    unseen = pool;
+    seen = [];
+    showToast('Fresh round — all questions reshuffled');
+  }
+
+  // Shuffle unseen, then append shuffled seen as fallback
+  return [...shuffle(unseen), ...shuffle(seen)];
+}
+
+// ─────────────────────────────────────────────
+// AI GENERATION
+// ─────────────────────────────────────────────
+async function generateAIQuestions() {
+  if (!apiKey) return;
+  const loved = allQuestions().filter(q => getScore(q.id) >= 2);
+  if (loved.length < 5) return;
+
+  showToast('✨ Learning your taste…');
+
+  const sample = loved.sort(() => Math.random() - .5).slice(0, 12);
+  const sampleText = sample.map(q => `[${q.cat}] ${q.q}`).join('\n');
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 2000,
+        messages: [{
+          role: 'user',
+          content: `A couple has loved these conversation starter questions:\n\n${sampleText}\n\nGenerate 20 new conversation starter questions in a similar spirit — same depth, openness, and intimacy level. This is a long-term couple. Nothing is off-limits. Match the tone and depth of what they've loved. Use categories: surface, deep, thought, spicy, wild, wyr (would you rather), faves (favourites), or hypo (hypotheticals).\n\nReturn ONLY a JSON array like:\n[{"cat":"deep","q":"question here"},{"cat":"spicy","q":"question here"}]\n\nNo preamble. No markdown. Pure JSON array only.`
+        }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.map(c => c.text || '').join('');
+    const parsed = JSON.parse(text.replace(/```json|```/g, '').trim());
+
+    const newQ = parsed.map((item, i) => ({
+      id: `ai_${Date.now()}_${i}`,
+      cat: item.cat,
+      q: item.q,
+      ai: true
+    }));
+
+    aiQuestions = [...aiQuestions, ...newQ];
+    aiGenCount += newQ.length;
+    saveState();
+    showToast(`✨ ${newQ.length} new questions added`);
+
+    // Rebuild deck with new questions
+    setTimeout(() => {
+      deck = buildDeck(currentCat);
+      updateCounter();
+    }, 500);
+
+  } catch (e) {
+    console.error('AI gen error:', e);
+    showToast('AI generation unavailable right now');
+  }
+}
+
+// ─────────────────────────────────────────────
+// CARD DISPLAY
+// ─────────────────────────────────────────────
+const CAT_LABELS = { surface:'Surface', deep:'Deep', thought:'Thought', spicy:'Spicy', wild:'Wild', wyr:'Would You Rather', faves:'Faves', hypo:'Hypothetical' };
+
+function showCard(q, animIn = false) {
+  const catEl = document.getElementById('cardCat');
+  const qEl = document.getElementById('cardQ');
+  const scoreEl = document.getElementById('cardScoreEl');
+  const card = document.getElementById('cardFront');
+
+  catEl.textContent = CAT_LABELS[q.cat] || q.cat;
+  catEl.className = 'card-cat cat-' + q.cat;
+  qEl.textContent = q.q;
+
+  const s = getScore(q.id);
+  if (s > 0) {
+    scoreEl.textContent = '❤ '.repeat(Math.min(s, 3)).trim() + (q.ai ? ' · AI' : '');
+  } else {
+    scoreEl.textContent = q.ai ? 'AI generated' : '';
+  }
+
+  // Show AI badge on love button if we should generate
+  const lovedCount = Object.values(votes).filter(v => v > 0).length;
+  document.getElementById('aiBadge').classList.toggle('show', apiKey && lovedCount >= 5 && lovedCount % 8 === 0);
+
+  if (animIn) {
+    card.style.animation = 'none';
+    card.style.transform = '';
+    card.style.opacity = '';
+    void card.offsetWidth;
+    card.style.animation = 'popIn .3s cubic-bezier(.34,1.56,.64,1) forwards';
+  }
+  updateCounter();
+}
+
+function showNextCard() {
+  deckIndex = (deckIndex + 1) % deck.length;
+  if (deckIndex === 0) deck = buildDeck(currentCat); // reshuffle at wrap
+  showCard(deck[deckIndex], true);
+  // Peek card
+  const peekQ = deck[(deckIndex + 1) % deck.length];
+  document.getElementById('cardBack').querySelector('.card-q').textContent = peekQ?.q?.substring(0,40) + '…' || '';
+}
+
+function updateCounter() {
+  const total = allQuestions().filter(q => currentCat === 'all' || q.cat === currentCat).length;
+  const loved = Object.values(votes).filter(v => v > 0).length;
+  document.getElementById('qCounter').textContent = `${total} questions · ${loved} loved`;
+}
+
+// ─────────────────────────────────────────────
+// VOTING
+// ─────────────────────────────────────────────
+function vote(type) {
+  const q = deck[deckIndex];
+  if (!q) return;
+
+  // Mark as seen so it won't appear again until deck exhausted
+  seenSet.add(q.id);
+
+  if (type === 'love') {
+    votes[q.id] = (votes[q.id] || 0) + 1;
+    animateVote('love');
+    // Trigger AI after enough loves
+    const lovedCount = Object.values(votes).filter(v => v > 0).length;
+    if (apiKey && lovedCount > 0 && lovedCount % 10 === 0) {
+      setTimeout(generateAIQuestions, 1500);
+    }
+  } else {
+    votes[q.id] = (votes[q.id] || 0) - 1;
+    animateVote('skip');
+  }
+
+  saveState();
+  setTimeout(showNextCard, 380);
+}
+
+function animateVote(type) {
+  const card = document.getElementById('cardFront');
+  const overlay = document.getElementById(type === 'love' ? 'loveOverlay' : 'skipOverlay');
+
+  overlay.style.opacity = '1';
+  setTimeout(() => { overlay.style.opacity = '0'; }, 300);
+
+  card.style.animation = type === 'love'
+    ? 'flyRight .38s cubic-bezier(.4,0,.2,1) forwards'
+    : 'flyLeft .38s cubic-bezier(.4,0,.2,1) forwards';
+
+  card.addEventListener('animationend', () => {
+    card.style.animation = '';
+    card.style.transform = '';
+    card.style.opacity = '';
+  }, { once: true });
+}
+
+// ─────────────────────────────────────────────
+// SWIPE GESTURE
+// ─────────────────────────────────────────────
+let drag = { active: false, startX: 0, startY: 0, dx: 0 };
+
+function onPointerDown(e) {
+  if (e.target.closest('button')) return;
+  drag.active = true;
+  drag.startX = e.touches ? e.touches[0].clientX : e.clientX;
+  drag.startY = e.touches ? e.touches[0].clientY : e.clientY;
+  drag.dx = 0;
+  document.getElementById('cardFront').style.transition = 'none';
+}
+
+function onPointerMove(e) {
+  if (!drag.active) return;
+  const x = e.touches ? e.touches[0].clientX : e.clientX;
+  const y = e.touches ? e.touches[0].clientY : e.clientY;
+  drag.dx = x - drag.startX;
+  const dy = y - drag.startY;
+  if (Math.abs(dy) > Math.abs(drag.dx) && Math.abs(drag.dx) < 15) return; // vertical scroll
+
+  e.preventDefault();
+  const rot = drag.dx * 0.12;
+  const card = document.getElementById('cardFront');
+  card.style.transform = `translateX(${drag.dx}px) rotate(${rot}deg)`;
+
+  const progress = Math.min(Math.abs(drag.dx) / 120, 1);
+  if (drag.dx > 0) {
+    document.getElementById('loveOverlay').style.opacity = progress;
+    document.getElementById('skipOverlay').style.opacity = 0;
+  } else {
+    document.getElementById('skipOverlay').style.opacity = progress;
+    document.getElementById('loveOverlay').style.opacity = 0;
+  }
+}
+
+function onPointerUp() {
+  if (!drag.active) return;
+  drag.active = false;
+  const card = document.getElementById('cardFront');
+  card.style.transition = '';
+  document.getElementById('loveOverlay').style.opacity = 0;
+  document.getElementById('skipOverlay').style.opacity = 0;
+
+  if (drag.dx > 90) {
+    vote('love');
+  } else if (drag.dx < -90) {
+    vote('skip');
+  } else {
+    // Spring back
+    card.style.transform = '';
+    card.style.animation = 'spring .3s ease';
+    card.addEventListener('animationend', () => { card.style.animation = ''; }, { once: true });
+  }
+}
+
+const stack = document.getElementById('stack');
+stack.addEventListener('touchstart', onPointerDown, { passive: false });
+stack.addEventListener('touchmove', onPointerMove, { passive: false });
+stack.addEventListener('touchend', onPointerUp);
+stack.addEventListener('mousedown', onPointerDown);
+window.addEventListener('mousemove', onPointerMove);
+window.addEventListener('mouseup', onPointerUp);
+
+// ─────────────────────────────────────────────
+// FILTERS
+// ─────────────────────────────────────────────
+document.getElementById('filters').addEventListener('click', e => {
+  const btn = e.target.closest('.f-btn');
+  if (!btn) return;
+  document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  currentCat = btn.dataset.c;
+  deck = buildDeck(currentCat);
+  deckIndex = 0;
+  showCard(deck[0], true);
+});
+
+// ─────────────────────────────────────────────
+// SCREEN NAVIGATION
+// ─────────────────────────────────────────────
+function showMain() {
+  document.getElementById('mainScreen').classList.remove('hidden');
+  document.getElementById('favScreen').classList.add('hidden');
+  document.getElementById('settingsScreen').classList.add('hidden');
+  updateCounter();
+}
+
+function showFavs() {
+  document.getElementById('favScreen').classList.remove('hidden');
+  document.getElementById('mainScreen').classList.add('hidden');
+  document.getElementById('settingsScreen').classList.add('hidden');
+  renderFavs();
+}
+
+function showSettings() {
+  document.getElementById('settingsScreen').classList.remove('hidden');
+  document.getElementById('mainScreen').classList.add('hidden');
+  document.getElementById('favScreen').classList.add('hidden');
+  renderSettings();
+}
+
+// ─────────────────────────────────────────────
+// FAVORITES
+// ─────────────────────────────────────────────
+const CAT_COLORS = { surface:'#7aaa7a', deep:'#c87a6a', thought:'#7a8ec8', spicy:'#d06080', wild:'#a870c8', wyr:'#e0a040', faves:'#50b8b0', hypo:'#b088d0' };
+
+function renderFavs() {
+  const list = document.getElementById('favList');
+  const loved = allQuestions()
+    .filter(q => getScore(q.id) > 0)
+    .sort((a, b) => getScore(b.id) - getScore(a.id));
+
+  if (loved.length === 0) {
+    list.innerHTML = `<div class="empty-fav"><div class="empty-fav-icon">♡</div><div class="empty-fav-txt">Swipe right on questions you love<br>and they'll appear here</div></div>`;
+    return;
+  }
+
+  list.innerHTML = loved.map(q => `
+    <div class="fav-item">
+      <div class="fav-cat-dot" style="background:${CAT_COLORS[q.cat] || '#999'}"></div>
+      <div class="fav-q">${q.q}</div>
+      <div class="fav-score">+${getScore(q.id)}</div>
+    </div>`).join('');
+}
+
+// ─────────────────────────────────────────────
+// SETTINGS
+// ─────────────────────────────────────────────
+function renderSettings() {
+  document.getElementById('statSeen').textContent = Object.keys(votes).length;
+  document.getElementById('statLoved').textContent = Object.values(votes).filter(v => v > 0).length;
+  document.getElementById('statAI').textContent = aiGenCount;
+
+  if (apiKey) {
+    document.getElementById('apiKeyInput').value = '••••••••••••••••';
+    document.getElementById('aiStatusRow').style.display = 'flex';
+    document.getElementById('aiStatusText').textContent = `Active · ${aiGenCount} questions generated`;
+  }
+}
+
+function saveApiKey() {
+  const val = document.getElementById('apiKeyInput').value.trim();
+  if (val && val !== '••••••••••••••••') {
+    apiKey = val;
+    localStorage.setItem('dv_api_key', apiKey);
+    document.getElementById('aiStatusRow').style.display = 'flex';
+    showToast('API key saved ✓');
+  }
+}
+
+function resetVotes() {
+  if (!confirm('Reset all preferences? Your question pool stays the same.')) return;
+  votes = {};
+  seenSet.clear();
+  saveState();
+  deck = buildDeck(currentCat);
+  deckIndex = 0;
+  showMain();
+  showCard(deck[0]);
+}
+
+function resetAI() {
+  if (!confirm('Remove all AI-generated questions?')) return;
+  aiQuestions = [];
+  aiGenCount = 0;
+  saveState();
+  deck = buildDeck(currentCat);
+  deckIndex = 0;
+  renderSettings();
+  showToast('AI questions removed');
+}
+
+// ─────────────────────────────────────────────
+// TOAST
+// ─────────────────────────────────────────────
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+deck = buildDeck('all');
+showCard(deck[0]);
+if (apiKey) {
+  document.getElementById('aiStatusRow').style.display = 'flex';
+}
+
+// Register service worker
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+
+</body>
+</html>
+
