@@ -6,14 +6,18 @@ Tick an item off (or delete it) when it is done, and keep the "Known Issues" lis
 
 ## Ask the owner before changing
 
-### 1. Older versions of the notes are still in the public Git history
-The live site now serves only the app: `.github/workflows/pages.yml` copies `index.html`, `sw.js`, `manifest.json` and the three icons into `_site/` and publishes that folder (changed December 2026, at the owner's request). `CLAUDE.md` and `docs/` are no longer on the site.
+### 1. Should the repository stay public?
+Personal details were taken out of the project in December 2026, at the owner's request:
 
-The GitHub repository itself is public, so the notes can still be read on github.com. The personal lines (a name, and who the app is for) were removed from the current files in December 2026, but they remain in earlier commits, which anyone can browse.
+- The live site serves only the app. `.github/workflows/pages.yml` copies `index.html`, `sw.js`, `manifest.json` and the three icons into `_site/` and publishes that folder, so `CLAUDE.md` and `docs/` are not on the site.
+- The notes no longer name anyone or say who the app is for.
+- The Git history was rewritten and force-pushed. No commit now contains those lines, the couple description that was once hardcoded in `index.html`, or a real email address. Commits use a GitHub no-reply address, and this repo's local `user.email` is set to it.
 
-- **Decision needed:** leave the history as it is, rewrite it to remove those lines, or make the repository private.
-- **If rewriting history:** it needs a force push, which replaces the commits on GitHub and cannot be undone. Anyone with a copy of the repo would have to fetch it again. GitHub may keep the old commits reachable by their direct address for a while; GitHub Support can clear them.
-- **If going private:** GitHub Pages on a private repository needs a paid GitHub plan, so the live site would stop unless the plan is upgraded or the app moves to another host.
+What is left:
+
+- **Old commits on GitHub:** the commits from before the rewrite can still be opened on github.com by anyone who has their direct address, until GitHub clears them. To have them removed sooner, ask GitHub Support to remove cached views and unreachable commits for the repository.
+- **Other computers:** a copy of the repo cloned before the rewrite must be cloned again, not pulled. A new clone needs `git config user.email` set to the no-reply address before committing, or the real address comes back.
+- **Decision needed:** keep the repository public, or make it private. GitHub Pages on a private repository needs a paid GitHub plan, so the live site would stop unless the plan is upgraded or the app moves to another host.
 - **If the app gains a new file** (an image, a second script), add it to the `cp` line in the workflow or it will be missing from the live site.
 
 ## Needs a person with a phone or an API key
