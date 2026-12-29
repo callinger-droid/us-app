@@ -22,7 +22,7 @@ A couples conversation card app (PWA). It opens on **Tonight**, a short guided s
 ├── sw.js                       ← service worker (offline + updates)
 ├── icon.svg                    ← vector app icon (gold "Us" on dark)
 ├── icon-192.png, icon-512.png  ← PWA icons
-├── .github/workflows/pages.yml ← deploys the whole folder to GitHub Pages
+├── .github/workflows/pages.yml ← deploys the app files (not the notes) to GitHub Pages
 ├── CLAUDE.md                   ← rules for AI coding sessions
 └── docs/                       ← PROJECT_STATE.md, SESSION_KICKOFF.md
 ```
@@ -149,7 +149,7 @@ git add -u && git commit -m "Update app" && git push
 
 **To find the link:** on github.com, open the repo > **Settings > Pages**. It looks like `https://<github-username>.github.io/us-app/`. The **Actions** tab shows whether the latest deploy succeeded (green tick). If Pages shows no link, set **Source** to **GitHub Actions** there, then re-run the deploy from the Actions tab.
 
-Anyone with the link can open it and Add to Home Screen. The whole folder is published, so don't commit anything private (such as backup files or API keys).
+Anyone with the link can open it and Add to Home Screen. The site serves only the app files listed in `.github/workflows/pages.yml` (`index.html`, `sw.js`, `manifest.json` and the icons); a new file the app needs must be added to that list. The GitHub repository is public, so don't commit anything private (such as backup files or API keys).
 
 ### Local (for testing changes before publishing)
 

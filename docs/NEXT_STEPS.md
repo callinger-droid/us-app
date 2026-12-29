@@ -6,12 +6,14 @@ Tick an item off (or delete it) when it is done, and keep the "Known Issues" lis
 
 ## Ask the owner before changing
 
-### 1. The whole repo folder is published on the public site
-`.github/workflows/pages.yml` uploads `path: .`, so `CLAUDE.md` and everything in `docs/` are served on the GitHub Pages site next to the app. Those files name the owner and describe who the app is for.
+### 1. The project notes are still readable in the public repository
+The live site now serves only the app: `.github/workflows/pages.yml` copies `index.html`, `sw.js`, `manifest.json` and the three icons into `_site/` and publishes that folder (changed December 2026, at the owner's request). `CLAUDE.md` and `docs/` are no longer on the site.
 
-- **Decision needed:** is that acceptable, or should only the app be published?
-- **If narrowing:** add a workflow step that copies `index.html`, `sw.js`, `manifest.json`, `icon.svg`, `icon-192.png` and `icon-512.png` into a folder (for example `_site/`) and upload that folder instead. No build tool is needed; a `cp` step is enough.
-- **Note:** this only affects the Pages site. If the GitHub repository itself is public, the files are still visible there.
+The GitHub repository itself is public, so those files can still be read on github.com. They name the owner and describe who the app is for.
+
+- **Decision needed:** leave it, remove the personal lines from the notes, or make the repository private.
+- **If going private:** GitHub Pages on a private repository needs a paid GitHub plan, so the live site would stop unless the plan is upgraded or the app moves to another host.
+- **If the app gains a new file** (an image, a second script), add it to the `cp` line in the workflow or it will be missing from the live site.
 
 ## Needs a person with a phone or an API key
 
@@ -58,7 +60,6 @@ The first deploy of this round failed at `actions/deploy-pages@v4` with "No arti
 
 - **If a deploy fails this way:** delete that run's `github-pages` artifacts (`gh api -X DELETE repos/{owner}/{repo}/actions/artifacts/<id>`), then `gh run rerun <run-id> --failed`. Or push another commit to get a clean run.
 - **To make it sturdier:** update the action versions in `.github/workflows/pages.yml` (the run warns that `checkout@v4`, `configure-pages@v4`, `upload-pages-artifact@v3` and `deploy-pages@v4` target the deprecated Node.js 20; check each action's current major version first), and add a `workflow_dispatch:` trigger so a deploy can be started by hand without a commit.
-- This pairs naturally with item 1, which edits the same file.
 
 ### 7. Some actions do not cancel an AI request that has already started
 `cancelAI` is called by reset, remove AI questions, remove key and import. It is not called by:

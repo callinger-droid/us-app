@@ -18,8 +18,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v4
+      # Only the app is published. CLAUDE.md, docs/ and anything else in the
+      # repo stay off the site. A new file the app needs must be added here.
+      - name: Collect the app files
+        run: |
+          mkdir _site
+          cp index.html sw.js manifest.json icon.svg icon-192.png icon-512.png _site/
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v4
