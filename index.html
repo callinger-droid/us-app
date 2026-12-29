@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="Us"/>
@@ -23,7 +23,7 @@
   --cat-surface:#7aaa7a;--cat-deep:#c87a6a;--cat-thought:#7a8ec8;--cat-spicy:#d06080;--cat-wild:#a870c8;
   --cat-wyr:#e0a040;--cat-faves:#50b8b0;--cat-hypo:#b088d0;
 }
-html,body{height:100%;background:var(--bg);color:var(--cream);font-family:'Jost',sans-serif;font-weight:300;overflow:hidden;touch-action:none;}
+html,body{height:100%;background:var(--bg);color:var(--cream);font-family:'Jost',sans-serif;font-weight:300;overflow:hidden;touch-action:pinch-zoom;}
 body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 70% 50% at 25% 15%,rgba(150,50,20,.1) 0%,transparent 65%),radial-gradient(ellipse 50% 60% at 80% 85%,rgba(60,30,80,.1) 0%,transparent 65%);pointer-events:none;z-index:0;}
 
 /* ── SCREENS ── */
@@ -32,41 +32,50 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 
 /* ── HEADER ── */
 .hdr{padding:20px 24px 10px;display:flex;align-items:center;justify-content:space-between;}
-.hdr-title{font-family:‘Cormorant Garamond’,serif;font-size:2rem;font-weight:300;letter-spacing:.08em;color:var(--gold-light);}
+.hdr-title{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:300;letter-spacing:.08em;color:var(--gold-light);}
 .hdr-sub{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:2px;}
 .hdr-center{flex:1;text-align:center;}
 .icon-btn{width:40px;height:40px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0;}
 .icon-btn:active{transform:scale(.9);color:var(--gold);}
+.icon-btn:disabled{opacity:.3;cursor:default;}
+
+button:focus-visible{outline:2px solid var(--gold-light);outline-offset:2px;}
 
 /* ── FILTERS ── */
 .filters{display:flex;gap:7px;padding:8px 20px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
 .filters::-webkit-scrollbar{display:none;}
-.f-btn{flex-shrink:0;padding:6px 14px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:‘Jost’,sans-serif;font-size:.67rem;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:all .2s;}
+.f-btn{flex-shrink:0;padding:6px 14px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'Jost',sans-serif;font-size:.67rem;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:all .2s;}
 .f-btn.on{background:var(--card2);color:var(--cream);border-color:var(--fc,var(--gold));}
-.f-btn[data-c=“all”]{--fc:var(--gold);}
-.f-btn[data-c=“surface”]{--fc:var(--cat-surface);}
-.f-btn[data-c=“deep”]{--fc:var(--cat-deep);}
-.f-btn[data-c=“thought”]{--fc:var(--cat-thought);}
-.f-btn[data-c=“spicy”]{--fc:var(--cat-spicy);}
-.f-btn[data-c=”wild”]{--fc:var(--cat-wild);}
-.f-btn[data-c=”wyr”]{--fc:var(--cat-wyr);}
-.f-btn[data-c=”faves”]{--fc:var(--cat-faves);}
-.f-btn[data-c=”hypo”]{--fc:var(--cat-hypo);}
+.f-btn[data-c="all"]{--fc:var(--gold);}
+.f-btn[data-c="surface"]{--fc:var(--cat-surface);}
+.f-btn[data-c="deep"]{--fc:var(--cat-deep);}
+.f-btn[data-c="thought"]{--fc:var(--cat-thought);}
+.f-btn[data-c="spicy"]{--fc:var(--cat-spicy);}
+.f-btn[data-c="wild"]{--fc:var(--cat-wild);}
+.f-btn[data-c="wyr"]{--fc:var(--cat-wyr);}
+.f-btn[data-c="faves"]{--fc:var(--cat-faves);}
+.f-btn[data-c="hypo"]{--fc:var(--cat-hypo);}
 
 /* ── CARD STACK ── */
-.stack{flex:1;position:relative;padding:8px 20px;overflow:hidden;}
+.stack{flex:1;position:relative;padding:8px 20px;overflow:hidden;touch-action:pinch-zoom;}
 .card{position:absolute;inset:0;margin:8px 20px;background:var(--card);border:1px solid var(--border);border-radius:22px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:32px 28px;cursor:grab;user-select:none;will-change:transform;transition:box-shadow .2s;}
 .card:active{cursor:grabbing;}
 .card.back{transform:scale(.94) translateY(16px);z-index:1;opacity:.6;pointer-events:none;}
 .card.front{z-index:2;}
-.card::before{content:’’;position:absolute;inset:0;background:radial-gradient(ellipse 80% 55% at 50% 0%,rgba(210,150,90,.07) 0%,transparent 70%);border-radius:inherit;pointer-events:none;}
+.card::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 55% at 50% 0%,rgba(210,150,90,.07) 0%,transparent 70%);border-radius:inherit;pointer-events:none;}
 
-.card-cat{font-size:.6rem;letter-spacing:.22em;text-transform:uppercase;margin-bottom:22px;padding:5px 14px;border-radius:12px;border:1px solid currentColor;opacity:.75;}
+.card-cat{font-size:.6rem;letter-spacing:.22em;text-transform:uppercase;margin-bottom:22px;padding:5px 14px;border-radius:12px;border:1px solid currentColor;opacity:.75;max-width:100%;overflow-wrap:anywhere;}
 .cat-surface{color:var(--cat-surface);} .cat-deep{color:var(--cat-deep);}
 .cat-thought{color:var(--cat-thought);} .cat-spicy{color:var(--cat-spicy);} .cat-wild{color:var(--cat-wild);}
 .cat-wyr{color:var(--cat-wyr);} .cat-faves{color:var(--cat-faves);} .cat-hypo{color:var(--cat-hypo);}
 
-.card-q{font-family:‘Cormorant Garamond’,serif;font-size:clamp(1.4rem,5.2vw,1.9rem);font-weight:400;line-height:1.38;color:var(--cream);position:relative;z-index:1;}
+.card-q{font-family:'Cormorant Garamond',serif;font-size:clamp(1.4rem,5.2vw,1.9rem);font-weight:400;line-height:1.38;color:var(--cream);position:relative;z-index:1;max-width:100%;min-height:0;overflow-x:hidden;overflow-y:auto;overflow-wrap:anywhere;}
+/* only when text is too long even at the smallest size */
+.card.tight{padding:12px 14px;}
+.card.tight .card-cat{margin-bottom:8px;}
+.card.tight .card-score{margin-top:4px;}
+.card.tight .card-q{line-height:1.25;}
+.card-q.scrolls{touch-action:pan-y pinch-zoom;overscroll-behavior:contain;}
 .card-score{margin-top:16px;font-size:.6rem;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;}
 
 /* Swipe overlays */
@@ -75,12 +84,21 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 .overlay.skip{background:radial-gradient(ellipse at center,rgba(50,100,160,.2) 0%,transparent 70%);}
 
 /* ── ACTION BUTTONS ── */
-.actions{padding:12px 28px 8px;display:flex;align-items:center;justify-content:center;gap:20px;}
+.actions{padding:10px 16px 20px;display:flex;align-items:center;justify-content:center;gap:16px;}
 .act-btn{width:64px;height:64px;border-radius:50%;border:1.5px solid;background:var(--surface);font-size:1.5rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;position:relative;}
 .act-btn.skip-btn{border-color:rgba(74,122,155,.5);color:var(--skip);}
 .act-btn.skip-btn:active{transform:scale(.88);background:rgba(74,122,155,.15);}
 .act-btn.love-btn{width:74px;height:74px;border-color:rgba(220,80,80,.5);color:var(--love);}
 .act-btn.love-btn:active{transform:scale(.88);background:rgba(220,80,80,.15);}
+.act-wrap{position:relative;display:flex;}
+.act-btn.small-btn{width:46px;height:46px;font-size:1.15rem;border-color:var(--border);color:var(--muted);}
+.act-btn.small-btn:active{transform:scale(.88);color:var(--gold);}
+.act-btn:disabled{opacity:.3;cursor:default;}
+.act-btn:disabled:active{transform:none;}
+.act-cap{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);font-size:.5rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;pointer-events:none;}
+.card.empty{cursor:default;}
+.card.empty .card-q{font-size:1.25rem;}
+.card .plain-btn{margin-top:18px;position:relative;z-index:1;}
 .act-hint{font-size:.6rem;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;text-align:center;padding:4px 0 6px;}
 
 /* AI badge */
@@ -91,11 +109,13 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 .fav-list{flex:1;overflow-y:auto;padding:8px 20px;scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
 .fav-item{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:10px;display:flex;align-items:flex-start;gap:14px;}
 .fav-cat-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:7px;}
-.fav-q{font-family:‘Cormorant Garamond’,serif;font-size:1.05rem;line-height:1.4;flex:1;}
-.fav-score{font-size:.7rem;color:var(--gold);flex-shrink:0;font-weight:500;}
+.fav-q{font-family:'Cormorant Garamond',serif;font-size:1.05rem;line-height:1.4;flex:1;min-width:0;background:none;border:0;color:var(--cream);text-align:left;cursor:pointer;overflow-wrap:anywhere;}
+.fav-remove{width:32px;height:32px;flex-shrink:0;margin:-4px -10px 0 -6px;background:none;border:0;border-radius:8px;color:var(--muted);font-size:.85rem;cursor:pointer;}
+.fav-remove:active{color:var(--love);}
+.fav-score{font-size:.7rem;color:var(--gold);flex-shrink:0;font-weight:500;margin-top:4px;}
 .empty-fav{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--muted);padding:40px;}
 .empty-fav-icon{font-size:3rem;opacity:.3;}
-.empty-fav-txt{font-family:‘Cormorant Garamond’,serif;font-size:1.2rem;text-align:center;}
+.empty-fav-txt{font-family:'Cormorant Garamond',serif;font-size:1.2rem;text-align:center;}
 
 /* ── SETTINGS SCREEN ── */
 .settings-body{flex:1;overflow-y:auto;padding:16px 24px;scrollbar-width:thin;}
@@ -104,18 +124,24 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 .setting-row{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
 .setting-row-label{font-size:.85rem;color:var(--cream);}
 .setting-row-sub{font-size:.7rem;color:var(--muted);margin-top:2px;}
-.api-input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;color:var(--cream);font-family:‘Jost’,sans-serif;font-size:.8rem;margin-top:8px;outline:none;}
+.api-input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;color:var(--cream);font-family:'Jost',sans-serif;font-size:16px;margin-top:8px;outline:none;}
 .api-input:focus{border-color:var(--gold);box-shadow:0 0 0 2px rgba(200,146,90,.15);}
-.save-btn{width:100%;padding:14px;background:linear-gradient(135deg,#8a3a1a,#6b2a12);border:1px solid rgba(200,146,90,.3);border-radius:12px;color:var(--gold-light);font-family:‘Jost’,sans-serif;font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;margin-top:8px;transition:all .2s;}
+.save-btn{width:100%;padding:14px;background:linear-gradient(135deg,#8a3a1a,#6b2a12);border:1px solid rgba(200,146,90,.3);border-radius:12px;color:var(--gold-light);font-family:'Jost',sans-serif;font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;margin-top:8px;transition:all .2s;}
 .save-btn:active{transform:scale(.97);}
 .stat-row{display:flex;justify-content:space-between;align-items:center;}
-.stat-val{font-family:‘Cormorant Garamond’,serif;font-size:1.6rem;color:var(--gold-light);}
+.stat-val{font-family:'Cormorant Garamond',serif;font-size:1.6rem;color:var(--gold-light);}
 .stat-lbl{font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
-.reset-btn{background:transparent;border:1px solid rgba(200,80,80,.3);border-radius:10px;color:rgba(200,80,80,.7);font-family:‘Jost’,sans-serif;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;padding:10px 18px;cursor:pointer;transition:all .2s;}
+.reset-btn{background:transparent;border:1px solid rgba(200,80,80,.3);border-radius:10px;color:rgba(200,80,80,.7);font-family:'Jost',sans-serif;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;padding:10px 18px;cursor:pointer;transition:all .2s;}
 .reset-btn:active{transform:scale(.95);background:rgba(200,80,80,.1);}
+.reset-btn:disabled,.plain-btn:disabled{opacity:.35;cursor:default;}
+.plain-btn{background:transparent;border:1px solid rgba(200,146,90,.35);border-radius:10px;color:var(--gold-light);font-family:'Jost',sans-serif;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;padding:10px 18px;cursor:pointer;transition:all .2s;}
+.plain-btn:active{transform:scale(.95);background:rgba(200,146,90,.1);}
+.btn-line{display:flex;flex-wrap:wrap;gap:8px;}
+.setting-col{flex-direction:column;align-items:flex-start;gap:8px;}
+textarea.api-input{resize:vertical;min-height:84px;line-height:1.4;}
 
 /* ── AI generating toast ── */
-.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--card);border:1px solid var(--border);border-radius:20px;padding:10px 20px;font-size:.72rem;letter-spacing:.1em;color:var(--gold-light);opacity:0;transition:all .4s;z-index:100;white-space:nowrap;pointer-events:none;}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--card);border:1px solid var(--border);border-radius:20px;padding:10px 20px;font-size:.72rem;letter-spacing:.1em;color:var(--gold-light);opacity:0;transition:all .4s;z-index:100;width:max-content;max-width:calc(100% - 32px);text-align:center;pointer-events:none;}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 
 /* ── DIVIDER ── */
@@ -124,9 +150,30 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 /* ANIMATIONS */
 @keyframes flyRight{to{transform:translateX(120%) rotate(25deg);opacity:0;}}
 @keyframes flyLeft{to{transform:translateX(-120%) rotate(-25deg);opacity:0;}}
+@keyframes fadeDown{to{transform:translateY(40px) scale(.85);opacity:0;}}
 @keyframes popIn{from{transform:scale(.92) translateY(14px);opacity:.6;}to{transform:scale(1) translateY(0);opacity:1;}}
 @keyframes spring{0%{transform:scale(1);}50%{transform:scale(1.04);}100%{transform:scale(1);}}
 @keyframes pulse{0%,100%{opacity:.5;}50%{opacity:1;}}
+
+/* narrow phones */
+@media (max-width:360px){
+  .hdr-sub{letter-spacing:.08em;}
+}
+
+/* short phones */
+@media (max-height:640px){
+  .hdr{padding:10px 20px 6px;}
+  .hdr-title{font-size:1.6rem;}
+  .filters{padding:6px 16px;}
+  .card{padding:16px 20px;}
+  .card-cat{margin-bottom:12px;}
+  .card-q{font-size:1.25rem;line-height:1.32;}
+  .card-score{margin-top:8px;}
+  .act-btn{width:54px;height:54px;font-size:1.3rem;}
+  .act-btn.love-btn{width:62px;height:62px;}
+  .act-btn.small-btn{width:40px;height:40px;font-size:1rem;}
+  .actions{padding:6px 16px 18px;}
+}
 </style>
 
 </head>
@@ -136,44 +183,53 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 
 <div class="screen" id="mainScreen">
   <div class="hdr">
-    <button class="icon-btn" onclick="showFavs()" title="Favorites">♡</button>
+    <button class="icon-btn" onclick="showFavs()" title="Favorites" aria-label="Favorites">♡</button>
     <div class="hdr-center">
       <div class="hdr-title">Us</div>
       <div class="hdr-sub" id="qCounter">loading…</div>
     </div>
-    <button class="icon-btn" onclick="showSettings()" title="Settings">⚙</button>
+    <button class="icon-btn" onclick="showSettings()" title="Settings" aria-label="Settings">⚙</button>
   </div>
   <div class="div"></div>
   <div class="filters" id="filters">
-    <button class="f-btn on" data-c="all">All</button>
-    <button class="f-btn" data-c="surface">Surface</button>
-    <button class="f-btn" data-c="deep">Deep</button>
-    <button class="f-btn" data-c="thought">Thought</button>
-    <button class="f-btn" data-c="spicy">Spicy</button>
-    <button class="f-btn" data-c="wild">Wild</button>
-    <button class="f-btn" data-c="wyr">Would You Rather</button>
-    <button class="f-btn" data-c="faves">Faves</button>
-    <button class="f-btn" data-c="hypo">Hypotheticals</button>
+    <button class="f-btn on" data-c="all" aria-pressed="true">All</button>
+    <button class="f-btn" data-c="surface" aria-pressed="false">Surface</button>
+    <button class="f-btn" data-c="deep" aria-pressed="false">Deep</button>
+    <button class="f-btn" data-c="thought" aria-pressed="false">Thought</button>
+    <button class="f-btn" data-c="spicy" aria-pressed="false">Spicy</button>
+    <button class="f-btn" data-c="wild" aria-pressed="false">Wild</button>
+    <button class="f-btn" data-c="wyr" aria-pressed="false">Would You Rather</button>
+    <button class="f-btn" data-c="faves" aria-pressed="false">Faves</button>
+    <button class="f-btn" data-c="hypo" aria-pressed="false">Hypotheticals</button>
   </div>
   <div class="stack" id="stack">
-    <div class="card back" id="cardBack">
+    <div class="card back" id="cardBack" aria-hidden="true">
       <div class="card-q" style="opacity:.3;font-style:italic;">Next up…</div>
     </div>
     <div class="card front" id="cardFront">
-      <div class="overlay love" id="loveOverlay">❤️</div>
-      <div class="overlay skip" id="skipOverlay">✕</div>
+      <div class="overlay love" id="loveOverlay" aria-hidden="true">❤️</div>
+      <div class="overlay skip" id="skipOverlay" aria-hidden="true">✕</div>
       <span class="card-cat" id="cardCat"></span>
       <div class="card-q" id="cardQ">Loading…</div>
       <div class="card-score" id="cardScoreEl"></div>
+      <button class="plain-btn" id="emptyBtn" onclick="showSettings()" hidden>Open Settings</button>
     </div>
   </div>
-  <div class="act-hint" id="actHint">swipe right to love · left to skip</div>
+  <div class="act-hint" id="actHint">swipe right to love · left to skip for now</div>
   <div class="actions">
-    <button class="act-btn skip-btn" onclick="vote('skip')">✕</button>
-    <button class="act-btn love-btn" onclick="vote('love')" id="loveBtn">
+    <div class="act-wrap">
+      <button class="act-btn small-btn" onclick="undo()" id="undoBtn" aria-label="Undo" title="Undo (U)" disabled><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+      <span class="act-cap" aria-hidden="true">Undo</span>
+    </div>
+    <button class="act-btn skip-btn" onclick="vote('skip')" id="skipBtn" aria-label="Skip" title="Skip (←)">✕</button>
+    <button class="act-btn love-btn" onclick="vote('love')" id="loveBtn" aria-label="Love" title="Love (→)">
       ❤
-      <span class="ai-badge" id="aiBadge">AI</span>
+      <span class="ai-badge" id="aiBadge" aria-hidden="true">AI</span>
     </button>
+    <div class="act-wrap">
+      <button class="act-btn small-btn" onclick="vote('hide')" id="hideBtn" aria-label="Not for us: hide this question" title="Not for us (H)">⊘</button>
+      <span class="act-cap" aria-hidden="true">Not for us</span>
+    </div>
   </div>
 </div>
 
@@ -181,12 +237,12 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 
 <div class="screen hidden" id="favScreen">
   <div class="hdr">
-    <button class="icon-btn" onclick="showMain()">←</button>
+    <button class="icon-btn" onclick="showMain()" aria-label="Back">←</button>
     <div class="hdr-center">
       <div class="hdr-title">Loved</div>
       <div class="hdr-sub">your favorites</div>
     </div>
-    <div style="width:40px;"></div>
+    <button class="icon-btn" id="shareBtn" onclick="shareLoved()" aria-label="Share loved questions" title="Share loved questions">⇪</button>
   </div>
   <div class="div"></div>
   <div class="fav-list" id="favList"></div>
@@ -196,7 +252,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 
 <div class="screen hidden" id="settingsScreen">
   <div class="hdr">
-    <button class="icon-btn" onclick="showMain()">←</button>
+    <button class="icon-btn" onclick="showMain()" aria-label="Back">←</button>
     <div class="hdr-center">
       <div class="hdr-title">Settings</div>
       <div class="hdr-sub">personalise your experience</div>
@@ -226,12 +282,26 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
     </div>
 
     <div class="setting-group">
+      <div class="setting-label">About you two</div>
+      <div class="setting-row setting-col">
+        <label class="setting-row-label" for="yearsInput">Years together</label>
+        <input class="api-input" id="yearsInput" type="number" inputmode="numeric" min="1" max="100" step="1" placeholder="Optional"/>
+      </div>
+      <div class="setting-row setting-col">
+        <label class="setting-row-label" for="aboutInput">Describe yourselves</label>
+        <div class="setting-row-sub" id="aboutHelp">Optional. Only used to steer AI questions, so it is sent to Anthropic when they are generated. Saved as you type.</div>
+        <textarea class="api-input" id="aboutInput" maxlength="300" rows="3" aria-describedby="aboutHelp" placeholder="e.g. two curious homebodies with young kids"></textarea>
+      </div>
+    </div>
+
+    <div class="setting-group">
       <div class="setting-label">AI Question Generation</div>
   <div class="setting-row" style="flex-direction:column;align-items:flex-start;">
-    <div class="setting-row-label">Anthropic API Key</div>
-    <div class="setting-row-sub">Paste your key from console.anthropic.com — stored only on your device, never sent anywhere else</div>
+    <label class="setting-row-label" for="apiKeyInput">Anthropic API Key</label>
+    <div class="setting-row-sub">Paste your key from console.anthropic.com. It is saved on this device and sent only to Anthropic, to generate questions.</div>
     <input class="api-input" id="apiKeyInput" type="password" placeholder="sk-ant-…"/>
     <button class="save-btn" onclick="saveApiKey()">Save Key & Enable AI</button>
+    <button class="reset-btn" id="removeKeyBtn" onclick="removeApiKey()" style="margin-top:10px;" hidden>Remove Saved Key</button>
   </div>
   <div class="setting-row" id="aiStatusRow" style="display:none;">
     <div>
@@ -243,10 +313,32 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 </div>
 
 <div class="setting-group">
+  <div class="setting-label">Hidden Questions</div>
+  <div class="setting-row setting-col">
+    <div class="setting-row-label" id="hiddenCount">Nothing hidden</div>
+    <div class="setting-row-sub">Questions you marked “Not for us”</div>
+    <button class="plain-btn" id="restoreBtn" onclick="restoreHidden()">Restore hidden questions</button>
+  </div>
+</div>
+
+<div class="setting-group">
+  <div class="setting-label">Backup</div>
+  <div class="setting-row setting-col">
+    <div class="setting-row-label">Save or move your data</div>
+    <div class="setting-row-sub">Votes, loved, hidden, AI questions and your details. Your API key is never included.</div>
+    <div class="btn-line">
+      <button class="plain-btn" onclick="exportData()">Export</button>
+      <button class="plain-btn" onclick="document.getElementById('importFile').click()">Import</button>
+    </div>
+    <input type="file" id="importFile" accept=".json,application/json" hidden/>
+  </div>
+</div>
+
+<div class="setting-group">
   <div class="setting-label">Reset</div>
   <div class="setting-row" style="flex-direction:column;align-items:flex-start;gap:8px;">
     <div class="setting-row-label">Clear all votes & scores</div>
-    <div class="setting-row-sub">This resets the learning but keeps the question pool</div>
+    <div class="setting-row-sub">Clears votes, loved, hidden and seen history. Keeps the question pool and your details.</div>
     <button class="reset-btn" onclick="resetVotes()">Reset Preferences</button>
   </div>
   <div class="setting-row" style="flex-direction:column;align-items:flex-start;gap:8px;">
@@ -259,17 +351,17 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 // ─────────────────────────────────────────────
-// BASE QUESTIONS  (~380 questions)
+// BASE QUESTIONS  (335 questions)
 // ─────────────────────────────────────────────
 const BASE_Q = [
 // SURFACE
 {id:'s1',cat:'surface',q:"What's a meal from early in our relationship you still think about?"},
 {id:'s2',cat:'surface',q:"If we could spend one weekend anywhere with no obligations, where right now?"},
-{id:'s3',cat:'surface',q:"What's something I do that still makes you laugh after all these years?"},
+{id:'s3',cat:'surface',q:"What's something I do that still makes you laugh after {after}?"},
 {id:'s4',cat:'surface',q:"What's the best $20 you've spent recently?"},
 {id:'s5',cat:'surface',q:"What skill have you always wanted to learn but never started?"},
 {id:'s6',cat:'surface',q:"If you had to rename yourself, what would you pick?"},
@@ -488,7 +580,7 @@ const BASE_Q = [
 {id:'sp33',cat:'spicy',q:"Is there something we haven't said out loud in a long time that we should say more?"},
 {id:'sp34',cat:'spicy',q:"What fantasy — life, location, lifestyle — do we share but rarely talk about?"},
 {id:'sp35',cat:'spicy',q:"What would you want the next chapter of us to feel like?"},
-{id:'sp36',cat:'spicy',q:"What's something that still gives you butterflies about me, even after all these years?"},
+{id:'sp36',cat:'spicy',q:"What's something that still gives you butterflies about me, even after {after}?"},
 {id:'sp37',cat:'spicy',q:"What do you think we need more adventure in — and what would that even look like?"},
 {id:'sp38',cat:'spicy',q:"Is there a dynamic between us that you've noticed shifting, and how do you feel about it?"},
 {id:'sp39',cat:'spicy',q:"What's a boundary you have that you've never fully explained to me?"},
@@ -514,7 +606,7 @@ const BASE_Q = [
 {id:'w17',cat:'wild',q:"What would you do differently about your 20s if you could redo them but had to stay together?"},
 {id:'w18',cat:'wild',q:"What's the most unexpected thing that's ever turned you on — completely out of nowhere?"},
 {id:'w19',cat:'wild',q:"If you had to describe us to an alien in three sentences, what would they be?"},
-{id:'w20',cat:'wild',q:"What would you do if you woke up tomorrow and I had completely forgotten all our years together?"},
+{id:'w20',cat:'wild',q:"What would you do if you woke up tomorrow and I had completely forgotten {last}?"},
 {id:'w21',cat:'wild',q:"What would our relationship look like if we'd met in a completely different century?"},
 {id:'w22',cat:'wild',q:"If you could give yourself one completely unfair advantage in life, what would it be?"},
 {id:'w23',cat:'wild',q:"What's something that would scandalize your parents that you don't actually find scandalous?"},
@@ -621,21 +713,93 @@ const BASE_Q = [
 // ─────────────────────────────────────────────
 // STATE
 // ─────────────────────────────────────────────
-let votes = JSON.parse(localStorage.getItem('dv_votes') || '{}');
-let seenIds = JSON.parse(localStorage.getItem('dv_seen') || '[]');
-let seenSet = new Set(seenIds);
-let aiQuestions = JSON.parse(localStorage.getItem('dv_ai_q') || '[]');
+const SCHEMA_VERSION = 2;
+const AI_CATS = ['surface', 'deep', 'thought', 'spicy', 'wild', 'wyr', 'faves', 'hypo'];
+const ABOUT_MAX = 300;
+
+// Missing or damaged values fall back to empty. A damaged value is kept aside.
+function readJSON(key, fallback, isValid) {
+  const raw = localStorage.getItem(key);
+  if (raw === null) return fallback;
+  try {
+    const value = JSON.parse(raw);
+    if (isValid(value)) return value;
+  } catch (e) {}
+  try { localStorage.setItem(key + '_corrupt', raw); } catch (e) {}
+  return fallback;
+}
+
+const isObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+const readIds = key => new Set(readJSON(key, [], Array.isArray).filter(id => typeof id === 'string'));
+const cleanYears = v => { const n = Number(v); return Number.isInteger(n) && n >= 1 && n <= 100 ? n : null; };
+
+let votes = Object.fromEntries(Object.entries(readJSON('dv_votes', {}, isObject))
+  .map(([id, v]) => [id, Number(v)])
+  .filter(([, v]) => Number.isFinite(v)));
+let seenSet = readIds('dv_seen');     // seen in the current round
+let hiddenSet = readIds('dv_hidden'); // "not for us"
+let actedSet = readIds('dv_acted');   // every question ever loved, skipped or hidden
+let aiQuestions = readJSON('dv_ai_q', [], Array.isArray)
+  .filter(q => isObject(q) && typeof q.q === 'string')
+  .map((q, i) => ({ ...q, id: typeof q.id === 'string' && q.id ? q.id : `ai_legacy_${i}`, cat: normaliseCat(q.cat) || String(q.cat || 'surface'), ai: true }));
 let apiKey = localStorage.getItem('dv_api_key') || '';
+let aiGenCount = parseInt(localStorage.getItem('dv_ai_count'), 10);
+if (!(aiGenCount >= 0)) aiGenCount = aiQuestions.length;
+let yearsTogether = cleanYears(localStorage.getItem('dv_years'));
+let aboutUs = (localStorage.getItem('dv_about') || '').slice(0, ABOUT_MAX);
+
 let currentCat = 'all';
-let deck = [];
-let deckIndex = 0;
-let aiGenCount = parseInt(localStorage.getItem('dv_ai_count') || '0');
+let deck = [];         // rest of this round; deck[0] is the card on screen
+let nextRound = null;  // shuffled ahead of time so the peek card can show it
+let undoStack = [];
+let busy = false;      // true while a card is flying out
+
+let storageWarned = false;
+let schemaPending = false; // old data not yet converted on disk
+
+// Writes (or, for null, removes) a value. Never throws; returns false if it wasn't saved.
+function store(key, value) {
+  try {
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
+    return true;
+  } catch (e) {
+    console.error('Could not save', key, e);
+    if (!storageWarned) {
+      storageWarned = true;
+      // deferred so another toast from the same action doesn't replace it
+      setTimeout(() => showToast('Storage is full — changes may not be saved'), 0);
+    }
+    return false;
+  }
+}
 
 function saveState() {
-  localStorage.setItem('dv_votes', JSON.stringify(votes));
-  localStorage.setItem('dv_ai_q', JSON.stringify(aiQuestions));
-  localStorage.setItem('dv_ai_count', aiGenCount);
-  localStorage.setItem('dv_seen', JSON.stringify([...seenSet]));
+  const hiddenOk = store('dv_hidden', JSON.stringify([...hiddenSet]));
+  const actedOk = store('dv_acted', JSON.stringify([...actedSet]));
+  // Until old data is converted, dv_votes is the only record of what to hide,
+  // so don't overwrite it unless the hidden list made it to disk.
+  const votesOk = (!schemaPending || (hiddenOk && actedOk)) && store('dv_votes', JSON.stringify(votes));
+  const restOk = [
+    store('dv_seen', JSON.stringify([...seenSet])),
+    store('dv_ai_q', JSON.stringify(aiQuestions)),
+    store('dv_ai_count', aiGenCount)
+  ].every(Boolean);
+  const ok = hiddenOk && actedOk && votesOk && restOk;
+  if (ok && schemaPending && store('dv_schema', SCHEMA_VERSION)) schemaPending = false;
+  return ok;
+}
+
+// Old data: a skip cost a point, and -4 or lower removed a question.
+function migrate() {
+  if (Number(localStorage.getItem('dv_schema')) >= SCHEMA_VERSION) return;
+  schemaPending = true;
+  [...Object.keys(votes), ...seenSet].forEach(id => actedSet.add(id));
+  Object.entries(votes).forEach(([id, score]) => {
+    if (score <= -4) hiddenSet.add(id);
+    if (score <= 0) delete votes[id];
+  });
+  saveState();
 }
 
 function allQuestions() {
@@ -644,6 +808,32 @@ function allQuestions() {
 
 function getScore(id) { return votes[id] || 0; }
 
+function lovedQuestions() {
+  return allQuestions().filter(q => getScore(q.id) > 0 && !hiddenSet.has(q.id));
+}
+
+// Question text with the couple's own number of years filled in
+function qText(q) {
+  if (q.ai) return q.q;
+  const n = yearsTogether;
+  const years = n === 1 ? '1 year' : `${n} years`;
+  return q.q
+    .replace('{after}', n ? years : 'all these years')
+    .replace('{last}', n ? (n === 1 ? 'the last year' : `the last ${years}`) : 'all our years together');
+}
+
+function coupleDescription() {
+  let text = 'This is a long-term couple';
+  if (yearsTogether) text += ` (${yearsTogether} ${yearsTogether === 1 ? 'year' : 'years'} together)`;
+  text += '.';
+  const about = aboutUs.replace(/<\/?couple_description>/gi, '').trim();
+  if (about) text += `\n\nThe couple's own description of themselves:\n<couple_description>\n${about}\n</couple_description>\n\n`;
+  return text;
+}
+
+// ─────────────────────────────────────────────
+// DECK
+// ─────────────────────────────────────────────
 function shuffle(arr) {
   for (let i = arr.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -652,80 +842,249 @@ function shuffle(arr) {
   return arr;
 }
 
-function buildDeck(cat) {
-  let pool = cat === 'all' ? allQuestions() : allQuestions().filter(q => q.cat === cat);
-  // Filter out heavily disliked
-  pool = pool.filter(q => getScore(q.id) > -4);
+const inCat = (q, cat) => cat === 'all' || q.cat === cat;
+const poolFor = cat => allQuestions().filter(q => inCat(q, cat) && !hiddenSet.has(q.id));
 
-  // Split into unseen and seen
-  let unseen = pool.filter(q => !seenSet.has(q.id));
-  let seen = pool.filter(q => seenSet.has(q.id));
+// Fills the deck with the unseen questions. If there are none, starts a fresh
+// round for this category only. Returns the ids that were un-marked as seen.
+function buildDeck() {
+  const pool = poolFor(currentCat);
+  const unseen = pool.filter(q => !seenSet.has(q.id));
+  const prepared = nextRound;
+  nextRound = null;
 
-  // If all questions have been seen, reset the seen tracker
-  if (unseen.length === 0) {
-    seenSet.clear();
-    saveState();
-    unseen = pool;
-    seen = [];
-    showToast('Fresh round — all questions reshuffled');
+  if (unseen.length || !pool.length) {
+    deck = shuffle(unseen);
+    return [];
   }
 
-  // Shuffle unseen, then append shuffled seen as fallback
-  return [...shuffle(unseen), ...shuffle(seen)];
+  const cleared = pool.map(q => q.id);
+  cleared.forEach(id => seenSet.delete(id));
+  // Keep the prepared order, so the card that was peeking is the one that comes up
+  const ids = new Set(cleared);
+  deck = prepared ? prepared.filter(q => ids.has(q.id)) : [];
+  const have = new Set(deck.map(q => q.id));
+  deck.push(...shuffle(pool.filter(q => !have.has(q.id))));
+  showToast('Fresh round — all questions reshuffled');
+  return cleared;
+}
+
+function peekQuestion() {
+  if (deck.length > 1) return deck[1];
+  if (!deck.length) return null;
+  if (!nextRound) {
+    nextRound = shuffle(poolFor(currentCat));
+    if (nextRound.length > 1 && nextRound[0].id === deck[0].id) nextRound.push(nextRound.shift());
+  }
+  return nextRound.find(q => !hiddenSet.has(q.id)) || null;
+}
+
+// Slip questions into the rest of the round without moving the current card
+function foldIntoDeck(questions) {
+  const have = new Set(deck.map(q => q.id));
+  const add = shuffle(questions.filter(q => inCat(q, currentCat) && !hiddenSet.has(q.id) && !seenSet.has(q.id) && !have.has(q.id)));
+  add.forEach(q => {
+    const at = deck.length ? 1 + Math.floor(Math.random() * deck.length) : 0;
+    deck.splice(at, 0, q);
+  });
+  nextRound = null;
+}
+
+function setCategory(cat) {
+  currentCat = cat;
+  document.querySelectorAll('.f-btn').forEach(b => {
+    b.classList.toggle('on', b.dataset.c === cat);
+    b.setAttribute('aria-pressed', b.dataset.c === cat);
+  });
+  nextRound = null;
+  buildDeck();
+  saveState();
 }
 
 // ─────────────────────────────────────────────
 // AI GENERATION
 // ─────────────────────────────────────────────
+const AI_MAX_LEN = 300;
+const AI_SCHEMA = {
+  type: 'object',
+  properties: {
+    questions: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: { cat: { type: 'string', enum: AI_CATS }, q: { type: 'string' } },
+        required: ['cat', 'q'],
+        additionalProperties: false
+      }
+    }
+  },
+  required: ['questions'],
+  additionalProperties: false
+};
+const AI_TIMEOUT_MS = 150000;
+let aiInFlight = false;
+let aiEpoch = 0;     // bumped to disown any pending or in-flight generation
+let aiTimer = null;  // delay between the triggering love and the request
+let aiAbort = null;
+
+function cancelAI() {
+  aiEpoch++;
+  clearTimeout(aiTimer);
+  aiAbort?.abort();
+  aiAbort = null;
+  aiInFlight = false;
+}
+
+function scheduleAI() {
+  const epoch = aiEpoch;
+  aiTimer = setTimeout(() => { if (epoch === aiEpoch) generateAIQuestions(); }, 1500);
+  return aiTimer;
+}
+
 async function generateAIQuestions() {
-  if (!apiKey) return;
-  const loved = allQuestions().filter(q => getScore(q.id) >= 2);
+  if (!apiKey || aiInFlight) return;
+  const loved = lovedQuestions();
   if (loved.length < 5) return;
 
+  aiInFlight = true;
   showToast('✨ Learning your taste…');
 
   const sample = loved.sort(() => Math.random() - .5).slice(0, 12);
-  const sampleText = sample.map(q => `[${q.cat}] ${q.q}`).join('\n');
+  const sampleText = sample.map(q => `[${q.cat}] ${qText(q)}`).join('\n');
+
+  const epoch = aiEpoch;
+  const cancelled = () => epoch !== aiEpoch;
+  const controller = new AbortController();
+  aiAbort = controller;
+  let timedOut = false;
+  const timeout = setTimeout(() => { timedOut = true; controller.abort(); }, AI_TIMEOUT_MS);
 
   try {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 2000,
-        messages: [{
-          role: 'user',
-          content: `A couple has loved these conversation starter questions:\n\n${sampleText}\n\nGenerate 20 new conversation starter questions in a similar spirit — same depth, openness, and intimacy level. This is a long-term couple. Nothing is off-limits. Match the tone and depth of what they've loved. Use categories: surface, deep, thought, spicy, wild, wyr (would you rather), faves (favourites), or hypo (hypotheticals).\n\nReturn ONLY a JSON array like:\n[{"cat":"deep","q":"question here"},{"cat":"spicy","q":"question here"}]\n\nNo preamble. No markdown. Pure JSON array only.`
-        }]
-      })
-    });
-    const data = await res.json();
-    const text = data.content?.map(c => c.text || '').join('');
-    const parsed = JSON.parse(text.replace(/```json|```/g, '').trim());
+    let res;
+    try {
+      res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        signal: controller.signal,
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': apiKey,
+          'anthropic-version': '2026-10-21',
+          'anthropic-beta': 'server-side-fallback-2026-07-01',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify({
+          model: 'claude-sonnet-5-6',
+          max_tokens: 16000,
+          fallbacks: 'default',
+          output_config: {
+            effort: 'low',
+            format: { type: 'json_schema', schema: AI_SCHEMA }
+          },
+          messages: [{
+            role: 'user',
+            content: `A couple has loved these conversation starter questions:\n\n${sampleText}\n\nGenerate 20 new conversation starter questions in a similar spirit — same depth, openness, and intimacy level. ${coupleDescription()} Nothing is off-limits. Match the tone and depth of what they've loved. Use categories: surface, deep, thought, spicy, wild, wyr (would you rather), faves (favourites), or hypo (hypotheticals).\n\nReturn ONLY a JSON object like:\n{"questions":[{"cat":"deep","q":"question here"},{"cat":"spicy","q":"question here"}]}\n\nNo preamble. No markdown. Pure JSON only.`
+          }]
+        })
+      });
+    } catch (e) {
+      if (cancelled()) return;
+      console.error('AI gen network error:', e);
+      showToast("Can't reach AI — check your connection");
+      return;
+    }
 
-    const newQ = parsed.map((item, i) => ({
-      id: `ai_${Date.now()}_${i}`,
-      cat: item.cat,
-      q: item.q,
-      ai: true
-    }));
+    if (cancelled()) return;
+    if (!res.ok) {
+      const body = await res.text().catch(() => '');
+      if (cancelled()) return;
+      console.error('AI gen HTTP error:', res.status, body);
+      if (res.status === 401 || res.status === 403) showToast('API key rejected — check Settings');
+      else if (res.status === 429 || res.status === 529) showToast('AI is busy — try again later');
+      else showToast('AI generation failed');
+      return;
+    }
+
+    const data = await res.json();
+    if (cancelled()) return;
+    if (data.stop_reason === 'refusal') {
+      console.error('AI gen refused:', data.stop_details);
+      showToast('AI declined this request');
+      return;
+    }
+    if (data.stop_reason === 'max_tokens' || data.stop_reason === 'schema_enforcement_failed') {
+      console.error('AI gen unusable response:', data.stop_reason);
+      showToast('AI generation failed');
+      return;
+    }
+
+    // Thinking blocks come first; the JSON is in the last text block
+    const text = (data.content || []).filter(c => c.type === 'text').pop()?.text || '';
+    const newQ = validateAIQuestions(parseAIJson(text));
+    if (newQ.length === 0) {
+      console.error('AI gen: no usable questions in response:', text);
+      showToast('No new questions this time');
+      return;
+    }
 
     aiQuestions = [...aiQuestions, ...newQ];
     aiGenCount += newQ.length;
     saveState();
     showToast(`✨ ${newQ.length} new questions added`);
 
-    // Rebuild deck with new questions
-    setTimeout(() => {
-      deck = buildDeck(currentCat);
-      updateCounter();
-    }, 500);
+    // Add them to the rest of this round; the card on screen stays put
+    foldIntoDeck(newQ);
+    if (!busy) render();
 
   } catch (e) {
+    if (cancelled()) return;
     console.error('AI gen error:', e);
-    showToast('AI generation unavailable right now');
+    showToast(timedOut ? "Can't reach AI — check your connection" : 'AI generation failed');
+  } finally {
+    clearTimeout(timeout);
+    // after a cancel, a newer request may own these
+    if (!cancelled()) { aiInFlight = false; aiAbort = null; }
   }
+}
+
+// Tolerates code fences or prose around the JSON
+function parseAIJson(text) {
+  try { return JSON.parse(text); } catch (e) {}
+  // Whole object first, then a bare array
+  const match = text.match(/\{\s*"questions"[\s\S]*\}/) || text.match(/\[[\s\S]*\]/);
+  if (!match) throw new Error('No JSON in AI response');
+  return JSON.parse(match[0]);
+}
+
+function normaliseCat(cat) {
+  const c = String(cat || '').toLowerCase().replace(/[^a-z]/g, '');
+  const aliases = { wouldyourather: 'wyr', favourites: 'faves', favorites: 'faves', favourite: 'faves', favorite: 'faves', hypothetical: 'hypo', hypotheticals: 'hypo' };
+  if (AI_CATS.includes(c)) return c;
+  return Object.hasOwn(aliases, c) ? aliases[c] : null;
+}
+
+// For fresh API responses only; backups are checked by readBackupQuestion
+function validateAIQuestions(parsed) {
+  const items = Array.isArray(parsed) ? parsed : parsed?.questions;
+  if (!Array.isArray(items)) return [];
+  const key = text => text.toLowerCase().replace(/\s+/g, ' ').trim();
+  const known = new Set(allQuestions().flatMap(q => [key(String(q.q)), key(qText(q))]));
+  const ids = new Set(BASE_Q.map(q => q.id));
+  const stamp = Date.now();
+  const out = [];
+
+  items.forEach((item, i) => {
+    const cat = normaliseCat(item?.cat);
+    if (!cat || typeof item.q !== 'string') return;
+    let q = item.q.trim();
+    if (q.length > AI_MAX_LEN) q = q.slice(0, AI_MAX_LEN - 1).trim() + '…';
+    if (!q || known.has(key(q))) return;
+    known.add(key(q));
+    let id = `ai_${stamp}_${i}`;
+    while (ids.has(id)) id += '_';
+    ids.add(id);
+    out.push({ id, cat, q, ai: true });
+  });
+  return out;
 }
 
 // ─────────────────────────────────────────────
@@ -733,117 +1092,188 @@ async function generateAIQuestions() {
 // ─────────────────────────────────────────────
 const CAT_LABELS = { surface:'Surface', deep:'Deep', thought:'Thought', spicy:'Spicy', wild:'Wild', wyr:'Would You Rather', faves:'Faves', hypo:'Hypothetical' };
 
-function showCard(q, animIn = false) {
+const catLabel = cat => Object.hasOwn(CAT_LABELS, cat) ? CAT_LABELS[cat] : cat;
+
+// Shrinks long text until it fits the card, then tightens the spacing;
+// anything still too long scrolls inside the card
+function fitCardText() {
+  const el = document.getElementById('cardQ');
+  const card = document.getElementById('cardFront');
+  el.style.fontSize = '';
+  el.classList.remove('scrolls');
+  card.classList.remove('tight');
+  el.scrollTop = 0;
+  const over = () => el.scrollHeight > el.clientHeight + 1;
+  if (!el.clientHeight || !over()) return;
+  let size = parseFloat(getComputedStyle(el).fontSize);
+  const shrinkTo = min => { while (size > min && over()) el.style.fontSize = (size = Math.max(min, size - 1)) + 'px'; };
+  shrinkTo(14);
+  if (over()) {
+    card.classList.add('tight');
+    shrinkTo(12);
+  }
+  el.classList.toggle('scrolls', over());
+}
+window.addEventListener('resize', fitCardText);
+document.fonts?.addEventListener('loadingdone', fitCardText);
+
+// Draws the current card, the peek card, the counter and the buttons
+function render(animIn = false) {
+  const q = deck[0];
+  const card = document.getElementById('cardFront');
   const catEl = document.getElementById('cardCat');
   const qEl = document.getElementById('cardQ');
   const scoreEl = document.getElementById('cardScoreEl');
-  const card = document.getElementById('cardFront');
 
-  catEl.textContent = CAT_LABELS[q.cat] || q.cat;
-  catEl.className = 'card-cat cat-' + q.cat;
-  qEl.textContent = q.q;
-
-  const s = getScore(q.id);
-  if (s > 0) {
-    scoreEl.textContent = '❤ '.repeat(Math.min(s, 3)).trim() + (q.ai ? ' · AI' : '');
+  card.classList.toggle('empty', !q);
+  document.getElementById('emptyBtn').hidden = !!q;
+  catEl.hidden = !q;
+  if (q) {
+    catEl.textContent = catLabel(q.cat);
+    catEl.className = 'card-cat cat-' + q.cat;
+    qEl.textContent = qText(q);
+    const s = getScore(q.id);
+    if (s > 0) {
+      scoreEl.textContent = '❤ '.repeat(Math.min(Math.ceil(s), 3)).trim() + (q.ai ? ' · AI' : '');
+    } else {
+      scoreEl.textContent = q.ai ? 'AI generated' : '';
+    }
   } else {
-    scoreEl.textContent = q.ai ? 'AI generated' : '';
+    qEl.textContent = 'Nothing to show here. You can bring hidden questions back with “Restore” in Settings.';
+    scoreEl.textContent = '';
   }
 
-  // Show AI badge on love button if we should generate
-  const lovedCount = Object.values(votes).filter(v => v > 0).length;
-  document.getElementById('aiBadge').classList.toggle('show', apiKey && lovedCount >= 5 && lovedCount % 8 === 0);
+  fitCardText();
+
+  const peek = peekQuestion();
+  const back = document.getElementById('cardBack');
+  back.style.visibility = peek ? '' : 'hidden';
+  const peekText = peek ? qText(peek) : '';
+  back.querySelector('.card-q').textContent = peekText.length > 40 ? peekText.slice(0, 40).trimEnd() + '…' : peekText;
 
   if (animIn) {
     card.style.animation = 'none';
     card.style.transform = '';
     card.style.opacity = '';
     void card.offsetWidth;
-    card.style.animation = 'popIn .3s cubic-bezier(.34,1.56,.64,1) forwards';
+    // no "forwards": a held animation would stop the card following the next swipe
+    card.style.animation = 'popIn .3s cubic-bezier(.34,1.56,.64,1)';
+  } else if (!busy) {
+    card.style.animation = '';
   }
+
+  ['skipBtn', 'loveBtn', 'hideBtn'].forEach(id => { document.getElementById(id).disabled = !q; });
+  document.getElementById('undoBtn').disabled = !undoStack.length;
+  // The badge shows when the next new love will generate questions
+  document.getElementById('aiBadge').classList.toggle('show', !!apiKey && lovedQuestions().length % 10 === 9);
   updateCounter();
 }
 
-function showNextCard() {
-  deckIndex = (deckIndex + 1) % deck.length;
-  if (deckIndex === 0) deck = buildDeck(currentCat); // reshuffle at wrap
-  showCard(deck[deckIndex], true);
-  // Peek card
-  const peekQ = deck[(deckIndex + 1) % deck.length];
-  document.getElementById('cardBack').querySelector('.card-q').textContent = peekQ?.q?.substring(0,40) + '…' || '';
-}
-
 function updateCounter() {
-  const total = allQuestions().filter(q => currentCat === 'all' || q.cat === currentCat).length;
-  const loved = Object.values(votes).filter(v => v > 0).length;
-  document.getElementById('qCounter').textContent = `${total} questions · ${loved} loved`;
+  const pool = poolFor(currentCat);
+  const seen = pool.filter(q => seenSet.has(q.id)).length;
+  document.getElementById('qCounter').textContent = `${seen} of ${pool.length} · ${lovedQuestions().length} loved`;
 }
 
 // ─────────────────────────────────────────────
 // VOTING
 // ─────────────────────────────────────────────
+// type: 'love', 'skip' (neutral) or 'hide' (not for us)
 function vote(type) {
-  const q = deck[deckIndex];
-  if (!q) return;
+  const q = deck[0];
+  if (busy || !q) return;
+  cancelDrag();
 
-  // Mark as seen so it won't appear again until deck exhausted
+  const entry = {
+    q, type, cat: currentCat, cleared: [], timer: null,
+    wasSeen: seenSet.has(q.id), wasActed: actedSet.has(q.id), wasHidden: hiddenSet.has(q.id)
+  };
   seenSet.add(q.id);
+  actedSet.add(q.id);
 
   if (type === 'love') {
-    votes[q.id] = (votes[q.id] || 0) + 1;
-    animateVote('love');
-    // Trigger AI after enough loves
-    const lovedCount = Object.values(votes).filter(v => v > 0).length;
-    if (apiKey && lovedCount > 0 && lovedCount % 10 === 0) {
-      setTimeout(generateAIQuestions, 1500);
-    }
-  } else {
-    votes[q.id] = (votes[q.id] || 0) - 1;
-    animateVote('skip');
+    const isNew = getScore(q.id) <= 0;
+    votes[q.id] = Math.max(0, getScore(q.id)) + 1;
+    const count = lovedQuestions().length;
+    if (apiKey && isNew && count % 10 === 0) entry.timer = scheduleAI();
+  } else if (type === 'hide') {
+    hiddenSet.add(q.id);
   }
 
+  animateVote(type);
+  deck.shift();
+  if (!deck.length) entry.cleared = buildDeck();
+  if (type === 'hide' && !entry.cleared.length) showToast('Hidden — undo to bring it back');
+
+  undoStack.push(entry);
+  if (undoStack.length > 50) undoStack.shift();
   saveState();
-  setTimeout(showNextCard, 380);
+
+  busy = true;
+  setTimeout(() => { busy = false; render(true); }, 380);
+}
+
+function undo() {
+  if (busy || !undoStack.length) return;
+  cancelDrag();
+  const { q, type, cat, cleared, timer, wasSeen, wasActed, wasHidden } = undoStack.pop();
+  clearTimeout(timer);
+
+  if (type === 'love') {
+    if (getScore(q.id) > 1) votes[q.id] -= 1;
+    else delete votes[q.id];
+  }
+  if (type === 'hide' && !wasHidden) hiddenSet.delete(q.id);
+  cleared.forEach(id => seenSet.add(id));
+  if (!wasSeen) seenSet.delete(q.id);
+  if (!wasActed) actedSet.delete(q.id);
+
+  if (!inCat(q, currentCat)) setCategory(cat);
+  deck = [q, ...deck.filter(x => x.id !== q.id && !seenSet.has(x.id) && !hiddenSet.has(x.id))];
+  nextRound = null;
+  saveState();
+  render(true);
 }
 
 function animateVote(type) {
   const card = document.getElementById('cardFront');
-  const overlay = document.getElementById(type === 'love' ? 'loveOverlay' : 'skipOverlay');
-
-  overlay.style.opacity = '1';
-  setTimeout(() => { overlay.style.opacity = '0'; }, 300);
-
-  card.style.animation = type === 'love'
-    ? 'flyRight .38s cubic-bezier(.4,0,.2,1) forwards'
-    : 'flyLeft .38s cubic-bezier(.4,0,.2,1) forwards';
-
-  card.addEventListener('animationend', () => {
-    card.style.animation = '';
-    card.style.transform = '';
-    card.style.opacity = '';
-  }, { once: true });
+  if (type !== 'hide') {
+    const overlay = document.getElementById(type === 'love' ? 'loveOverlay' : 'skipOverlay');
+    overlay.style.opacity = '1';
+    setTimeout(() => { overlay.style.opacity = '0'; }, 300);
+  }
+  const name = { love: 'flyRight', skip: 'flyLeft', hide: 'fadeDown' }[type];
+  card.style.animation = `${name} .38s cubic-bezier(.4,0,.2,1) forwards`;
 }
 
 // ─────────────────────────────────────────────
 // SWIPE GESTURE
 // ─────────────────────────────────────────────
-let drag = { active: false, startX: 0, startY: 0, dx: 0 };
+let drag = { active: false, startX: 0, startY: 0, dx: 0, dy: 0 };
+// only a predominantly horizontal gesture counts as a swipe
+const isSideways = () => Math.abs(drag.dx) > Math.abs(drag.dy);
 
 function onPointerDown(e) {
   if (e.target.closest('button')) return;
+  if (e.touches && e.touches.length > 1) return cancelDrag();
+  if (busy || !deck.length) return;
   drag.active = true;
   drag.startX = e.touches ? e.touches[0].clientX : e.clientX;
   drag.startY = e.touches ? e.touches[0].clientY : e.clientY;
   drag.dx = 0;
-  document.getElementById('cardFront').style.transition = 'none';
+  drag.dy = 0;
+  const card = document.getElementById('cardFront');
+  card.style.animation = '';
+  card.style.transition = 'none';
 }
 
 function onPointerMove(e) {
   if (!drag.active) return;
+  if (e.touches && e.touches.length > 1) return cancelDrag(); // pinch-zoom
   const x = e.touches ? e.touches[0].clientX : e.clientX;
   const y = e.touches ? e.touches[0].clientY : e.clientY;
   drag.dx = x - drag.startX;
-  const dy = y - drag.startY;
+  const dy = drag.dy = y - drag.startY;
   if (Math.abs(dy) > Math.abs(drag.dx) && Math.abs(drag.dx) < 15) return; // vertical scroll
 
   e.preventDefault();
@@ -851,7 +1281,7 @@ function onPointerMove(e) {
   const card = document.getElementById('cardFront');
   card.style.transform = `translateX(${drag.dx}px) rotate(${rot}deg)`;
 
-  const progress = Math.min(Math.abs(drag.dx) / 120, 1);
+  const progress = isSideways() ? Math.min(Math.abs(drag.dx) / 120, 1) : 0;
   if (drag.dx > 0) {
     document.getElementById('loveOverlay').style.opacity = progress;
     document.getElementById('skipOverlay').style.opacity = 0;
@@ -859,6 +1289,16 @@ function onPointerMove(e) {
     document.getElementById('skipOverlay').style.opacity = progress;
     document.getElementById('loveOverlay').style.opacity = 0;
   }
+}
+
+function cancelDrag() {
+  if (!drag.active) return;
+  drag.active = false;
+  const card = document.getElementById('cardFront');
+  card.style.transition = '';
+  card.style.transform = '';
+  document.getElementById('loveOverlay').style.opacity = 0;
+  document.getElementById('skipOverlay').style.opacity = 0;
 }
 
 function onPointerUp() {
@@ -869,15 +1309,14 @@ function onPointerUp() {
   document.getElementById('loveOverlay').style.opacity = 0;
   document.getElementById('skipOverlay').style.opacity = 0;
 
-  if (drag.dx > 90) {
+  if (isSideways() && drag.dx > 90) {
     vote('love');
-  } else if (drag.dx < -90) {
+  } else if (isSideways() && drag.dx < -90) {
     vote('skip');
   } else {
     // Spring back
     card.style.transform = '';
     card.style.animation = 'spring .3s ease';
-    card.addEventListener('animationend', () => { card.style.animation = ''; }, { once: true });
   }
 }
 
@@ -885,9 +1324,28 @@ const stack = document.getElementById('stack');
 stack.addEventListener('touchstart', onPointerDown, { passive: false });
 stack.addEventListener('touchmove', onPointerMove, { passive: false });
 stack.addEventListener('touchend', onPointerUp);
+stack.addEventListener('touchcancel', cancelDrag);
+document.getElementById('cardFront').addEventListener('animationend', e => {
+  if (e.animationName === 'spring') e.target.style.animation = '';
+});
 stack.addEventListener('mousedown', onPointerDown);
 window.addEventListener('mousemove', onPointerMove);
 window.addEventListener('mouseup', onPointerUp);
+
+// ─────────────────────────────────────────────
+// KEYBOARD
+// ─────────────────────────────────────────────
+const KEYS = { arrowright: () => vote('love'), arrowleft: () => vote('skip'), h: () => vote('hide'), u: undo };
+document.addEventListener('keydown', e => {
+  const key = e.key.toLowerCase();
+  if (!Object.hasOwn(KEYS, key)) return;
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+  if (e.target.closest('input, textarea')) return;
+  if (key.startsWith('arrow') && e.target.closest('.filters')) return;
+  if (document.getElementById('mainScreen').classList.contains('hidden')) return;
+  e.preventDefault();
+  KEYS[key]();
+});
 
 // ─────────────────────────────────────────────
 // FILTERS
@@ -895,35 +1353,31 @@ window.addEventListener('mouseup', onPointerUp);
 document.getElementById('filters').addEventListener('click', e => {
   const btn = e.target.closest('.f-btn');
   if (!btn) return;
-  document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('on'));
-  btn.classList.add('on');
-  currentCat = btn.dataset.c;
-  deck = buildDeck(currentCat);
-  deckIndex = 0;
-  showCard(deck[0], true);
+  setCategory(btn.dataset.c);
+  render(true);
 });
 
 // ─────────────────────────────────────────────
 // SCREEN NAVIGATION
 // ─────────────────────────────────────────────
+function showScreen(name) {
+  ['mainScreen', 'favScreen', 'settingsScreen'].forEach(id => {
+    document.getElementById(id).classList.toggle('hidden', id !== name);
+  });
+}
+
 function showMain() {
-  document.getElementById('mainScreen').classList.remove('hidden');
-  document.getElementById('favScreen').classList.add('hidden');
-  document.getElementById('settingsScreen').classList.add('hidden');
-  updateCounter();
+  showScreen('mainScreen');
+  render();
 }
 
 function showFavs() {
-  document.getElementById('favScreen').classList.remove('hidden');
-  document.getElementById('mainScreen').classList.add('hidden');
-  document.getElementById('settingsScreen').classList.add('hidden');
+  showScreen('favScreen');
   renderFavs();
 }
 
 function showSettings() {
-  document.getElementById('settingsScreen').classList.remove('hidden');
-  document.getElementById('mainScreen').classList.add('hidden');
-  document.getElementById('favScreen').classList.add('hidden');
+  showScreen('settingsScreen');
   renderSettings();
 }
 
@@ -934,69 +1388,305 @@ const CAT_COLORS = { surface:'#7aaa7a', deep:'#c87a6a', thought:'#7a8ec8', spicy
 
 function renderFavs() {
   const list = document.getElementById('favList');
-  const loved = allQuestions()
-    .filter(q => getScore(q.id) > 0)
-    .sort((a, b) => getScore(b.id) - getScore(a.id));
+  const loved = lovedQuestions().sort((a, b) => getScore(b.id) - getScore(a.id));
+  document.getElementById('shareBtn').disabled = !loved.length;
 
   if (loved.length === 0) {
-    list.innerHTML = `<div class="empty-fav"><div class="empty-fav-icon">♡</div><div class="empty-fav-txt">Swipe right on questions you love<br>and they'll appear here</div></div>`;
+    list.innerHTML = `<div class="empty-fav"><div class="empty-fav-icon" aria-hidden="true">♡</div><div class="empty-fav-txt">Swipe right on questions you love<br>and they'll appear here</div></div>`;
     return;
   }
 
-  list.innerHTML = loved.map(q => `
-    <div class="fav-item">
-      <div class="fav-cat-dot" style="background:${CAT_COLORS[q.cat] || '#999'}"></div>
-      <div class="fav-q">${q.q}</div>
-      <div class="fav-score">+${getScore(q.id)}</div>
-    </div>`).join('');
+  list.replaceChildren(...loved.map((q, i) => {
+    const item = document.createElement('div');
+    item.className = 'fav-item';
+    const dot = document.createElement('div');
+    dot.className = 'fav-cat-dot';
+    dot.style.background = CAT_COLORS[q.cat] || '#999';
+    dot.setAttribute('aria-hidden', 'true');
+    const text = document.createElement('button');
+    text.className = 'fav-q';
+    text.textContent = qText(q);
+    text.title = 'Show this card';
+    text.onclick = () => openQuestion(q);
+    const score = document.createElement('div');
+    score.className = 'fav-score';
+    score.textContent = '+' + getScore(q.id);
+    const remove = document.createElement('button');
+    remove.className = 'fav-remove';
+    remove.textContent = '✕';
+    remove.setAttribute('aria-label', 'Remove from Loved: ' + qText(q));
+    remove.onclick = () => unlove(q.id, i);
+    item.append(dot, text, score, remove);
+    return item;
+  }));
+}
+
+function unlove(id, index) {
+  delete votes[id];
+  saveState();
+  renderFavs();
+  const buttons = document.querySelectorAll('.fav-remove');
+  buttons[Math.min(index, buttons.length - 1)]?.focus();
+  showToast('Removed from Loved');
+}
+
+// Puts a loved question on screen; the rest of the round follows it
+function openQuestion(q) {
+  if (!inCat(q, currentCat)) setCategory('all');
+  deck = [q, ...deck.filter(x => x.id !== q.id)];
+  nextRound = null;
+  showScreen('mainScreen');
+  render(true);
+  document.getElementById('loveBtn').focus({ preventScroll: true });
+}
+
+function lovedAsText() {
+  const loved = lovedQuestions();
+  const cats = [...new Set([...AI_CATS, ...loved.map(q => q.cat)])];
+  const groups = cats.map(cat => {
+    const items = loved.filter(q => q.cat === cat);
+    return items.length ? `${catLabel(cat)}\n${items.map(q => '• ' + qText(q)).join('\n')}` : '';
+  }).filter(Boolean);
+  return `Questions we love\n\n${groups.join('\n\n')}`;
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (e) {}
+  // Fallback for plain http and older browsers
+  const area = document.createElement('textarea');
+  area.value = text;
+  area.setAttribute('readonly', '');
+  area.style.cssText = 'position:fixed;opacity:0;';
+  document.body.appendChild(area);
+  area.select();
+  area.setSelectionRange(0, text.length);
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) {}
+  area.remove();
+  return ok;
+}
+
+async function shareLoved() {
+  if (!lovedQuestions().length) return;
+  const text = lovedAsText();
+  if (navigator.share) {
+    try {
+      await navigator.share({ text });
+      showToast('Shared ✓');
+      return;
+    } catch (e) {
+      if (e.name === 'AbortError') return showToast('Share cancelled');
+    }
+  }
+  showToast(await copyText(text) ? 'Copied to clipboard ✓' : "Couldn't copy the list");
 }
 
 // ─────────────────────────────────────────────
 // SETTINGS
 // ─────────────────────────────────────────────
 function renderSettings() {
-  document.getElementById('statSeen').textContent = Object.keys(votes).length;
-  document.getElementById('statLoved').textContent = Object.values(votes).filter(v => v > 0).length;
+  document.getElementById('statSeen').textContent = actedSet.size;
+  document.getElementById('statLoved').textContent = lovedQuestions().length;
   document.getElementById('statAI').textContent = aiGenCount;
 
-  if (apiKey) {
-    document.getElementById('apiKeyInput').value = '••••••••••••••••';
-    document.getElementById('aiStatusRow').style.display = 'flex';
-    document.getElementById('aiStatusText').textContent = `Active · ${aiGenCount} questions generated`;
-  }
+  const hidden = allQuestions().filter(q => hiddenSet.has(q.id)).length;
+  document.getElementById('hiddenCount').textContent = hidden ? `${hidden} hidden` : 'Nothing hidden';
+  document.getElementById('restoreBtn').disabled = !hidden;
+
+  document.getElementById('yearsInput').value = yearsTogether || '';
+  document.getElementById('aboutInput').value = aboutUs;
+
+  const keyInput = document.getElementById('apiKeyInput');
+  keyInput.value = '';
+  keyInput.placeholder = apiKey ? 'Key saved — paste to replace' : 'sk-ant-…';
+  document.getElementById('removeKeyBtn').hidden = !apiKey;
+  document.getElementById('aiStatusRow').style.display = apiKey ? 'flex' : 'none';
+  document.getElementById('aiStatusText').textContent = `Active · ${aiGenCount} questions generated`;
 }
+
+function saveSetting(key, value) {
+  return store(key, value || null);
+}
+
+document.getElementById('yearsInput').addEventListener('input', e => {
+  yearsTogether = cleanYears(e.target.value);
+  saveSetting('dv_years', yearsTogether);
+});
+// Tidy up anything out of range once the field is left
+document.getElementById('yearsInput').addEventListener('change', e => { e.target.value = yearsTogether || ''; });
+document.getElementById('aboutInput').addEventListener('input', e => {
+  aboutUs = e.target.value.slice(0, ABOUT_MAX);
+  saveSetting('dv_about', aboutUs);
+});
 
 function saveApiKey() {
   const val = document.getElementById('apiKeyInput').value.trim();
-  if (val && val !== '••••••••••••••••') {
-    apiKey = val;
-    localStorage.setItem('dv_api_key', apiKey);
-    document.getElementById('aiStatusRow').style.display = 'flex';
-    showToast('API key saved ✓');
-  }
+  if (!val) return showToast('Paste a key first');
+  apiKey = val;
+  const saved = store('dv_api_key', apiKey);
+  renderSettings();
+  showToast(saved ? 'API key saved ✓' : 'Storage is full — key not saved for next time');
+}
+
+function removeApiKey() {
+  if (!confirm('Remove the saved API key from this device?')) return;
+  cancelAI();
+  apiKey = '';
+  store('dv_api_key', null);
+  renderSettings();
+  showToast('API key removed');
+}
+
+function restoreHidden() {
+  const restored = allQuestions().filter(q => hiddenSet.has(q.id));
+  restored.forEach(q => seenSet.delete(q.id));
+  hiddenSet.clear();
+  undoStack = [];
+  foldIntoDeck(restored);
+  saveState();
+  renderSettings();
+  showToast(`${restored.length} restored`);
 }
 
 function resetVotes() {
-  if (!confirm('Reset all preferences? Your question pool stays the same.')) return;
+  if (!confirm('Reset all preferences? Votes, loved and hidden questions are cleared. Your question pool stays the same.')) return;
+  cancelAI();
   votes = {};
   seenSet.clear();
-  saveState();
-  deck = buildDeck(currentCat);
-  deckIndex = 0;
-  showMain();
-  showCard(deck[0]);
+  hiddenSet.clear();
+  actedSet.clear();
+  undoStack = [];
+  setCategory(currentCat);
+  showScreen('mainScreen');
+  render(true);
 }
 
 function resetAI() {
   if (!confirm('Remove all AI-generated questions?')) return;
+  cancelAI();
   aiQuestions = [];
   aiGenCount = 0;
-  saveState();
-  deck = buildDeck(currentCat);
-  deckIndex = 0;
+  undoStack = [];
+  setCategory(currentCat);
   renderSettings();
   showToast('AI questions removed');
 }
+
+// ─────────────────────────────────────────────
+// BACKUP
+// ─────────────────────────────────────────────
+function backupData() {
+  return {
+    app: 'us',
+    schema: SCHEMA_VERSION,
+    exportedAt: new Date().toISOString(),
+    votes,
+    seen: [...seenSet],
+    hidden: [...hiddenSet],
+    acted: [...actedSet],
+    aiQuestions,
+    aiGenCount,
+    years: yearsTogether,
+    about: aboutUs
+  };
+}
+
+async function exportData() {
+  const now = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  const name = `us-backup-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.json`;
+  const file = new File([JSON.stringify(backupData(), null, 2)], name, { type: 'application/json' });
+
+  // The share sheet works in iOS home-screen apps, where download links may not
+  if (navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] });
+      return showToast('Backup shared ✓');
+    } catch (e) {
+      if (e.name === 'AbortError') return showToast('Export cancelled');
+    }
+  }
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(file);
+  link.download = name;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  showToast('Backup downloaded ✓');
+}
+
+// A saved AI question is kept exactly as it was: structure and size checks only,
+// no de-duplication, category whitelist or truncation. Returns null if unusable.
+function readBackupQuestion(item) {
+  if (!isObject(item)) return null;
+  const { id, cat, q } = item;
+  if (![id, cat, q].every(v => typeof v === 'string') || !id || !q.trim()) return null;
+  if (id.length > 200 || cat.length > 100 || q.length > 20000) return null;
+  return { id, cat: normaliseCat(cat) || cat || 'surface', q, ai: true };
+}
+
+// Returns the data ready to apply, or null if the file is not a valid backup
+function parseBackup(text) {
+  let d;
+  try { d = JSON.parse(text); } catch (e) { return null; }
+  const isIds = v => Array.isArray(v) && v.every(id => typeof id === 'string');
+  if (!isObject(d) || d.app !== 'us' || d.schema !== SCHEMA_VERSION) return null;
+  if (!isObject(d.votes) || !Object.values(d.votes).every(Number.isFinite)) return null;
+  if (![d.seen, d.hidden, d.acted].every(isIds)) return null;
+  if (!Array.isArray(d.aiQuestions)) return null;
+  if (!Number.isInteger(d.aiGenCount) || d.aiGenCount < 0) return null;
+  if (d.years !== null && cleanYears(d.years) !== d.years) return null;
+  if (typeof d.about !== 'string' || d.about.length > ABOUT_MAX) return null;
+  const questions = d.aiQuestions.map(readBackupQuestion).filter(Boolean);
+  return {
+    ...d,
+    votes: Object.fromEntries(Object.entries(d.votes).filter(([, v]) => v > 0)),
+    aiQuestions: questions,
+    unreadable: d.aiQuestions.length - questions.length
+  };
+}
+
+async function importData(file) {
+  let d = null;
+  try {
+    if (file.size <= 2e7) d = parseBackup(await file.text());
+  } catch (e) {}
+  if (!d) return showToast("That file isn't a valid Us backup");
+
+  // Count what will actually be in the app, the same way the screens do
+  const pool = [...BASE_Q, ...d.aiQuestions];
+  const hiddenIds = new Set(d.hidden);
+  const hidden = pool.filter(q => hiddenIds.has(q.id)).length;
+  const loved = pool.filter(q => Object.hasOwn(d.votes, q.id) && !hiddenIds.has(q.id)).length;
+  const left = d.unreadable ? `\n\n${d.unreadable} damaged AI ${d.unreadable === 1 ? 'question' : 'questions'} will be left out.` : '';
+  if (!confirm(`Replace everything on this device with this backup?\n\n${loved} loved, ${hidden} hidden, ${d.aiQuestions.length} AI questions.${left}`)) return;
+
+  cancelAI();
+  votes = { ...d.votes };
+  seenSet = new Set(d.seen);
+  hiddenSet = new Set(d.hidden);
+  actedSet = new Set(d.acted);
+  aiQuestions = d.aiQuestions;
+  aiGenCount = d.aiGenCount;
+  yearsTogether = d.years;
+  aboutUs = d.about;
+  const settingsSaved = [saveSetting('dv_years', yearsTogether), saveSetting('dv_about', aboutUs)].every(Boolean);
+  undoStack = [];
+  setCategory(currentCat);
+  const saved = saveState() && settingsSaved;
+  renderSettings();
+  showToast(saved ? 'Backup restored ✓' : 'Storage is full — restore may not be saved');
+}
+
+document.getElementById('importFile').addEventListener('change', e => {
+  const file = e.target.files[0];
+  e.target.value = ''; // so the same file can be picked again
+  if (file) importData(file);
+});
 
 // ─────────────────────────────────────────────
 // TOAST
@@ -1013,11 +1703,9 @@ function showToast(msg) {
 // ─────────────────────────────────────────────
 // INIT
 // ─────────────────────────────────────────────
-deck = buildDeck('all');
-showCard(deck[0]);
-if (apiKey) {
-  document.getElementById('aiStatusRow').style.display = 'flex';
-}
+migrate();
+setCategory('all');
+render();
 
 // Register service worker
 if ('serviceWorker' in navigator) {

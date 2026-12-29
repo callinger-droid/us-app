@@ -7,20 +7,22 @@ This is a couples conversation card PWA. Single-file app (`index.html`), no fram
 ## Before You Start
 
 1. Read `docs/PROJECT_STATE.md` for full architecture, file structure, and mechanics
-2. The app was originally exported from Claude's mobile app — watch for formatting artifacts if the user pastes new content (en-dashes instead of `--`, markdown fences in HTML)
-3. All app state lives in localStorage — there is no backend
+2. The app was originally exported from Claude's mobile app — watch for formatting artifacts if the user pastes new content (en-dashes instead of `--`, curly/smart quotes in code, markdown fences in HTML)
+3. All app state lives in localStorage — there is no backend. Changing its shape means handling existing data (`SCHEMA_VERSION`, `migrate()`, backup import)
+4. If you change the fonts `<link>` in `index.html`, change `FONT_CSS` in `sw.js` to match
 
 ## Current Status
 
-- App is working and committed to local git (no remote yet)
-- 8 question categories, ~335 base questions + AI-generated
-- No-repeat deck system (seen questions tracked in localStorage)
-- PWA with manifest, service worker, icons
-- `Us app.css` in root is the original export — archived, not used
+- GitHub repo (`origin`) set up; pushing to `main` deploys to GitHub Pages. Uncommitted changes are not live (`git status`)
+- 8 question categories, 335 base questions + AI-generated
+- Love / skip for now / not for us, with undo; rounds reset per category
+- Loved screen (open, remove, share), personal settings, backup export/import
+- PWA with manifest, service worker (network-first app page), icons
+- Not yet tested on a real iPhone or with a live API key (see Known Issues)
 
 ## User Notes
 
 - The people who use and test the app are not developers. Keep terminal instructions copy-paste simple.
-- She runs the app locally via `python3 -m http.server 8888` from `~/Us_App`
-- GitHub Pages hosting is planned but not set up yet (needs `gh` CLI)
+- Local testing is `python3 -m http.server 8888`, run from the project folder (its location varies by computer)
+- The shareable link is GitHub Pages: repo > Settings > Pages
 - This is a personal app, possibly shared with friends

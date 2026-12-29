@@ -7,24 +7,24 @@ A couples conversation card app (PWA) with Tinder-style swipe mechanics. Dark lu
 ## Tech Stack
 
 - Single-file vanilla HTML/CSS/JS (`index.html`)
-- No build step, no dependencies, no framework
-- PWA: `manifest.json`, `sw.js` (service worker with offline caching)
-- AI question generation via Anthropic Messages API (client-side, user provides own API key)
-- All state in `localStorage`
+- No build step, no dependencies, no framework (Google Fonts is the only external asset)
+- PWA: `manifest.json`, `sw.js` (service worker)
+- AI question generation via Anthropic Messages API (called from the browser with the user's own API key)
+- All state in `localStorage`; no backend
+- Hosted on GitHub Pages, deployed by GitHub Actions on push to `main`
 
 ## File Structure
 
 ```
-Us_App/
-├── index.html        ← entire app (HTML + CSS + JS, ~1100 lines)
-├── manifest.json     ← PWA manifest (standalone, portrait, dark theme)
-├── sw.js             ← service worker (cache-first, network-first for API)
-├── icon.svg          ← vector app icon (gold "Us" on dark)
-├── icon-192.png      ← PWA icon 192px
-├── icon-512.png      ← PWA icon 512px
-├── docs/
-│   └── PROJECT_STATE.md
-└── Us app.css         ← original export from Claude mobile (archived, not used)
+(project folder)
+├── index.html                  ← entire app (HTML + CSS + JS, ~1700 lines)
+├── manifest.json               ← PWA manifest (standalone, portrait, dark theme)
+├── sw.js                       ← service worker (offline + updates)
+├── icon.svg                    ← vector app icon (gold "Us" on dark)
+├── icon-192.png, icon-512.png  ← PWA icons
+├── .github/workflows/pages.yml ← deploys the whole folder to GitHub Pages
+├── CLAUDE.md                   ← rules for AI coding sessions
+└── docs/                       ← PROJECT_STATE.md, SESSION_KICKOFF.md
 ```
 
 ## Question Categories
@@ -40,104 +40,136 @@ Us_App/
 | Faves | `faves` | 30 | `#50b8b0` | Favourite things, memories, preferences |
 | Hypotheticals | `hypo` | 30 | `#b088d0` | "If you had to..." scenarios |
 
-**Total base questions: ~335 + AI-generated**
+**Total base questions: 335 (`BASE_Q`) + AI-generated**
 
 ## Key Mechanics
 
-### Swiping & Voting
-- Swipe right (or tap heart) = love (+1 score)
-- Swipe left (or tap X) = skip (-1 score)
-- Questions with score < -4 are filtered out of the deck
-- Votes feed AI learning but do NOT cause repeats
+### Voting
+- **Love** (swipe right / heart): score +1. A score above 0 puts the question in Loved
+- **Skip for now** (swipe left / ✕): neutral, no score change; the question returns next round
+- **Not for us** (⊘): hides the question until restored in Settings
+- **Undo**: reverses up to 50 actions, including a round reset. Kept in memory only (lost on reload); also cleared by restore hidden, resets and backup import
 
-### No-Repeat Deck System
-- Every question seen gets added to a `seenSet` (persisted in localStorage as `dv_seen`)
-- `buildDeck()` prioritises unseen questions, shuffled randomly
-- Once all questions in current filter have been seen, the tracker resets and reshuffles with a toast
-- Reset Preferences also clears the seen tracker
+### Deck and Rounds
+- A round is every unseen, non-hidden question in the current category, shuffled (`buildDeck()`)
+- When a category runs out, only that category's seen marks are cleared and a fresh round starts (with a toast). Seen marks are shared, so cards seen under "All" count as seen in their category and vice versa
+- The header counter reads `X of Y · N loved`: seen this round / non-hidden questions in this category, then total loved
 
 ### AI Question Generation
-- Requires user's Anthropic API key (stored locally, never sent elsewhere)
-- Triggers automatically every 10 loves
-- Sends 12 random loved questions as taste signal
-- Generates 20 new questions across all categories
-- Uses `claude-sonnet-4-20250514` model
-- AI questions stored in localStorage (`dv_ai_q`), can be cleared separately
+- Triggers 1.5s after a new love brings the loved total to a multiple of 10 (key saved). The heart shows an "AI" badge when the next new love will do it
+- Sends 12 random loved questions plus the couple description; asks for 20 new ones
+- `generateAIQuestions()`: direct `fetch` to `/v1/messages`, model `claude-sonnet-5-6`, effort `low`, structured output (`output_config.format` JSON schema), server-side `fallbacks: 'default'` (with its `anthropic-beta` header)
+- The `anthropic-dangerous-direct-browser-access: true` header is required for browser calls
+- API replies are validated (`validateAIQuestions()`): known category, non-empty, max 300 characters, no duplicates
+- New questions join the rest of the current round; failures show a toast (details in the console)
+
+### Personal Settings
+- Optional "years together" (1–100) and a description of the couple (max 300 characters)
+- The description is only used in the AI prompt; years are used in the prompt and on cards
+- Three base questions (`s3`, `sp36`, `w20`) contain `{after}` or `{last}`, filled in by `qText()`, with generic wording if years is blank. Always display base questions through `qText()`
 
 ### Screens
-1. **Main** — card stack with category filters, swipe area, love/skip buttons
-2. **Loved** — list of all loved questions, sorted by score
-3. **Settings** — stats, API key input, reset options
+1. **Main** — category filters, card stack, undo / skip / love / not for us
+2. **Loved** — sorted by score; tap a question to open its card, ✕ to remove it, ⇪ to share the list (share sheet, or copy to clipboard)
+3. **Settings** — stats, about you two, API key (save/remove), restore hidden, backup export/import, reset preferences (keeps AI questions, years, description, key), remove AI questions
+
+### Backup
+- Export: `us-backup-YYYY-MM-DD.json` via the share sheet, or a download. **The API key is never included**
+- Format: `{app: "us", schema: 2, exportedAt, votes, seen, hidden, acted, aiQuestions, aiGenCount, years, about}`
+- Import checks the file (max 20 MB), asks to confirm, then **replaces** everything except the API key. AI questions are restored as saved (no de-duplication, category filter or truncation); only structurally unusable or absurdly large entries are left out, and scores of 0 or below are dropped
+
+### Keyboard and Accessibility
+- Main screen: `→` love, `←` skip (arrows are ignored while a category button has focus), `H` not for us, `U` undo
+- Labelled buttons and inputs, `aria-pressed` filters, visible focus outline, toasts announced to screen readers, pinch-zoom allowed, layouts for small phones
 
 ## localStorage Keys
 
 | Key | Content |
 |---|---|
-| `dv_votes` | `{questionId: score}` object |
-| `dv_seen` | Array of seen question IDs |
-| `dv_ai_q` | Array of AI-generated question objects |
-| `dv_api_key` | Anthropic API key string |
-| `dv_ai_count` | Total AI questions generated (number) |
+| `dv_schema` | Data version (currently `2`) |
+| `dv_votes` | `{questionId: score}` |
+| `dv_seen` | IDs seen **in the current round** |
+| `dv_acted` | IDs ever loved, skipped or hidden ("Questions seen" stat) |
+| `dv_hidden` | IDs marked "Not for us" |
+| `dv_ai_q` | AI question objects `{id, cat, q, ai}` |
+| `dv_ai_count` | Total AI questions generated |
+| `dv_api_key` | Anthropic API key |
+| `dv_years` | Years together |
+| `dv_about` | Couple description |
+| `<key>_corrupt` | Copy of a damaged `dv_votes`, `dv_seen`, `dv_acted`, `dv_hidden` or `dv_ai_q` value |
+
+**One-time migration** (`migrate()`, when `dv_schema` is below 2): fills `dv_acted` from old votes and seen IDs, hides questions scored -4 or lower, and drops scores of 0 or below.
+
+## Service Worker (`sw.js`)
+
+| Request | Strategy |
+|---|---|
+| App page (`./`, `index.html`) | Network first; saved copy if offline, erroring, or slower than 3s |
+| Other same-site files | Saved copy first, refreshed in the background |
+| Google Fonts CSS / font files | Saved copy first (CSS also refreshed); fetched at install so fonts work offline |
+| Everything else (Anthropic API, POSTs) | Not intercepted |
+
+- Cache name `us-v2`; only old `us-` caches are deleted. Bump it if caching rules change; keep paths relative
+- `FONT_CSS` in `sw.js` **must match** the fonts `<link>` in `index.html`
+- Updates: opening the app online loads the latest deploy. A phone still running the previous (cache-first) worker shows the old page on its first launch and the new one on the next
+- An app resumed from the background keeps the old page until fully closed and reopened
 
 ## Hosting
 
-### Local (for testing on your phone)
+### GitHub Pages (the permanent, shareable link)
 
-**Step 1 — Start the server:**
-Open Terminal (search "Terminal" in Spotlight) and paste:
+Every push to `main` deploys automatically. Changes on your computer are **not** live until committed and pushed.
+
+**To publish changes:** open Terminal, type `cd ` (with a space after it), drag the project folder onto the Terminal window and press Return. Then paste:
 ```bash
-cd ~/Us_App && python3 -m http.server 8888
+git add -u && git commit -m "Update app" && git push
 ```
-Leave Terminal open. You'll see "Serving HTTP on :: port 8888".
+(This sends changes to existing files. A brand-new file has to be added by name with `git add`.)
 
-If you get "address already in use", change `8888` to `9000` or `3000`.
+**To find the link:** on github.com, open the repo > **Settings > Pages**. It looks like `https://<github-username>.github.io/us-app/`. The **Actions** tab shows whether the latest deploy succeeded (green tick). If Pages shows no link, set **Source** to **GitHub Actions** there, then re-run the deploy from the Actions tab.
 
-**Step 2 — Find your Mac's IP:**
-Open a new Terminal tab (Cmd+T) and paste:
+Anyone with the link can open it and Add to Home Screen. The whole folder is published, so don't commit anything private (such as backup files or API keys).
+
+### Local (for testing changes before publishing)
+
+**Step 1 — Start the server:** open Terminal (search "Terminal" in Spotlight), type `cd ` (with a space), drag the project folder onto the window and press Return. Then paste:
 ```bash
-ifconfig | grep "inet " | grep -v 127.0.0.1
+python3 -m http.server 8888
 ```
-Look for the number starting with `192.168.` — that's your IP.
+Leave Terminal open. If you get "address already in use", change `8888` to `9000`.
 
-(Alternative commands if that's confusing: `ipconfig getifaddr en0` or `ipconfig getifaddr en1`)
+**Step 2 — Find your Mac's IP:** open a new Terminal tab (Cmd+T) and paste:
+```bash
+ipconfig getifaddr en0
+```
+If nothing appears, try `ipconfig getifaddr en1`.
 
-**Step 3 — Open on your phone:**
-- Make sure your phone is on the **same wifi** as your Mac
-- Open Safari and go to: `http://192.168.x.x:8888` (use your actual IP from step 2)
-- The app should load
+**Step 3 — Open on your phone:** on the **same wifi**, go to `http://YOUR-IP:8888` (the number from step 2). On the Mac itself, use `http://localhost:8888`.
 
-**Step 4 — Install as an app:**
-- iOS: tap the **Share button** (square with up arrow) > **Add to Home Screen** > **Add**
-- Android: tap the three-dot menu > **Add to Home Screen**
-- It now looks and feels like a real app on your phone
+**To stop the server:** press Ctrl+C in Terminal.
 
-**To stop the server:** go back to Terminal and press Ctrl+C.
+The local address is for testing only: on a phone it doesn't work offline, and it keeps its own saved data, separate from the GitHub Pages link (move data with Export / Import).
 
-### GitHub Pages (permanent link, shareable with friends)
-Not yet set up. Requires:
-1. Install GitHub CLI: `brew install gh`
-2. Log in: `gh auth login` (follow the prompts)
-3. Create repo and push:
-   ```bash
-   cd ~/Us_App
-   gh repo create us-app --public --source=. --push
-   ```
-4. Go to github.com > your repo > Settings > Pages > Deploy from branch `main` / root
-5. Live at `https://<username>.github.io/us-app/`
-6. Share that URL with anyone — they open it, Add to Home Screen, done
+### Install as an app (from the GitHub Pages link)
+- iOS (Safari): **Share button** (square with up arrow) > **Add to Home Screen** > **Add**
+- Android (Chrome): three-dot menu > **Add to Home Screen**
 
 ## Known Issues / Future Work
 
-- [ ] `Us app.css` (original export) can be deleted — it's archived only
-- [ ] App icons are auto-generated from SVG via `qlmanage` — could be replaced with designed icons
-- [ ] No git remote yet — need `gh` CLI to push to GitHub
-- [ ] AI generation uses `dangerouslyAllowBrowser` pattern (API key in client) — fine for personal use, not for public distribution
-- [ ] Service worker caches Google Fonts on first load but font files themselves may need explicit caching for true offline
-- [ ] Could add: share individual questions, export loved list, couple sync via shared link
+- [ ] Not tested on a real iPhone (sharing a backup file, file picker, clipboard, pinch-zoom)
+- [ ] The live AI call has not been run end to end with a real key since the request was rewritten
+- [ ] No "generate now" button and no retry if generation fails (it next runs at another multiple of 10 loves)
+- [ ] The peek card behind the front card is barely visible
+- [ ] Mixed naming: "Favorites" / "Loved" / "favourites"
+- [ ] An installed app resumed from the background doesn't pick up updates until restarted
+- [ ] API key lives in the browser — fine for personal use; each person needs their own
+- [ ] App icons are auto-generated — could be replaced with designed ones
+- [ ] Could add: share a single question, couple sync
 
 ## Fixes Applied (from Claude Mobile Export)
 
-- 37 lines of en-dash (`–`) replaced with double-hyphen (`--`) in CSS `var()` references
-- 2 markdown ` ``` ` fences removed from settings HTML block
+- En-dashes (`–`) replaced with double hyphens (`--`) in CSS `var()` references
+- Curly quotes in CSS replaced with straight quotes (they had silently disabled fonts, filter colours and the card glow)
+- Markdown ` ``` ` fences removed from the settings HTML
 - Stray "Us app" text before `<!DOCTYPE>` removed
 - Theme colour corrected to match `--bg: #090606`
