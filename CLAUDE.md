@@ -14,4 +14,5 @@ A couples conversation card PWA. Single-file vanilla app (`index.html`). No fram
 - Keep it as a single `index.html` — do not split into separate files
 - No build tools, no npm, no frameworks
 - Terminal instructions must be copy-paste friendly — the people who run them are not developers
+- This repository is public: keep names and personal details out of the code, notes and commit messages
 - Test changes can be verified via `python3 -m http.server 8888` from project root

@@ -7,7 +7,7 @@ This is a couples conversation card PWA. Single-file app (`index.html`), no fram
 ## Before You Start
 
 1. Read `docs/PROJECT_STATE.md` for full architecture, file structure, and mechanics
-2. Read `docs/NEXT_STEPS.md` for the open work, including one decision to ask the owner about (the notes are public on github.com, though no longer on the live site)
+2. Read `docs/NEXT_STEPS.md` for the open work, including one decision to ask the owner about (older versions of the notes, still in the public Git history)
 3. The app was originally exported from Claude's mobile app — watch for formatting artifacts if the user pastes new content (en-dashes instead of `--`, curly/smart quotes in code, markdown fences in HTML)
 4. All app state lives in localStorage — there is no backend. Changing its shape means handling existing data (`SCHEMA_VERSION`, `migrate()`, backup import)
 5. If you change the fonts `<link>` in `index.html`, change `FONT_CSS` in `sw.js` to match
@@ -28,4 +28,4 @@ This is a couples conversation card PWA. Single-file app (`index.html`), no fram
 - The people who use and test the app are not developers. Keep terminal instructions copy-paste simple.
 - Local testing is `python3 -m http.server 8888`, run from the project folder (its location varies by computer)
 - The shareable link is GitHub Pages: repo > Settings > Pages
-- This is a personal app, possibly shared with friends
+- The repository is public. Do not write names or personal details into these notes

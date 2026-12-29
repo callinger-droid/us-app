@@ -6,12 +6,13 @@ Tick an item off (or delete it) when it is done, and keep the "Known Issues" lis
 
 ## Ask the owner before changing
 
-### 1. The project notes are still readable in the public repository
+### 1. Older versions of the notes are still in the public Git history
 The live site now serves only the app: `.github/workflows/pages.yml` copies `index.html`, `sw.js`, `manifest.json` and the three icons into `_site/` and publishes that folder (changed December 2026, at the owner's request). `CLAUDE.md` and `docs/` are no longer on the site.
 
-The GitHub repository itself is public, so those files can still be read on github.com. They name the owner and describe who the app is for.
+The GitHub repository itself is public, so the notes can still be read on github.com. The personal lines (a name, and who the app is for) were removed from the current files in December 2026, but they remain in earlier commits, which anyone can browse.
 
-- **Decision needed:** leave it, remove the personal lines from the notes, or make the repository private.
+- **Decision needed:** leave the history as it is, rewrite it to remove those lines, or make the repository private.
+- **If rewriting history:** it needs a force push, which replaces the commits on GitHub and cannot be undone. Anyone with a copy of the repo would have to fetch it again. GitHub may keep the old commits reachable by their direct address for a while; GitHub Support can clear them.
 - **If going private:** GitHub Pages on a private repository needs a paid GitHub plan, so the live site would stop unless the plan is upgraded or the app moves to another host.
 - **If the app gains a new file** (an image, a second script), add it to the `cp` line in the workflow or it will be missing from the live site.
 
