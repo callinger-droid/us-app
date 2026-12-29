@@ -4,6 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="Us"/>
 <meta name="theme-color" content="#090606"/>
@@ -12,7 +13,10 @@
 <link rel="apple-touch-icon" href="icon-192.png"/>
 <title>Us</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<!-- Loaded as a print stylesheet so a slow network never holds up the app; applied once it arrives -->
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet" media="print" onload="this.onload=null;this.media='all'"/>
+<noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet"/></noscript>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 :root{
@@ -61,7 +65,12 @@ button:focus-visible{outline:2px solid var(--gold-light);outline-offset:2px;}
 .stack{flex:1;position:relative;padding:8px 20px;overflow:hidden;touch-action:pinch-zoom;}
 .card{position:absolute;inset:0;margin:8px 20px;background:var(--card);border:1px solid var(--border);border-radius:22px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:32px 28px;cursor:grab;user-select:none;will-change:transform;transition:box-shadow .2s;}
 .card:active{cursor:grabbing;}
-.card.back{transform:scale(.94) translateY(16px);z-index:1;opacity:.6;pointer-events:none;}
+/* Browse keeps room under the card for the edge of the next one; no preview, so nothing is spoiled */
+#stack{--peek:14px;}
+#stack .card{bottom:var(--peek);}
+.card.back{transform:translateY(var(--peek)) scaleX(.93);z-index:1;background:#261414;border-color:rgba(210,150,90,.34);pointer-events:none;}
+/* the next card rises from exactly where the one beneath sits */
+#cardFront{--pop-from:translateY(var(--peek)) scaleX(.93);--pop-fade:1;}
 .card.front{z-index:2;}
 .card::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 55% at 50% 0%,rgba(210,150,90,.07) 0%,transparent 70%);border-radius:inherit;pointer-events:none;}
 
@@ -183,11 +192,121 @@ textarea.api-input{resize:vertical;min-height:84px;line-height:1.4;}
 /* ── DIVIDER ── */
 .div{height:1px;background:var(--border);margin:0 20px;}
 
+/* ── WHO IS HERE (modes) ── */
+.mode-row{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;width:100%;}
+.mode-chip{padding:8px 14px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'Jost',sans-serif;font-size:.67rem;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:all .2s;}
+.mode-chip[aria-pressed="true"]{background:var(--card2);color:var(--cream);border-color:var(--gold);}
+.home-wide{width:100%;padding:14px 18px;}
+.home-slot{width:100%;display:flex;flex-direction:column;gap:10px;}
+.home-slot:empty{display:none;}
+.hdr-slot{width:40px;min-height:40px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+
+/* ══ FEATURE STYLES ══
+   One block per feature. Add rules only between your own ▼ and ▲ lines. */
+
+/* ▼ celebrate: styles */
+/* above the screens, below the toast; never takes a tap */
+.celebrate-layer{position:fixed;inset:0;width:100%;height:100%;z-index:90;pointer-events:none;}
+.celebrate-switch{flex-shrink:0;width:46px;height:27px;border-radius:14px;border:1px solid var(--border);background:var(--surface);position:relative;cursor:pointer;transition:background .2s,border-color .2s;}
+/* a larger tap area than the toggle itself */
+.celebrate-switch::before{content:'';position:absolute;inset:-9px -6px;}
+.celebrate-switch::after{content:'';position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:var(--muted);transition:transform .2s,background .2s;}
+.celebrate-switch[aria-checked="true"]{background:rgba(200,146,90,.28);border-color:var(--gold);}
+.celebrate-switch[aria-checked="true"]::after{transform:translateX(19px);background:var(--gold-light);}
+/* ▲ celebrate: styles */
+
+/* ▼ drive: styles */
+.dr-start{flex:1;overflow-y:auto;display:flex;flex-direction:column;padding:16px 24px 28px;}
+.dr-start-inner{margin:auto 0;display:flex;flex-direction:column;gap:18px;text-align:center;}
+.dr-lead{font-family:'Cormorant Garamond',serif;font-size:1.6rem;line-height:1.35;color:var(--cream);}
+.dr-warn{font-size:.9rem;line-height:1.6;color:rgba(240,228,208,.72);}
+.dr-start .save-btn{min-height:80px;font-size:1rem;}
+.dr-play{flex:1;display:flex;flex-direction:column;min-height:0;}
+.card.dr-card,.card.dr-card:active{cursor:pointer;padding:28px 22px;}
+.card.dr-card:focus-visible{outline:2px solid var(--gold-light);outline-offset:-4px;}
+.dr-card .card-cat{font-size:.75rem;}
+.card .dr-q{font-size:2.5rem;line-height:1.28;}
+.dr-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:6px 20px 20px;}
+.dr-btn{min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:18px;border:1.5px solid var(--border);background:var(--surface);color:var(--cream);font-family:'Jost',sans-serif;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;touch-action:manipulation;transition:transform .2s;}
+.dr-btn span{font-size:1.8rem;line-height:1;color:var(--gold-light);}
+.dr-btn:active{transform:scale(.95);background:rgba(200,146,90,.1);}
+.dr-btn.primary{background:linear-gradient(135deg,#8a3a1a,#6b2a12);border-color:rgba(200,146,90,.4);}
+.dr-btn span.dr-lbl{font-size:inherit;line-height:inherit;color:inherit;}
+.dr-btn svg{display:block;width:1em;height:1em;}
+.dr-btn[aria-pressed="true"]{border-color:var(--gold);background:rgba(200,146,90,.12);}
+.dr-rates{display:flex;flex-wrap:wrap;gap:8px;}
+.dr-rates .plain-btn[aria-pressed="true"]{background:linear-gradient(135deg,#8a3a1a,#6b2a12);border-color:var(--gold);color:var(--cream);}
+#drVoiceBtn{flex-shrink:0;min-width:64px;}
+@media (max-height:640px){
+  .dr-btn{min-height:66px;}
+  .dr-btn span{font-size:1.4rem;}
+  .card.dr-card{padding:16px 20px;}
+  .dr-actions{padding:4px 16px 14px;}
+}
+/* ▲ drive: styles */
+
+/* ▼ presence: styles */
+.presence-home{font-size:.7rem;line-height:1.6;letter-spacing:.06em;color:var(--muted);text-align:center;}
+.presence-line{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);text-align:center;padding:6px 16px 0;}
+.presence-summary{font-size:.75rem;line-height:1.7;letter-spacing:.06em;color:var(--gold-light);text-align:center;margin:-14px 0 24px;text-wrap:balance;}
+.presence-veil{position:fixed;inset:0;z-index:60;display:flex;overflow-y:auto;padding:24px;background:rgba(10,7,5,.95);}
+.presence-dialog{margin:auto;width:100%;max-width:340px;background:var(--card);border:1px solid var(--border);border-radius:22px;padding:30px 26px 24px;text-align:center;animation:popIn .3s ease;}
+.presence-title{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:400;color:var(--gold-light);margin-bottom:14px;}
+.presence-text{font-size:.9rem;line-height:1.6;color:rgba(240,228,208,.72);margin-bottom:8px;}
+.presence-dialog .save-btn{margin-top:14px;}
+.presence-switch{flex-shrink:0;width:46px;height:28px;border-radius:14px;border:1px solid var(--border);background:var(--surface);position:relative;cursor:pointer;transition:background .2s,border-color .2s;}
+.presence-switch::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--muted);transition:transform .2s,background .2s;}
+.presence-switch[aria-checked="true"]{background:rgba(200,146,90,.25);border-color:var(--gold);}
+.presence-switch[aria-checked="true"]::after{transform:translateX(18px);background:var(--gold-light);}
+/* ▲ presence: styles */
+
+/* ▼ goat: styles */
+/* Goated: gold border and glow, a warm wash, and a badge in space kept clear at the top */
+.card.goat{border-color:var(--gold-light);background:linear-gradient(165deg,rgba(232,184,130,.17) 0%,rgba(200,146,90,.05) 45%,rgba(232,184,130,.12) 100%),var(--card);box-shadow:0 0 0 1px rgba(232,184,130,.4),0 0 18px rgba(220,165,95,.32),inset 0 0 34px rgba(220,165,95,.13);padding-top:56px;}
+.card.goat::before{background:linear-gradient(112deg,transparent 40%,rgba(255,224,170,.1) 50%,transparent 60%) 100% 0 / 300% 100% no-repeat,radial-gradient(ellipse 80% 55% at 50% 0%,rgba(232,184,130,.2) 0%,transparent 70%);animation:goatShimmer 7s ease-in-out infinite;}
+@keyframes goatShimmer{0%,35%{background-position:100% 0,0 0;}80%,100%{background-position:0 0,0 0;}}
+.goat-badge{display:none;position:absolute;top:11px;left:0;right:0;flex-direction:column;align-items:center;gap:2px;line-height:1.3;pointer-events:none;}
+.card.goat .goat-badge{display:flex;}
+.goat-badge-name{font-size:.66rem;font-weight:500;letter-spacing:.26em;text-transform:uppercase;color:var(--gold-light);}
+.goat-badge-sub{font-size:.6rem;letter-spacing:.08em;color:rgba(240,228,208,.55);}
+.card.goat.tight{padding-top:30px;}
+.card.goat.tight .goat-badge{top:8px;}
+.card.goat.tight .goat-badge-sub{display:none;}
+/* the person's own questions */
+.card.mine{padding-top:36px;}
+.card.mine.tight{padding-top:26px;}
+.card.mine::after{content:'Yours';position:absolute;top:11px;left:0;right:0;font-size:.58rem;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);pointer-events:none;}
+.card.mine.tight::after{top:8px;}
+@media (max-height:640px){
+  .card.goat{padding-top:46px;}
+  .card.goat.tight{padding-top:28px;}
+  .goat-badge{top:8px;}
+  .card.mine{padding-top:30px;}
+  .card.mine.tight{padding-top:24px;}
+  .card.mine::after{top:9px;}
+}
+/* Loved list */
+.fav-item.goat-fav{border-color:rgba(232,184,130,.45);}
+.goat-star{color:var(--gold-light);font-size:.95rem;line-height:1.5;flex-shrink:0;}
+/* writing screen */
+.goat-count{font-size:.65rem;color:var(--muted);text-align:right;margin:6px 2px 14px;}
+.goat-chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px;}
+.goat-chip{padding:7px 13px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'Jost',sans-serif;font-size:.67rem;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:all .2s;}
+.goat-chip[aria-pressed="true"]{background:var(--card2);color:var(--cream);border-color:var(--fc);}
+.goat-note{margin:0 0 12px;line-height:1.5;}
+.goat-row{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:10px;}
+.goat-row-top{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px;}
+.goat-row-actions{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;}
+@media (prefers-reduced-motion:reduce){
+  .card.goat::before{animation:none;}
+}
+/* ▲ goat: styles */
+
 /* ANIMATIONS */
 @keyframes flyRight{to{transform:translateX(120%) rotate(25deg);opacity:0;}}
 @keyframes flyLeft{to{transform:translateX(-120%) rotate(-25deg);opacity:0;}}
 @keyframes fadeDown{to{transform:translateY(40px) scale(.85);opacity:0;}}
-@keyframes popIn{from{transform:scale(.92) translateY(14px);opacity:.6;}to{transform:scale(1) translateY(0);opacity:1;}}
+@keyframes popIn{from{transform:var(--pop-from,scale(.92) translateY(14px));opacity:var(--pop-fade,.6);}to{transform:scale(1) translateY(0);opacity:1;}}
 @keyframes spring{0%{transform:scale(1);}50%{transform:scale(1.04);}100%{transform:scale(1);}}
 @keyframes pulse{0%,100%{opacity:.5;}50%{opacity:1;}}
 
@@ -202,6 +321,7 @@ textarea.api-input{resize:vertical;min-height:84px;line-height:1.4;}
   .hdr-title{font-size:1.6rem;}
   .filters{padding:6px 16px;}
   .card{padding:16px 20px;}
+  #stack{--peek:11px;}
   .card-cat{margin-bottom:12px;}
   .card-q{font-size:1.25rem;line-height:1.32;}
   .card-score{margin-top:8px;}
@@ -236,13 +356,28 @@ textarea.api-input{resize:vertical;min-height:84px;line-height:1.4;}
   <div class="div"></div>
   <div class="home-body">
     <div class="home-inner">
+      <div class="mode-row" id="modeRow" role="group" aria-label="Who is here"></div>
       <div class="home-card">
-        <div class="home-eyebrow">Tonight</div>
-        <div class="home-title">Six cards, light to deep</div>
-        <p class="home-text">One of you reads each card aloud. The card says who answers first, and that swaps every card. Either of you can pass, no reason needed.</p>
+        <div class="home-eyebrow" id="homeEyebrow">Tonight</div>
+        <div class="home-title" id="homeTitle">Six cards, light to deep</div>
+        <p class="home-text" id="homeText">One of you reads each card aloud. The card says who answers first, and that swaps every card. Either of you can pass, no reason needed.</p>
         <button class="save-btn" id="beginBtn" onclick="beginTonight()">Begin</button>
         <button class="plain-btn" id="freshBtn" onclick="startTonight()" hidden>Deal a new evening</button>
       </div>
+      <button class="plain-btn home-wide" id="know15Btn" onclick="startSitting('know15')" hidden>15 questions to really know someone</button>
+
+      <!-- ▼ drive: home -->
+      <button class="plain-btn home-wide" id="drOpenBtn" onclick="driveOpen()">Drive · hands-free</button>
+      <!-- ▲ drive: home -->
+
+      <!-- ▼ presence: home -->
+      <p class="presence-home" id="presenceHome" hidden></p>
+      <!-- ▲ presence: home -->
+
+      <!-- ▼ goat: home -->
+      <button class="link-btn" id="goatWriteBtn" onclick="goatOpenWrite('home')">Write your own question</button>
+      <!-- ▲ goat: home -->
+
       <button class="link-btn" onclick="showMain()">Browse the whole deck →</button>
     </div>
   </div>
@@ -254,15 +389,20 @@ textarea.api-input{resize:vertical;min-height:84px;line-height:1.4;}
   <div class="hdr">
     <button class="icon-btn" onclick="leaveTonight()" title="Close" aria-label="Close. You can pick this evening up again later.">✕</button>
     <div class="hdr-center">
-      <div class="hdr-title">Tonight</div>
+      <div class="hdr-title" id="tnTitle">Tonight</div>
       <div class="hdr-sub" id="tnCounter"></div>
     </div>
-    <div style="width:40px;"></div>
+    <div class="hdr-slot" id="tnHdrSlot"></div>
   </div>
   <div class="div"></div>
 
   <div class="tn-play" id="tnPlay">
     <div class="tn-dots" id="tnDots" aria-hidden="true"></div>
+
+    <!-- ▼ presence: sitting -->
+    <div class="presence-line" id="presenceLine" hidden></div>
+    <!-- ▲ presence: sitting -->
+
     <div class="stack">
       <div class="card front tn-card" id="tnCard" aria-live="polite" aria-atomic="true">
         <span class="card-cat" id="tnCat"></span>
@@ -270,7 +410,7 @@ textarea.api-input{resize:vertical;min-height:84px;line-height:1.4;}
         <div class="tn-turn" id="tnTurn"></div>
       </div>
     </div>
-    <div class="act-hint">either of you can pass · no reason needed</div>
+    <div class="act-hint" id="tnPass">either of you can pass · no reason needed</div>
     <div class="tn-actions">
       <button class="act-btn small-btn" id="tnBackBtn" onclick="tonightStep(-1)" aria-label="Previous card" title="Previous card (←)">‹</button>
       <button class="pill-btn" id="tnKeepBtn" onclick="toggleKeepCurrent()" aria-pressed="false" title="Keep (K)">♡ Keep</button>
@@ -279,18 +419,23 @@ textarea.api-input{resize:vertical;min-height:84px;line-height:1.4;}
   </div>
 
   <div class="tn-end" id="tnEnd" hidden>
-    <div class="tn-lead">That’s tonight.</div>
+    <div class="tn-lead" id="tnLead">That’s tonight.</div>
+
+    <!-- ▼ presence: end -->
+    <div class="presence-summary" id="presenceSummary" hidden></div>
+    <!-- ▲ presence: end -->
+
     <div class="setting-group">
       <div class="setting-label">Keep one from tonight?</div>
       <div id="tnList"></div>
       <div class="setting-row-sub">Kept cards wait for you under Loved.</div>
     </div>
-    <div class="setting-group">
+    <div class="setting-group" id="tnAgain">
       <div class="setting-label">Same time next week?</div>
       <div class="setting-row setting-col">
         <div class="setting-row-label" id="tnWhen"></div>
-        <div class="setting-row-sub">Adds an entry to your own calendar. It is made on this device and sent nowhere.</div>
-        <a class="plain-btn" id="tnCalLink" download="us-next-week.ics" onclick="showToast('Calendar file ready. Open it to add the entry')">Add to calendar</a>
+        <div class="setting-row-sub" id="tnCalNote">Adds an entry to your own calendar. It is made on this device and sent nowhere.</div>
+        <a class="plain-btn" id="tnCalLink" download="us-next-week.ics" onclick="addToCalendar(event)">Add to calendar</a>
       </div>
     </div>
     <button class="save-btn" onclick="finishTonight()">Done</button>
@@ -321,9 +466,7 @@ textarea.api-input{resize:vertical;min-height:84px;line-height:1.4;}
     <button class="f-btn" data-c="hypo" aria-pressed="false">Hypotheticals</button>
   </div>
   <div class="stack" id="stack">
-    <div class="card back" id="cardBack" aria-hidden="true">
-      <div class="card-q" style="opacity:.3;font-style:italic;">Next up…</div>
-    </div>
+    <div class="card back" id="cardBack" aria-hidden="true"></div>
     <div class="card front" id="cardFront">
       <div class="overlay love" id="loveOverlay" aria-hidden="true">❤️</div>
       <div class="overlay skip" id="skipOverlay" aria-hidden="true">✕</div>
@@ -358,7 +501,7 @@ textarea.api-input{resize:vertical;min-height:84px;line-height:1.4;}
     <button class="icon-btn" onclick="goBack()" aria-label="Back">←</button>
     <div class="hdr-center">
       <div class="hdr-title">Loved</div>
-      <div class="hdr-sub">your favorites</div>
+      <div class="hdr-sub">to come back to</div>
     </div>
     <button class="icon-btn" id="shareBtn" onclick="shareLoved()" aria-label="Share loved questions" title="Share loved questions">⇪</button>
   </div>
@@ -428,6 +571,10 @@ textarea.api-input{resize:vertical;min-height:84px;line-height:1.4;}
     </div>
     <div style="color:var(--cat-surface);font-size:.8rem;">✓</div>
   </div>
+  <div class="setting-row setting-col">
+    <button class="plain-btn" id="aiNowBtn" onclick="generateAIQuestions()" disabled>Generate questions now</button>
+    <div class="setting-row-sub" id="aiNowWhy" role="status"></div>
+  </div>
 </div>
 
 <div class="setting-group">
@@ -438,6 +585,91 @@ textarea.api-input{resize:vertical;min-height:84px;line-height:1.4;}
     <button class="plain-btn" id="restoreBtn" onclick="restoreHidden()">Restore hidden questions</button>
   </div>
 </div>
+
+<!-- ▼ celebrate: settings -->
+<div class="setting-group">
+  <div class="setting-label">Sound and sparkle</div>
+  <div class="setting-row">
+    <div>
+      <div class="setting-row-label" id="celebrateSoundLabel">Sound</div>
+      <div class="setting-row-sub">Soft chimes at the good moments</div>
+    </div>
+    <button type="button" class="celebrate-switch" id="celebrateSoundSwitch" role="switch" aria-checked="true" aria-labelledby="celebrateSoundLabel" onclick="celebrateToggle('celebrate.sound')"></button>
+  </div>
+  <div class="setting-row">
+    <div>
+      <div class="setting-row-label" id="celebrateEffectsLabel">Effects</div>
+      <div class="setting-row-sub">Gold sparks, and a buzz on phones that allow it</div>
+    </div>
+    <button type="button" class="celebrate-switch" id="celebrateEffectsSwitch" role="switch" aria-checked="true" aria-labelledby="celebrateEffectsLabel" onclick="celebrateToggle('celebrate.effects')"></button>
+  </div>
+  <button type="button" class="plain-btn home-wide" onclick="celebrateTry()">Try it</button>
+</div>
+<!-- ▲ celebrate: settings -->
+
+<!-- ▼ drive: settings -->
+<div class="setting-group">
+  <div class="setting-label">Drive</div>
+  <div class="setting-row">
+    <div>
+      <div class="setting-row-label">Read every question aloud</div>
+      <div class="setting-row-sub">When off, a question is read only when you tap Read aloud</div>
+    </div>
+    <button class="plain-btn" id="drVoiceBtn" onclick="driveToggleAuto()" aria-label="Read every question aloud" aria-pressed="false">Off</button>
+  </div>
+  <div class="setting-row setting-col">
+    <div class="setting-row-label">Reading speed</div>
+    <div class="dr-rates" role="group" aria-label="Reading speed">
+      <button class="plain-btn" data-rate="slower" onclick="driveSetRate('slower')">Slower</button>
+      <button class="plain-btn" data-rate="normal" onclick="driveSetRate('normal')">Normal</button>
+      <button class="plain-btn" data-rate="faster" onclick="driveSetRate('faster')">Faster</button>
+    </div>
+  </div>
+</div>
+<!-- ▲ drive: settings -->
+
+<!-- ▼ presence: settings -->
+<div class="setting-group">
+  <div class="setting-label">Time together</div>
+  <div class="setting-row">
+    <div class="setting-row-label">Time in conversation</div>
+    <div class="stat-val" id="presenceTotal">0 min</div>
+  </div>
+  <div class="setting-row">
+    <div class="setting-row-label">Longest in one go</div>
+    <div class="stat-val" id="presenceLongest">0 min</div>
+  </div>
+  <div class="setting-row">
+    <div class="setting-row-label">Times together</div>
+    <div class="stat-val" id="presenceCount">0</div>
+  </div>
+  <div class="setting-row">
+    <div>
+      <div class="setting-row-label" id="presenceRitualLabel">Phones-down invitation</div>
+      <div class="setting-row-sub">Before a new sitting</div>
+    </div>
+    <button class="presence-switch" id="presenceRitualSwitch" role="switch" aria-checked="true" aria-labelledby="presenceRitualLabel"></button>
+  </div>
+  <div class="setting-row">
+    <div>
+      <div class="setting-row-label" id="presenceMilestoneLabel">Milestone messages</div>
+      <div class="setting-row-sub">A short note now and then as you go</div>
+    </div>
+    <button class="presence-switch" id="presenceMilestoneSwitch" role="switch" aria-checked="true" aria-labelledby="presenceMilestoneLabel"></button>
+  </div>
+</div>
+<!-- ▲ presence: settings -->
+
+<!-- ▼ goat: settings -->
+<div class="setting-group">
+  <div class="setting-label">Your own questions</div>
+  <div class="setting-row setting-col">
+    <div class="setting-row-label" id="goatCount">None yet</div>
+    <div class="setting-row-sub">Questions written on this device</div>
+    <button class="plain-btn" onclick="goatOpenWrite('settings')">Write a question</button>
+  </div>
+</div>
+<!-- ▲ goat: settings -->
 
 <div class="setting-group">
   <div class="setting-label">Backup</div>
@@ -468,6 +700,94 @@ textarea.api-input{resize:vertical;min-height:84px;line-height:1.4;}
 
   </div>
 </div>
+
+<!-- ══ FEATURE SCREENS AND OVERLAYS ══
+     One block per feature. A new screen is a <div class="screen hidden" id="…Screen">;
+     showScreen('…Screen') finds it by itself. -->
+
+<!-- ▼ celebrate: markup -->
+<canvas class="celebrate-layer" id="celebrateLayer" aria-hidden="true" hidden></canvas>
+<!-- ▲ celebrate: markup -->
+
+<!-- ▼ drive: markup -->
+<div class="screen hidden" id="driveScreen">
+  <div class="hdr">
+    <button class="icon-btn" id="drCloseBtn" onclick="showHome()" title="Close" aria-label="Close Drive">✕</button>
+    <div class="hdr-center">
+      <div class="hdr-title">Drive</div>
+      <div class="hdr-sub" id="drCounter"></div>
+    </div>
+    <div style="width:40px;"></div>
+  </div>
+  <div class="div"></div>
+
+  <div class="dr-start" id="drStart">
+    <div class="dr-start-inner">
+      <p class="dr-lead" id="drLead"></p>
+      <p class="dr-warn">For a passenger to hold, or a phone in a mount. The driver should never read the screen.</p>
+      <button class="save-btn" id="drStartBtn" onclick="driveStart()">Start</button>
+    </div>
+  </div>
+
+  <div class="dr-play" id="drPlay" hidden>
+    <div class="stack">
+      <div class="card front dr-card" id="drCard" role="button" tabindex="0" aria-label="Next question" aria-describedby="drQ" onclick="driveTapCard()">
+        <span class="card-cat" id="drCat"></span>
+        <div class="card-q dr-q" id="drQ" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="act-hint">tap the card for the next one</div>
+    <div class="dr-actions">
+      <button class="dr-btn" id="drPrevBtn" onclick="drivePrev()"><span aria-hidden="true">‹</span>Previous</button>
+      <button class="dr-btn" id="drReadBtn" onclick="driveReadAloud()" aria-pressed="false"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path d="M18 6.5a7.8 7.8 0 0 1 0 11"/></svg></span><span class="dr-lbl" id="drReadLbl">Read aloud</span></button>
+      <button class="dr-btn primary" id="drNextBtn" onclick="driveNext()"><span aria-hidden="true">›</span>Next</button>
+    </div>
+  </div>
+</div>
+<!-- ▲ drive: markup -->
+
+<!-- ▼ presence: markup -->
+<div class="presence-veil" id="presenceRitual" hidden>
+  <div class="presence-dialog" role="dialog" aria-modal="true" aria-labelledby="presenceRitualTitle" aria-describedby="presenceRitualText">
+    <h2 class="presence-title" id="presenceRitualTitle">Phones down</h2>
+    <div id="presenceRitualText">
+      <p class="presence-text">One phone stays on the table as the deck.</p>
+      <p class="presence-text">The others go away, or face down.</p>
+      <p class="presence-text">Do Not Disturb, if you like.</p>
+    </div>
+    <button class="save-btn" id="presenceReadyBtn">We’re ready</button>
+  </div>
+</div>
+<!-- ▲ presence: markup -->
+
+<!-- ▼ goat: markup -->
+<div class="screen hidden" id="writeScreen">
+  <div class="hdr">
+    <button class="icon-btn" onclick="goatLeaveWrite()" aria-label="Back">←</button>
+    <div class="hdr-center">
+      <div class="hdr-title">Write one</div>
+      <div class="hdr-sub">a question of your own</div>
+    </div>
+    <div style="width:40px;"></div>
+  </div>
+  <div class="div"></div>
+  <div class="settings-body">
+    <div class="setting-group">
+      <label class="setting-label" for="goatText" style="display:block;margin-bottom:0;">Your question</label>
+      <textarea class="api-input" id="goatText" rows="3" placeholder="What would you like to ask?"></textarea>
+      <div class="goat-count" id="goatChars"></div>
+      <div class="setting-label">Category</div>
+      <div class="goat-chips" id="goatCats" role="group" aria-label="Category"></div>
+      <button class="save-btn" id="goatSaveBtn" onclick="goatSave()">Save</button>
+    </div>
+    <div class="setting-group" id="goatMineGroup" hidden>
+      <div class="setting-label">Your questions</div>
+      <div class="setting-row-sub goat-note" id="goatNote"></div>
+      <div id="goatList"></div>
+    </div>
+  </div>
+</div>
+<!-- ▲ goat: markup -->
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -829,11 +1149,215 @@ const BASE_Q = [
 ];
 
 // ─────────────────────────────────────────────
+// CARD TAGS: what each base card is like, so a sitting can be dealt for
+// whoever is here (see MODES). An untagged card falls back to its category.
+// ─────────────────────────────────────────────
+
+// ▼ tags: data
+// id: depth then audience. Depth: 1 light, 2 middle, 3 deep.
+// Audience: 'a' anyone at all, 'c' only a couple (says "us", "our", "we", or
+// is about attraction or a shared life).
+const CARD_TAGS = {
+  // Surface
+  s1: '1c', s2: '1c', s3: '1c', s4: '1a', s5: '1a', s6: '1a', s7: '1a', s8: '1a', s9: '2c', s10: '1c',
+  s11: '1c', s12: '2a', s13: '1c', s14: '1c', s15: '1a', s16: '2c', s17: '1a', s18: '2a', s19: '1a', s20: '1a',
+  s21: '1c', s22: '1c', s23: '1a', s24: '1a', s25: '1a', s26: '1a', s27: '1a', s28: '1a', s29: '1a', s30: '1c',
+  s31: '1a', s32: '1c', s33: '2a', s34: '1c', s35: '1c', s36: '1c', s37: '1a', s38: '1a', s39: '1c', s40: '1c',
+  s41: '2a', s42: '1c', s43: '1a', s44: '2a', s45: '2a', s46: '1a', s47: '1a', s48: '1c', s49: '1a', s50: '1a',
+  s51: '1c', s52: '1a', s53: '1c', s54: '1a', s55: '1a', s56: '1c', s57: '1a', s58: '2a', s59: '1c', s60: '1a',
+  // Deep
+  d1: '2a', d2: '3c', d3: '2a', d4: '3c', d5: '2a', d6: '2c', d7: '2a', d8: '3a', d9: '3a', d10: '2c',
+  d11: '2a', d12: '3c', d13: '2a', d14: '3a', d15: '3c', d16: '3c', d17: '3a', d18: '3c', d19: '2a', d20: '3c',
+  d21: '3a', d22: '2a', d23: '3c', d24: '3a', d25: '2a', d26: '3c', d27: '2a', d28: '3a', d29: '2c', d30: '3c',
+  d31: '2c', d32: '2a', d33: '3a', d34: '3a', d35: '2c', d36: '3c', d37: '3c', d38: '3c', d39: '2a', d40: '3c',
+  d41: '3a', d42: '2a', d43: '2c', d44: '3c', d45: '2c', d46: '2a', d47: '3a', d48: '3a', d49: '2c', d50: '3a',
+  d51: '2c', d52: '2c', d53: '3a', d54: '3a', d55: '3a', d56: '3c', d57: '3a', d58: '2a', d59: '2c', d60: '3a',
+  // Thought
+  t1: '2a', t2: '2a', t3: '2a', t4: '2a', t5: '2a', t6: '2a', t7: '2c', t8: '2a', t9: '2a', t10: '2a',
+  t11: '2a', t12: '2a', t13: '2a', t14: '3a', t15: '2a', t16: '2a', t17: '2a', t18: '2a', t19: '2a', t20: '2c',
+  t21: '2a', t22: '2a', t23: '2a', t24: '2a', t25: '2a', t26: '2a', t27: '2a', t28: '2a', t29: '2a', t30: '2a',
+  t31: '2a', t32: '2a', t33: '2a', t34: '2a', t35: '2a', t36: '3a', t37: '2a', t38: '2a', t39: '2a', t40: '2a',
+  t41: '2a', t42: '2a', t43: '2a', t44: '2a', t45: '2a', t46: '2a', t47: '2a', t48: '2a', t49: '2a', t50: '2a',
+  t51: '2a', t52: '2a', t53: '1a', t54: '2a', t55: '2a', t56: '2a', t57: '2a', t58: '2a', t59: '2a', t60: '1a',
+  // Spicy
+  sp1: '2c', sp2: '3c', sp3: '3c', sp4: '3c', sp5: '3c', sp6: '3c', sp7: '2c', sp8: '3c', sp9: '3c', sp10: '3c',
+  sp11: '2c', sp12: '2c', sp13: '2c', sp14: '2c', sp15: '2c', sp16: '2c', sp17: '2c', sp18: '3c', sp19: '3c', sp20: '2c',
+  sp21: '2c', sp22: '2c', sp23: '2c', sp24: '3c', sp25: '3c', sp26: '3c', sp27: '3c', sp28: '2c', sp29: '3c', sp30: '3c',
+  sp31: '3c', sp32: '2c', sp33: '3c', sp34: '2c', sp35: '2c', sp36: '2c', sp37: '2c', sp38: '3c', sp39: '3c', sp40: '3c',
+  // Wild
+  w1: '1a', w2: '1a', w3: '1a', w4: '2a', w5: '2a', w6: '2a', w7: '1a', w8: '2a', w9: '1a', w10: '2c',
+  w11: '1a', w12: '2a', w13: '1a', w14: '2c', w15: '1a', w16: '2a', w17: '2c', w18: '3c', w19: '1c', w20: '3c',
+  w21: '1c', w22: '1a', w23: '2a', w24: '1a', w25: '1a',
+  // Would you rather
+  wyr1: '1a', wyr2: '1a', wyr3: '1a', wyr4: '1a', wyr5: '1a', wyr6: '1a', wyr7: '1a', wyr8: '3a', wyr9: '1a', wyr10: '1a',
+  wyr11: '1a', wyr12: '1a', wyr13: '1a', wyr14: '1a', wyr15: '1a', wyr16: '1a', wyr17: '1a', wyr18: '1a', wyr19: '1a', wyr20: '1a',
+  wyr21: '1a', wyr22: '1a', wyr23: '1a', wyr24: '1a', wyr25: '1a', wyr26: '1a', wyr27: '1a', wyr28: '1c', wyr29: '1a', wyr30: '1a',
+  // Faves
+  fv1: '1a', fv2: '1a', fv3: '1a', fv4: '1a', fv5: '1a', fv6: '1a', fv7: '1c', fv8: '1a', fv9: '1a', fv10: '1a',
+  fv11: '1a', fv12: '1a', fv13: '1a', fv14: '2a', fv15: '2a', fv16: '1a', fv17: '1a', fv18: '1a', fv19: '1a', fv20: '1c',
+  fv21: '1a', fv22: '1a', fv23: '1a', fv24: '1c', fv25: '1a', fv26: '1a', fv27: '1c', fv28: '1a', fv29: '1c', fv30: '1a',
+  // Hypotheticals
+  hy1: '1a', hy2: '1a', hy3: '1c', hy4: '1a', hy5: '1a', hy6: '1a', hy7: '1a', hy8: '1a', hy9: '1a', hy10: '1a',
+  hy11: '1a', hy12: '1a', hy13: '1a', hy14: '1a', hy15: '1a', hy16: '2c', hy17: '1a', hy18: '1a', hy19: '1a', hy20: '1c',
+  hy21: '1c', hy22: '1a', hy23: '2a', hy24: '1a', hy25: '1a', hy26: '1a', hy27: '1c', hy28: '2c', hy29: '1a', hy30: '1a'
+};
+// Warm, easy cards a sitting opens on while any are unused, per mode.
+const OPENERS = {
+  couple: ['s1', 's2', 's3', 's13', 's21', 's22', 's32', 's40', 's53', 's59', 'fv20', 'fv24', 'fv27', 'fv29'],
+  date: ['s4', 's17', 's20', 's23', 's47', 'fv9', 'fv10', 'fv11', 'fv16', 'fv19', 'hy2', 'hy25'],
+  friends: ['s7', 's15', 's37', 's38', 's55', 's57', 'w11', 'w24', 'fv8', 'fv16', 'hy7', 'hy8'],
+  group: ['s6', 's23', 's28', 's37', 's50', 's57', 'w24', 'fv11', 'fv16', 'hy6', 'hy7', 'hy8'],
+  unsure: ['s4', 's17', 's20', 's23', 's27', 's49', 'fv9', 'fv11', 'fv16', 'fv19', 'fv22', 'hy25']
+};
+// ▲ tags: data
+
+// ─────────────────────────────────────────────
+// EXTRA CARDS: written for a particular setting. Same shape as BASE_Q, plus
+//   set:   'date' (first dates), 'social' (friends and groups) or 'know15'
+//   depth: 1, 2 or 3      aud: 'a' or 'c'      open: true for a good first card
+//   n:     position, for the fixed 'know15' sequence only (1 to 15)
+// ─────────────────────────────────────────────
+
+// ▼ content: extra cards
+const EXTRA_Q = [
+// FIRST DATES
+{id:'fd1',cat:'surface',set:'date',depth:1,aud:'a',open:true,q:"What's a small thing that happened recently that you've already told more than one person about?"},
+{id:'fd2',cat:'hypo',set:'date',depth:1,aud:'a',open:true,q:"If you had a free day in a city where nobody knew you, how would you spend the first few hours?"},
+{id:'fd3',cat:'faves',set:'date',depth:1,aud:'a',open:true,q:"What's your favourite spot near where you live, and how did you come across it?"},
+{id:'fd4',cat:'surface',set:'date',depth:1,aud:'a',open:true,q:"What were you completely obsessed with as a child?"},
+{id:'fd5',cat:'wild',set:'date',depth:1,aud:'a',open:true,q:"What's the most ridiculous way you've ever hurt yourself?"},
+{id:'fd6',cat:'wyr',set:'date',depth:1,aud:'a',open:true,q:"Would you rather plan every detail of a holiday or be handed a ticket the night before you leave?"},
+{id:'fd7',cat:'surface',set:'date',depth:1,aud:'a',q:"What's your most useless talent, and how did you discover it?"},
+{id:'fd8',cat:'wild',set:'date',depth:1,aud:'a',q:"What's the strangest favour you've ever said yes to?"},
+{id:'fd9',cat:'faves',set:'date',depth:1,aud:'a',q:"Which snack would you defend with completely unreasonable passion?"},
+{id:'fd10',cat:'hypo',set:'date',depth:1,aud:'a',q:"If there were a shop that only sold things you love, what would be in the window?"},
+{id:'fd11',cat:'surface',set:'date',depth:1,aud:'a',q:"What story do your family or friends insist on telling about you?"},
+{id:'fd12',cat:'wyr',set:'date',depth:1,aud:'a',q:"Would you rather be brilliant at karaoke or impossible to beat at a pub quiz?"},
+{id:'fd13',cat:'wild',set:'date',depth:1,aud:'a',q:"What rule do you live by that makes no sense to anyone else?"},
+{id:'fd14',cat:'faves',set:'date',depth:1,aud:'a',q:"What's your favourite terrible film or programme, and how would you argue for it?"},
+{id:'fd15',cat:'hypo',set:'date',depth:1,aud:'a',q:"If you could be instantly good at one party trick, which would you choose?"},
+{id:'fd16',cat:'surface',set:'date',depth:1,aud:'a',q:"What's the best thing you've ever found, won or been given by pure luck?"},
+{id:'fd17',cat:'surface',set:'date',depth:2,aud:'a',q:"What could you talk about for an hour with no preparation at all?"},
+{id:'fd18',cat:'deep',set:'date',depth:2,aud:'a',q:"What absorbs you so completely that you forget to look at your phone?"},
+{id:'fd19',cat:'deep',set:'date',depth:2,aud:'a',q:"Who had a big hand in how you turned out, and what did they do?"},
+{id:'fd20',cat:'thought',set:'date',depth:2,aud:'a',q:"What do you think more people should care about?"},
+{id:'fd21',cat:'surface',set:'date',depth:2,aud:'a',q:"What does a really good ordinary week look like for you?"},
+{id:'fd22',cat:'faves',set:'date',depth:2,aud:'a',q:"What's your favourite quality in the people you choose to keep close?"},
+{id:'fd23',cat:'deep',set:'date',depth:2,aud:'a',q:"Which place has shaped you most, and what did it teach you?"},
+{id:'fd24',cat:'thought',set:'date',depth:2,aud:'a',q:"What quality do you admire in people that rarely gets any credit?"},
+{id:'fd25',cat:'deep',set:'date',depth:2,aud:'a',q:"What did you want to be when you were younger, and how much of that is still in you?"},
+{id:'fd26',cat:'hypo',set:'date',depth:2,aud:'a',q:"If one problem where you live could be fixed by tomorrow, which would you pick?"},
+{id:'fd27',cat:'thought',set:'date',depth:2,aud:'a',q:"What do you think people tend to get wrong about how you earn or fill your days?"},
+{id:'fd28',cat:'surface',set:'date',depth:2,aud:'a',q:"What part of your week do you guard most fiercely?"},
+{id:'fd29',cat:'deep',set:'date',depth:2,aud:'a',q:"What turn has your life taken that you didn't plan, and where did it lead?"},
+{id:'fd30',cat:'faves',set:'date',depth:2,aud:'a',q:"What's the most enjoyable work you've done, paid or unpaid, and what made it good?"},
+{id:'fd31',cat:'deep',set:'date',depth:3,aud:'a',q:"What have you done that you're proud of, even if it wouldn't impress anyone else?"},
+{id:'fd32',cat:'deep',set:'date',depth:3,aud:'a',q:"What are you slowly getting better at as a person?"},
+{id:'fd33',cat:'deep',set:'date',depth:3,aud:'a',q:"What do you hope feels different about your life a year from now?"},
+{id:'fd34',cat:'thought',set:'date',depth:3,aud:'a',q:"What do you think makes someone easy to be yourself around?"},
+{id:'fd35',cat:'surface',set:'date',depth:3,aud:'a',q:"What did someone do for you that they've probably forgotten and you never will?"},
+{id:'fd36',cat:'hypo',set:'date',depth:3,aud:'a',q:"If your life in ten years has gone quietly right, what's one detail you hope to find in it?"},
+{id:'fd37',cat:'thought',set:'date',depth:3,aud:'a',q:"What does courage look like in an ordinary life, as you've seen it?"},
+{id:'fd38',cat:'deep',set:'date',depth:3,aud:'a',q:"Which of your values has been properly tested, and how did it hold up?"},
+{id:'fd39',cat:'surface',set:'date',depth:3,aud:'a',q:"What are you still working out about the kind of life you want?"},
+{id:'fd40',cat:'wyr',set:'date',depth:3,aud:'a',q:"Would you rather be remembered as someone who was kind or someone who was brave, and why?"},
+{id:'fd41',cat:'thought',set:'date',depth:3,aud:'a',q:"What's something you only understood once you had lived through it yourself?"},
+{id:'fd42',cat:'hypo',set:'date',depth:3,aud:'a',q:"If you could feel completely at ease about one thing, what would you choose?"},
+
+// FRIENDS AND GROUPS
+{id:'so1',cat:'surface',set:'social',depth:1,aud:'a',open:true,q:"What's the last thing that made you laugh until it hurt?"},
+{id:'so2',cat:'wild',set:'social',depth:1,aud:'a',open:true,q:"What's the worst haircut or outfit you ever wore with total confidence?"},
+{id:'so3',cat:'hypo',set:'social',depth:1,aud:'a',open:true,q:"If you could bring back one shop, sweet or place from your childhood, what would it be?"},
+{id:'so4',cat:'faves',set:'social',depth:1,aud:'a',open:true,q:"What's your favourite story to tell when a conversation goes quiet?"},
+{id:'so5',cat:'surface',set:'social',depth:1,aud:'a',open:true,q:"What tiny thing annoys you far more than it should?"},
+{id:'so6',cat:'wyr',set:'social',depth:1,aud:'a',open:true,q:"Would you rather eat only breakfast foods or never eat breakfast foods again?"},
+{id:'so7',cat:'wild',set:'social',depth:1,aud:'a',q:"When did you get into the most trouble for the least amount of fun?"},
+{id:'so8',cat:'hypo',set:'social',depth:1,aud:'a',q:"If an everyday chore became an Olympic sport, which one would you win a medal in?"},
+{id:'so9',cat:'faves',set:'social',depth:1,aud:'a',q:"What's the best meal you've ever made out of almost nothing?"},
+{id:'so10',cat:'surface',set:'social',depth:1,aud:'a',q:"What did you carry on doing long after you were too old for it?"},
+{id:'so11',cat:'wyr',set:'social',depth:1,aud:'a',q:"Would you rather always arrive an hour early or always think of the perfect reply an hour late?"},
+{id:'so12',cat:'hypo',set:'social',depth:1,aud:'a',q:"If you could invent a public holiday, what would everyone have to do on it?"},
+{id:'so13',cat:'wild',set:'social',depth:1,aud:'a',q:"What's the most elaborate thing you've done to avoid an awkward conversation?"},
+{id:'so14',cat:'surface',set:'social',depth:1,aud:'a',q:"What nickname have you had, and how did you earn it?"},
+{id:'so15',cat:'faves',set:'social',depth:1,aud:'a',q:"What's your favourite thing you own that cost next to nothing?"},
+{id:'so16',cat:'thought',set:'social',depth:1,aud:'a',q:"Which everyday custom would you abolish first, and what's your case against it?"},
+{id:'so17',cat:'deep',set:'social',depth:2,aud:'a',q:"What do you do to cheer yourself up when you don't want to ask anyone?"},
+{id:'so18',cat:'surface',set:'social',depth:2,aud:'a',q:"What has taken over your spare time lately, and what do you get from it?"},
+{id:'so19',cat:'thought',set:'social',depth:2,aud:'a',q:"What do you think helps a friendship survive distance?"},
+{id:'so20',cat:'faves',set:'social',depth:2,aud:'a',q:"What's your favourite memory of doing something you were terrible at?"},
+{id:'so21',cat:'hypo',set:'social',depth:2,aud:'a',q:"If you could drop one responsibility for a month with no consequences, which would go first?"},
+{id:'so22',cat:'surface',set:'social',depth:2,aud:'a',q:"What did an early job teach you that has stuck ever since?"},
+{id:'so23',cat:'thought',set:'social',depth:2,aud:'a',q:"What do you think most adults are only pretending to understand?"},
+{id:'so24',cat:'surface',set:'social',depth:2,aud:'a',q:"What advice do you give often and rarely follow?"},
+{id:'so25',cat:'deep',set:'social',depth:2,aud:'a',q:"Who outside your family has changed the way you see things, and how?"},
+{id:'so26',cat:'wild',set:'social',depth:2,aud:'a',q:"What completely different life do you sometimes picture yourself living?"},
+{id:'so27',cat:'thought',set:'social',depth:2,aud:'a',q:"What do you think people your age are quietly worried about?"},
+{id:'so28',cat:'hypo',set:'social',depth:2,aud:'a',q:"If you moved somewhere you knew nobody, how would you go about making friends?"},
+{id:'so29',cat:'wyr',set:'social',depth:2,aud:'a',q:"Would you rather have friends who tell you the blunt truth or friends who always take your side?"},
+{id:'so30',cat:'faves',set:'social',depth:2,aud:'a',q:"What's the best thing a friend has ever done for you without being asked?"},
+{id:'so31',cat:'deep',set:'social',depth:3,aud:'a',q:"What do you find harder now than you did a few years ago?"},
+{id:'so32',cat:'deep',set:'social',depth:3,aud:'a',q:"What do you wish you were better at as a friend?"},
+{id:'so33',cat:'thought',set:'social',depth:3,aud:'a',q:"What do you think people rarely admit about making friends as an adult?"},
+{id:'so34',cat:'surface',set:'social',depth:3,aud:'a',q:"What do you value in friendship now that you used to take for granted?"},
+{id:'so35',cat:'deep',set:'social',depth:3,aud:'a',q:"When things are hard, what do you actually want from the people around you?"},
+{id:'so36',cat:'hypo',set:'social',depth:3,aud:'a',q:"If you could replay one conversation and be more honest in it, which would you choose?"},
+{id:'so37',cat:'surface',set:'social',depth:3,aud:'a',q:"How have you changed in ways that someone who knew you years ago wouldn't expect?"},
+{id:'so38',cat:'deep',set:'social',depth:3,aud:'a',q:"What do you say you're fine about more often than you really are?"},
+{id:'so39',cat:'wyr',set:'social',depth:3,aud:'a',q:"Would you rather be liked for who you are now or for who you're trying to become?"},
+{id:'so40',cat:'hypo',set:'social',depth:3,aud:'a',q:"If you could tell your friends one thing with no chance of it getting awkward, what would it be?"},
+{id:'so41',cat:'faves',set:'social',depth:3,aud:'a',q:"Which friendship are you most glad of that began in an unlikely way?"},
+{id:'so42',cat:'thought',set:'social',depth:3,aud:'a',q:"What have you given up in order to fit in, and how much do you miss it?"},
+
+// 15 QUESTIONS: a fixed climb, played in order
+{id:'k1',cat:'surface',set:'know15',depth:1,aud:'a',n:1,q:"What have you done in the past week that you'd happily do again?"},
+{id:'k2',cat:'surface',set:'know15',depth:1,aud:'a',n:2,q:"What were you like when you were ten?"},
+{id:'k3',cat:'faves',set:'know15',depth:1,aud:'a',n:3,q:"What do you love that most people around you don't quite get?"},
+{id:'k4',cat:'hypo',set:'know15',depth:1,aud:'a',n:4,q:"If a week appeared with nothing booked in it, what would you do with it?"},
+{id:'k5',cat:'surface',set:'know15',depth:1,aud:'a',n:5,q:"Who can reliably make you laugh, and how do they do it?"},
+{id:'k6',cat:'deep',set:'know15',depth:2,aud:'a',n:6,q:"What did you have to learn earlier than most people?"},
+{id:'k7',cat:'thought',set:'know15',depth:2,aud:'a',n:7,q:"What do people tend to assume about you that isn't quite right?"},
+{id:'k8',cat:'surface',set:'know15',depth:2,aud:'a',n:8,q:"What matters to you now that barely registered five years ago?"},
+{id:'k9',cat:'deep',set:'know15',depth:2,aud:'a',n:9,q:"What kind of help do you find hardest to accept, and why?"},
+{id:'k10',cat:'thought',set:'know15',depth:2,aud:'a',n:10,q:"What have you held on to through every change in your life, and why has it lasted?"},
+{id:'k11',cat:'deep',set:'know15',depth:3,aud:'a',n:11,q:"What are you afraid people would think if they saw how much you sometimes struggle?"},
+{id:'k12',cat:'deep',set:'know15',depth:3,aud:'a',n:12,q:"When have you felt most alone, and what got you through it?"},
+{id:'k13',cat:'thought',set:'know15',depth:3,aud:'a',n:13,q:"What are you trying hard at that you wish someone would notice?"},
+{id:'k14',cat:'deep',set:'know15',depth:3,aud:'a',n:14,q:"What do you most need to hear at the moment, and why is it hard to believe?"},
+{id:'k15',cat:'surface',set:'know15',depth:3,aud:'a',n:15,q:"What have you noticed about the person opposite during these questions that you want them to know?"},
+];
+// ▲ content: extra cards
+
+// ─────────────────────────────────────────────
 // STATE
 // ─────────────────────────────────────────────
 const SCHEMA_VERSION = 2;
 const AI_CATS = ['surface', 'deep', 'thought', 'spicy', 'wild', 'wyr', 'faves', 'hypo'];
 const ABOUT_MAX = 300;
+const CUSTOM_MAX_LEN = 300;
+
+// A tiny event bus. Features listen with on() and never need to edit the
+// code that emits. A listener that throws cannot break the app.
+//   'screen'        name of the screen now showing
+//   'home'          the Home screen was drawn
+//   'settings'      the Settings screen was drawn
+//   'mode'          { mode } who is here changed
+//   'card'          { q, where: 'sitting' | 'browse', i, n, mode } a card came up
+//   'vote'          { q, type: 'love' | 'skip' | 'hide' } in Browse
+//   'keep'          { q, kept } Keep switched on or off in a sitting
+//   'sitting:start' { mode, cards } a new sitting was dealt
+//   'sitting:open'  { mode, cards, i } a sitting came on screen (new or continued)
+//   'sitting:leave' { mode } closed part-way; it can be continued
+//   'sitting:end'   { mode, cards, start, ms } the last card was finished
+//   'sitting:close' { mode } the end screen was dismissed
+//   'reset'         preferences were reset        'import'  a backup was restored
+// Features may emit their own, named 'feature:event' (for example 'presence:milestone').
+const listeners = {};
+function on(name, fn) { (listeners[name] ||= []).push(fn); }
+function emit(name, detail) {
+  (listeners[name] || []).forEach(fn => {
+    try { fn(detail); } catch (e) { console.error('Listener for', name, 'failed:', e); }
+  });
+}
 
 // Missing or damaged values fall back to empty. A damaged value is kept aside.
 function readJSON(key, fallback, isValid) {
@@ -865,10 +1389,28 @@ let aiGenCount = parseInt(localStorage.getItem('dv_ai_count'), 10);
 if (!(aiGenCount >= 0)) aiGenCount = aiQuestions.length;
 let yearsTogether = cleanYears(localStorage.getItem('dv_years'));
 let aboutUs = (localStorage.getItem('dv_about') || '').slice(0, ABOUT_MAX);
+// Questions people wrote themselves: { id, cat, q, mine: true }
+const cleanCustom = list => (Array.isArray(list) ? list : [])
+  .filter(q => isObject(q) && typeof q.q === 'string' && q.q.trim() && typeof q.id === 'string' && q.id)
+  .map(q => ({ id: q.id.slice(0, 200), cat: normaliseCat(q.cat) || 'surface', q: q.q.slice(0, CUSTOM_MAX_LEN), mine: true }));
+let customQuestions = cleanCustom(readJSON('dv_custom_q', [], Array.isArray));
+// Small saved settings and counters, for features. Use getPref and setPref,
+// with a key that starts with the feature's name ('drive.rate').
+let prefs = readJSON('dv_prefs', {}, isObject);
+
+function getPref(key, fallback) {
+  return Object.hasOwn(prefs, key) ? prefs[key] : fallback;
+}
+// A value of null or undefined removes the key
+function setPref(key, value) {
+  if (value === null || value === undefined) delete prefs[key];
+  else prefs[key] = value;
+  return store('dv_prefs', JSON.stringify(prefs));
+}
 
 let currentCat = 'all';
 let deck = [];         // rest of this round; deck[0] is the card on screen
-let nextRound = null;  // shuffled ahead of time so the peek card can show it
+let nextRound = null;  // shuffled ahead of time, so a new round doesn't open on the card just voted
 let undoStack = [];
 let busy = false;      // true while a card is flying out
 
@@ -901,7 +1443,8 @@ function saveState() {
   const restOk = [
     store('dv_seen', JSON.stringify([...seenSet])),
     store('dv_ai_q', JSON.stringify(aiQuestions)),
-    store('dv_ai_count', aiGenCount)
+    store('dv_ai_count', aiGenCount),
+    store('dv_custom_q', customQuestions.length ? JSON.stringify(customQuestions) : null)
   ].every(Boolean);
   const ok = hiddenOk && actedOk && votesOk && restOk;
   if (ok && schemaPending && store('dv_schema', SCHEMA_VERSION)) schemaPending = false;
@@ -921,7 +1464,7 @@ function migrate() {
 }
 
 function allQuestions() {
-  return [...BASE_Q, ...aiQuestions];
+  return [...BASE_Q, ...EXTRA_Q, ...aiQuestions, ...customQuestions];
 }
 
 function getScore(id) { return votes[id] || 0; }
@@ -930,9 +1473,100 @@ function lovedQuestions() {
   return allQuestions().filter(q => getScore(q.id) > 0 && !hiddenSet.has(q.id));
 }
 
+// ─────────────────────────────────────────────
+// WHO IS HERE: the mode decides which cards fit and how a sitting runs
+// ─────────────────────────────────────────────
+// arc:    the depth of each card of a sitting, in order
+// couple: true if cards written only for a couple are allowed
+// sets:   extra-card sets that belong in this mode     prefer: the set dealt first
+// noCats: categories left out                          fixed: a set played in its own order
+// turn(i, n): who answers card i of n first            again: offer "same time next week"
+const MODES = {
+  couple: {
+    label: 'Two of us', eyebrow: 'Tonight', title: 'Six cards, light to deep',
+    text: 'One of you reads each card aloud. The card says who answers first, and that swaps every card. Either of you can pass, no reason needed.',
+    arc: [1, 1, 2, 2, 3, 3], couple: true, sets: [], noCats: [], again: true,
+    turn: i => i % 2 === 0 ? 'Listener answers first' : 'Reader answers first',
+    pass: 'either of you can pass · no reason needed', endLead: 'That’s tonight.', fresh: 'Deal a new evening'
+  },
+  date: {
+    label: 'First date', eyebrow: 'First date', title: 'Eight cards that warm up slowly',
+    text: 'Pass the phone back and forth. The cards start easy and get a little more personal as you go. Either of you can pass, no reason needed.',
+    arc: [1, 1, 1, 2, 2, 2, 3, 3], couple: false, sets: ['date'], prefer: 'date', noCats: ['spicy'], again: false,
+    turn: i => i % 2 === 0 ? 'Listener answers first' : 'Reader answers first',
+    pass: 'either of you can pass · no reason needed', endLead: 'That’s the set.', fresh: 'Deal a new set'
+  },
+  friends: {
+    label: 'Friends', eyebrow: 'Friends', title: 'Six cards for a good catch-up',
+    text: 'One of you reads each card aloud. The card says who answers first. Either of you can pass, no reason needed.',
+    arc: [1, 1, 2, 2, 3, 3], couple: false, sets: ['social'], prefer: 'social', noCats: ['spicy'], again: true,
+    turn: i => i % 2 === 0 ? 'Listener answers first' : 'Reader answers first',
+    pass: 'either of you can pass · no reason needed', endLead: 'That’s the set.', fresh: 'Deal a new set'
+  },
+  group: {
+    label: 'Group · 3+', eyebrow: 'The table', title: 'Eight cards for the whole table',
+    text: 'One person reads each card aloud. The card says who starts, then everyone gets a turn. Anyone can pass, no reason needed.',
+    arc: [1, 1, 1, 2, 2, 2, 3, 3], couple: false, sets: ['social'], prefer: 'social', noCats: ['spicy'], again: false,
+    turn: i => ['Reader starts, then go left', 'Person on the reader’s right starts', 'Whoever spoke least starts', 'Reader picks who starts'][i % 4],
+    pass: 'anyone can pass · no reason needed', endLead: 'That’s the round.', fresh: 'Deal a new round'
+  },
+  unsure: {
+    label: 'Not sure yet', eyebrow: 'No labels', title: 'Six cards, nothing assumed',
+    text: 'For when you have not put a name to it. No card here assumes what you are to each other. Either of you can pass, no reason needed.',
+    arc: [1, 1, 2, 2, 2, 3], couple: false, sets: ['date'], prefer: 'date', noCats: ['spicy'], again: false,
+    turn: i => i % 2 === 0 ? 'Listener answers first' : 'Reader answers first',
+    pass: 'either of you can pass · no reason needed', endLead: 'That’s the set.', fresh: 'Deal a new set'
+  },
+  know15: {
+    label: '15 questions', eyebrow: '15 questions', title: 'Fifteen questions to really know someone',
+    text: 'The same fifteen, in the same order, each a step further in than the last. Both of you answer every one.',
+    fixed: 'know15', couple: false, sets: ['know15'], noCats: [], again: false,
+    turn: i => i % 2 === 0 ? 'Both answer · listener first' : 'Both answer · reader first',
+    pass: 'either of you can pass · no reason needed', endLead: 'That’s all fifteen.', fresh: 'Start again'
+  }
+};
+// The modes offered on Home, in order. 'know15' has its own button.
+const MODE_CHOICES = ['couple', 'date', 'friends', 'group', 'unsure'];
+let mode = MODE_CHOICES.includes(getPref('mode')) ? getPref('mode') : 'couple';
+const modeOf = id => Object.hasOwn(MODES, id) ? MODES[id] : MODES.couple;
+
+// Stand-in for a card with no depth of its own: 1 light, 2 middle, 3 deep
+const CAT_DEPTH = { surface: 1, faves: 1, wyr: 1, hypo: 2, wild: 2, thought: 2, deep: 3, spicy: 3 };
+const tagOf = q => Object.hasOwn(CARD_TAGS, q.id) ? String(CARD_TAGS[q.id]) : '';
+function depthOf(q) {
+  const d = Number(q.depth) || Number(tagOf(q)[0]);
+  if (d >= 1 && d <= 3) return d;
+  return Object.hasOwn(CAT_DEPTH, q.cat) ? CAT_DEPTH[q.cat] : 2;
+}
+// 'c' for a card that only suits a couple, else 'a'. AI questions are written for the couple.
+function audOf(q) {
+  const a = q.aud || tagOf(q)[1];
+  if (a === 'a' || a === 'c') return a;
+  return q.ai || q.cat === 'spicy' ? 'c' : 'a';
+}
+// Does this card belong in this mode?
+function fits(q, modeId) {
+  const m = modeOf(modeId);
+  if (q.set) return m.sets.includes(q.set);
+  if (m.fixed) return false;
+  if (m.noCats.includes(q.cat)) return false;
+  return m.couple || audOf(q) === 'a';
+}
+const isOpener = (q, modeId) => !!q.open || (OPENERS[modeId] || []).includes(q.id);
+
+// "Goated": cards marked as all-time favourites get the gold treatment
+const GOAT = new Set();
+const isGoat = q => GOAT.has(q.id);
+// Marks a card element for the question on it, so styles can pick it out
+function decorateCard(card, q) {
+  card.classList.toggle('goat', !!q && isGoat(q));
+  card.classList.toggle('mine', !!q && !!q.mine);
+  card.dataset.set = (q && q.set) || '';
+}
+
 // Question text with the couple's own number of years filled in
 function qText(q) {
-  if (q.ai) return q.q;
+  if (q.ai || q.mine) return q.q;
   const n = yearsTogether;
   const years = n === 1 ? '1 year' : `${n} years`;
   return q.q
@@ -961,7 +1595,8 @@ function shuffle(arr) {
 }
 
 const inCat = (q, cat) => cat === 'all' || q.cat === cat;
-const poolFor = cat => allQuestions().filter(q => inCat(q, cat) && !hiddenSet.has(q.id));
+// Browse shows the cards that fit whoever is here
+const poolFor = cat => allQuestions().filter(q => inCat(q, cat) && fits(q, mode) && !hiddenSet.has(q.id));
 
 // Fills the deck with the unseen questions. If there are none, starts a fresh
 // round for this category only. Returns the ids that were un-marked as seen.
@@ -978,7 +1613,7 @@ function buildDeck() {
 
   const cleared = pool.map(q => q.id);
   cleared.forEach(id => seenSet.delete(id));
-  // Keep the prepared order, so the card that was peeking is the one that comes up
+  // Keep the prepared order, which never starts on the card just voted
   const ids = new Set(cleared);
   deck = prepared ? prepared.filter(q => ids.has(q.id)) : [];
   const have = new Set(deck.map(q => q.id));
@@ -1000,7 +1635,7 @@ function peekQuestion() {
 // Slip questions into the rest of the round without moving the current card
 function foldIntoDeck(questions) {
   const have = new Set(deck.map(q => q.id));
-  const add = shuffle(questions.filter(q => inCat(q, currentCat) && !hiddenSet.has(q.id) && !seenSet.has(q.id) && !have.has(q.id)));
+  const add = shuffle(questions.filter(q => inCat(q, currentCat) && fits(q, mode) && !hiddenSet.has(q.id) && !seenSet.has(q.id) && !have.has(q.id)));
   add.forEach(q => {
     const at = deck.length ? 1 + Math.floor(Math.random() * deck.length) : 0;
     deck.splice(at, 0, q);
@@ -1040,6 +1675,7 @@ const AI_SCHEMA = {
   additionalProperties: false
 };
 const AI_TIMEOUT_MS = 150000;
+let AI_RETRY_MS = 5000;   // wait before the one retry after a network failure
 let aiInFlight = false;
 let aiEpoch = 0;     // bumped to disown any pending or in-flight generation
 let aiTimer = null;  // delay between the triggering love and the request
@@ -1051,6 +1687,28 @@ function cancelAI() {
   aiAbort?.abort();
   aiAbort = null;
   aiInFlight = false;
+  renderAIState();
+}
+
+// The "next love makes questions" badge on the heart; off while a batch is being made
+function renderAIBadge() {
+  document.getElementById('aiBadge').classList.toggle('show', !!apiKey && !aiInFlight && lovedQuestions().length % 10 === 9);
+}
+
+// Everything on screen that changes as a request starts and ends
+function renderAIState() {
+  const why = !apiKey ? 'Save a key first'
+    : aiInFlight ? 'Working on it…'
+    : lovedQuestions().length < 5 ? 'Love at least 5 questions first' : '';
+  const btn = document.getElementById('aiNowBtn');
+  btn.disabled = !!why;
+  btn.textContent = aiInFlight ? 'Generating…' : 'Generate questions now';
+  const note = document.getElementById('aiNowWhy');
+  note.textContent = why;
+  note.hidden = !why;
+  document.getElementById('statAI').textContent = aiGenCount;
+  document.getElementById('aiStatusText').textContent = `Active · ${aiGenCount} ${aiGenCount === 1 ? 'question' : 'questions'} generated`;
+  renderAIBadge();
 }
 
 function scheduleAI() {
@@ -1059,13 +1717,31 @@ function scheduleAI() {
   return aiTimer;
 }
 
-async function generateAIQuestions() {
+// Keep never starts a batch mid-sitting. Instead, note how many were loved when the
+// sitting came on screen (saved, so it survives a reload) and catch up on close.
+const AI_SITTING = 'ai.sittingLoved';
+on('sitting:open', () => {
+  const n = lovedQuestions().length;
+  setPref(AI_SITTING, Math.min(getPref(AI_SITTING, n), n));
+});
+on('sitting:close', () => {
+  const from = getPref(AI_SITTING);
+  setPref(AI_SITTING, null);
+  if (from !== undefined && Math.floor(lovedQuestions().length / 10) > Math.floor(from / 10)) generateAIQuestions();
+});
+
+// isRetry: the second and last try after a network failure
+async function generateAIQuestions(isRetry = false) {
   if (!apiKey || aiInFlight) return;
   const loved = lovedQuestions();
   if (loved.length < 5) return;
 
   aiInFlight = true;
-  showToast('✨ Learning your taste…');
+  if (!isRetry) showToast('✨ Learning your taste…');
+  renderAIState();
+  // A batch started mid-sitting (say, from Browse) covers the loves so far
+  const from = getPref(AI_SITTING);
+  if (from !== undefined) setPref(AI_SITTING, Math.max(from, loved.length));
 
   const sample = loved.sort(() => Math.random() - .5).slice(0, 12);
   const sampleText = sample.map(q => `[${q.cat}] ${qText(q)}`).join('\n');
@@ -1076,6 +1752,11 @@ async function generateAIQuestions() {
   aiAbort = controller;
   let timedOut = false;
   const timeout = setTimeout(() => { timedOut = true; controller.abort(); }, AI_TIMEOUT_MS);
+  let retry = false;
+  const networkFailed = () => {
+    retry = !isRetry;
+    showToast(retry ? "Can't reach AI — trying again shortly" : "Can't reach AI — check your connection");
+  };
 
   try {
     let res;
@@ -1107,7 +1788,7 @@ async function generateAIQuestions() {
     } catch (e) {
       if (cancelled()) return;
       console.error('AI gen network error:', e);
-      showToast("Can't reach AI — check your connection");
+      networkFailed();
       return;
     }
 
@@ -1147,7 +1828,7 @@ async function generateAIQuestions() {
     aiQuestions = [...aiQuestions, ...newQ];
     aiGenCount += newQ.length;
     saveState();
-    showToast(`✨ ${newQ.length} new questions added`);
+    showToast(`✨ ${newQ.length} new ${newQ.length === 1 ? 'question' : 'questions'} added`);
 
     // Add them to the rest of this round; the card on screen stays put
     foldIntoDeck(newQ);
@@ -1156,11 +1837,26 @@ async function generateAIQuestions() {
   } catch (e) {
     if (cancelled()) return;
     console.error('AI gen error:', e);
-    showToast(timedOut ? "Can't reach AI — check your connection" : 'AI generation failed');
+    if (timedOut) networkFailed();
+    else showToast('AI generation failed');
   } finally {
     clearTimeout(timeout);
     // after a cancel, a newer request may own these
-    if (!cancelled()) { aiInFlight = false; aiAbort = null; }
+    if (!cancelled()) {
+      aiAbort = null;
+      if (retry) {
+        // Still in flight while waiting; cancelAI stops the retry through aiEpoch
+        aiTimer = setTimeout(() => {
+          if (cancelled()) return;
+          aiInFlight = false;
+          renderAIState();
+          generateAIQuestions(true);
+        }, AI_RETRY_MS);
+      } else {
+        aiInFlight = false;
+        renderAIState();
+      }
+    }
   }
 }
 
@@ -1247,6 +1943,7 @@ function render(animIn = false) {
   const scoreEl = document.getElementById('cardScoreEl');
 
   card.classList.toggle('empty', !q);
+  decorateCard(card, q);
   document.getElementById('emptyBtn').hidden = !!q;
   catEl.hidden = !q;
   if (q) {
@@ -1269,8 +1966,6 @@ function render(animIn = false) {
   const peek = peekQuestion();
   const back = document.getElementById('cardBack');
   back.style.visibility = peek ? '' : 'hidden';
-  const peekText = peek ? qText(peek) : '';
-  back.querySelector('.card-q').textContent = peekText.length > 40 ? peekText.slice(0, 40).trimEnd() + '…' : peekText;
 
   if (animIn) {
     card.style.animation = 'none';
@@ -1286,9 +1981,15 @@ function render(animIn = false) {
   ['skipBtn', 'loveBtn', 'hideBtn'].forEach(id => { document.getElementById(id).disabled = !q; });
   document.getElementById('undoBtn').disabled = !undoStack.length;
   // The badge shows when the next new love will generate questions
-  document.getElementById('aiBadge').classList.toggle('show', !!apiKey && lovedQuestions().length % 10 === 9);
+  renderAIBadge();
   updateCounter();
+
+  // Tell features once per card, and only while Browse is the screen showing
+  const showing = !document.getElementById('mainScreen').classList.contains('hidden');
+  if (q && showing && browseShown !== q.id) emit('card', { q, where: 'browse', mode });
+  browseShown = q && showing ? q.id : null;
 }
+let browseShown = null;
 
 function updateCounter() {
   const pool = poolFor(currentCat);
@@ -1316,7 +2017,7 @@ function vote(type) {
     const isNew = getScore(q.id) <= 0;
     votes[q.id] = Math.max(0, getScore(q.id)) + 1;
     const count = lovedQuestions().length;
-    if (apiKey && isNew && count % 10 === 0) entry.timer = scheduleAI();
+    if (apiKey && isNew && !aiInFlight && count % 10 === 0) entry.timer = scheduleAI();
   } else if (type === 'hide') {
     hiddenSet.add(q.id);
   }
@@ -1329,6 +2030,7 @@ function vote(type) {
   undoStack.push(entry);
   if (undoStack.length > 50) undoStack.shift();
   saveState();
+  emit('vote', { q, type });
 
   busy = true;
   setTimeout(() => { busy = false; render(true); }, 380);
@@ -1338,6 +2040,8 @@ function undo() {
   if (busy || !undoStack.length) return;
   cancelDrag();
   const { q, type, cat, cleared, timer, wasSeen, wasActed, wasHidden } = undoStack.pop();
+  // Stops a batch not yet asked for. One already sent is left to land: it is paid
+  // for and still reflects their taste, and vote won't ask again while it is out.
   clearTimeout(timer);
 
   if (type === 'love') {
@@ -1484,16 +2188,34 @@ document.getElementById('filters').addEventListener('click', e => {
 // ─────────────────────────────────────────────
 // SCREEN NAVIGATION
 // ─────────────────────────────────────────────
-const SCREENS = ['homeScreen', 'tonightScreen', 'mainScreen', 'favScreen', 'settingsScreen'];
 let backTo = 'homeScreen'; // where Loved and Settings return to
 
+// Every element with class "screen" is a screen; exactly one shows at a time
 function showScreen(name) {
+  const screens = [...document.querySelectorAll('.screen')];
   // Loved and Settings open from Home or from Browse; remember which
-  const from = SCREENS.find(id => !document.getElementById(id).classList.contains('hidden'));
+  const from = screens.find(el => !el.classList.contains('hidden'))?.id;
   if (from === 'homeScreen' || from === 'mainScreen') backTo = from;
-  SCREENS.forEach(id => {
-    document.getElementById(id).classList.toggle('hidden', id !== name);
-  });
+  screens.forEach(el => el.classList.toggle('hidden', el.id !== name));
+  if (name !== 'mainScreen') browseShown = null;
+  emit('screen', name);
+}
+
+// Who is here. Changes which cards Browse shows and what a new sitting deals.
+function setMode(id) {
+  if (!MODE_CHOICES.includes(id)) return;
+  mode = id;
+  setPref('mode', id);
+  undoStack = [];
+  renderModeFilters();
+  setCategory(MODES[mode].noCats.includes(currentCat) ? 'all' : currentCat);
+  renderHome();
+  emit('mode', { mode });
+}
+
+// Category buttons for cards this mode leaves out are hidden
+function renderModeFilters() {
+  document.querySelectorAll('.f-btn').forEach(b => { b.hidden = MODES[mode].noCats.includes(b.dataset.c); });
 }
 
 function showHome() {
@@ -1524,19 +2246,15 @@ function showSettings() {
 // ─────────────────────────────────────────────
 // TONIGHT: a short sitting that runs light to deep, then stops
 // ─────────────────────────────────────────────
-const TONIGHT_ARC = [1, 1, 2, 2, 3, 3];           // the depth of each card, in order
+// The cards, their order and the wording come from the sitting's mode (see MODES).
 const TONIGHT_EXPIRES_MS = 12 * 60 * 60 * 1000;   // an unfinished sitting is dropped after this
 const TONIGHT_MINUTES = 45;                       // length of the calendar entry
-// Stand-in until every card has its own depth tag: 1 light, 2 middle, 3 deep
-const CAT_DEPTH = { surface: 1, faves: 1, wyr: 1, hypo: 2, wild: 2, thought: 2, deep: 3, spicy: 3 };
-const depthOf = q => Object.hasOwn(CAT_DEPTH, q.cat) ? CAT_DEPTH[q.cat] : 2;
-// Warm, easy cards about the two of you. A sitting opens on one while any are unused.
-const OPENERS = new Set(['s1', 's3', 's13', 's21', 's22', 's32', 's34', 's48', 's56', 's59', 'fv20', 'fv24', 'fv27', 'fv29']);
 
 // used: ids dealt in past sittings. count: sittings finished.
-// current: the sitting in progress, { ids, i, start, done, was }, or null.
-//   i is the card on screen, done means the end screen is showing, and
-//   was holds the score a card had before "Keep" was switched off.
+// current: the sitting in progress, { ids, i, start, done, was, mode }, or null.
+//   i is the card on screen, done means the end screen is showing,
+//   was holds the score a card had before "Keep" was switched off, and
+//   mode is who it was dealt for.
 function cleanTonight(d) {
   const t = { used: new Set(), count: 0, current: null };
   if (!isObject(d)) return t;
@@ -1546,7 +2264,8 @@ function cleanTonight(d) {
   if (isObject(c) && !c.done && Array.isArray(c.ids) && c.ids.every(id => typeof id === 'string')
       && Number.isInteger(c.i) && c.i >= 0 && Number.isFinite(c.start)) {
     const was = Object.entries(isObject(c.was) ? c.was : {}).filter(([, v]) => Number.isFinite(v) && v > 0);
-    t.current = { ids: c.ids, i: c.i, start: c.start, done: false, was: Object.fromEntries(was) };
+    const modeId = Object.hasOwn(MODES, c.mode) ? c.mode : 'couple';
+    t.current = { ids: c.ids, i: c.i, start: c.start, done: false, was: Object.fromEntries(was), mode: modeId };
   }
   return t;
 }
@@ -1554,6 +2273,8 @@ function cleanTonight(d) {
 let tonight = cleanTonight(readJSON('dv_tonight', {}, isObject));
 let tonightLock = 0;  // taps before this time are ignored, so a double tap can't skip a card
 let calendarUrl = null;
+let calendarShare = null; // the same file, when the share sheet can take it
+let sittingShown = null; // the card features were last told about
 
 function saveTonight() {
   return store('dv_tonight', JSON.stringify({ used: [...tonight.used], count: tonight.count, current: tonight.current }));
@@ -1587,8 +2308,11 @@ function tidySitting() {
 }
 
 // Picks the cards for a sitting: light first, deep last, new cards before repeats
-function dealTonight() {
-  const pool = allQuestions().filter(q => !hiddenSet.has(q.id));
+function dealTonight(modeId = mode) {
+  const m = modeOf(modeId);
+  const pool = allQuestions().filter(q => fits(q, modeId) && !hiddenSet.has(q.id));
+  // A fixed set is played whole, in its own order
+  if (m.fixed) return pool.filter(q => q.set === m.fixed).sort((a, b) => (a.n || 0) - (b.n || 0));
   const tierOf = depth => pool.filter(q => depthOf(q) === depth);
   // A depth with nothing new left starts over
   [1, 2, 3].forEach(depth => {
@@ -1597,8 +2321,8 @@ function dealTonight() {
   });
 
   const picked = [];
-  // Lowest first: not yet in a sitting, then not yet met while browsing
-  const rank = q => (tonight.used.has(q.id) ? 2 : 0) + (actedSet.has(q.id) ? 1 : 0);
+  // Lowest first: not yet in a sitting, then written for this setting, then not yet met while browsing
+  const rank = q => (tonight.used.has(q.id) ? 4 : 0) + (m.prefer && q.set !== m.prefer ? 2 : 0) + (actedSet.has(q.id) ? 1 : 0);
   const pick = (from, avoidCat) => {
     const free = from.filter(q => !picked.includes(q));
     if (!free.length) return null;
@@ -1609,10 +2333,10 @@ function dealTonight() {
     return choices[Math.floor(Math.random() * choices.length)];
   };
 
-  TONIGHT_ARC.forEach((depth, i) => {
+  m.arc.forEach((depth, i) => {
     const tier = tierOf(depth);
     const lastCat = picked.length ? picked[picked.length - 1].cat : null;
-    const opener = i === 0 ? pick(tier.filter(q => OPENERS.has(q.id) && !tonight.used.has(q.id))) : null;
+    const opener = i === 0 ? pick(tier.filter(q => isOpener(q, modeId) && !tonight.used.has(q.id))) : null;
     const q = opener || pick(tier, lastCat) || pick(pool, lastCat);
     if (q) picked.push(q);
   });
@@ -1623,11 +2347,29 @@ function dealTonight() {
 function renderHome() {
   tidySitting();
   const c = tonight.current;
-  document.getElementById('beginBtn').textContent = c ? `Continue · card ${c.i + 1} of ${c.ids.length}` : 'Begin';
-  document.getElementById('freshBtn').hidden = !c;
+  const m = MODES[mode];
+  document.getElementById('modeRow').replaceChildren(...MODE_CHOICES.map(id => {
+    const chip = document.createElement('button');
+    chip.className = 'mode-chip';
+    chip.textContent = MODES[id].label;
+    chip.setAttribute('aria-pressed', id === mode);
+    chip.onclick = () => setMode(id);
+    return chip;
+  }));
+  document.getElementById('homeEyebrow').textContent = m.eyebrow;
+  document.getElementById('homeTitle').textContent = m.title;
+  document.getElementById('homeText').textContent = m.text;
+  // A sitting in progress may have been dealt for someone else; say which it is
+  const other = c && c.mode !== mode ? `${modeOf(c.mode).label} · ` : '';
+  document.getElementById('beginBtn').textContent = c ? `Continue · ${other}card ${c.i + 1} of ${c.ids.length}` : 'Begin';
+  const fresh = document.getElementById('freshBtn');
+  fresh.hidden = !c;
+  fresh.textContent = m.fresh;
+  document.getElementById('know15Btn').hidden = !EXTRA_Q.some(q => q.set === MODES.know15.fixed);
   document.getElementById('homeSub').textContent = tonight.count
-    ? `${tonight.count} ${tonight.count === 1 ? 'evening' : 'evenings'} so far`
+    ? `${tonight.count} ${tonight.count === 1 ? 'sitting' : 'sittings'} so far`
     : 'an evening of questions';
+  emit('home');
 }
 
 // Picks up the sitting in progress, or deals one
@@ -1637,15 +2379,25 @@ function beginTonight() {
   else startTonight();
 }
 
+// Deals a new sitting for whoever is here
 function startTonight() {
-  const cards = dealTonight();
+  startSitting(mode);
+}
+
+// Deals a new sitting for the given mode, replacing any in progress
+function startSitting(modeId) {
+  const cards = dealTonight(modeId);
   if (!cards.length) return showToast('Nothing to deal. Restore hidden questions in Settings');
-  tonight.current = { ids: cards.map(q => q.id), i: 0, start: Date.now(), done: false, was: {} };
+  tonight.current = { ids: cards.map(q => q.id), i: 0, start: Date.now(), done: false, was: {}, mode: modeId };
+  emit('sitting:start', { mode: modeId, cards });
   openTonight();
 }
 
 function openTonight() {
   showScreen('tonightScreen');
+  sittingShown = null;
+  const c = tonight.current;
+  if (c) emit('sitting:open', { mode: c.mode, cards: sittingCards(), i: c.i });
   renderTonight(true);
 }
 
@@ -1655,6 +2407,9 @@ function renderTonight(animIn = false) {
   const c = tonight.current;
   if (!c) return showHome();
   const cards = sittingCards();
+  const m = modeOf(c.mode);
+  document.getElementById('tnTitle').textContent = m.eyebrow;
+  document.getElementById('tnPass').textContent = m.pass;
   document.getElementById('tnPlay').hidden = c.done;
   document.getElementById('tnEnd').hidden = !c.done;
   if (c.done) {
@@ -1682,8 +2437,9 @@ function renderTonight(animIn = false) {
   catEl.textContent = catLabel(q.cat);
   catEl.className = 'card-cat cat-' + q.cat;
   document.getElementById('tnQ').textContent = qText(q);
-  // One person reads all evening, so swapping the label swaps who goes first
-  document.getElementById('tnTurn').textContent = c.i % 2 === 0 ? 'Listener answers first' : 'Reader answers first';
+  decorateCard(document.getElementById('tnCard'), q);
+  // Who goes first is the mode's rule; for two people it swaps every card
+  document.getElementById('tnTurn').textContent = m.turn(c.i, cards.length);
   document.getElementById('tnBackBtn').disabled = c.i === 0;
   document.getElementById('tnNextBtn').textContent = last ? 'Finish' : 'Next';
   renderKeepBtn(q);
@@ -1694,6 +2450,13 @@ function renderTonight(animIn = false) {
     card.style.animation = 'none';
     void card.offsetWidth;
     card.style.animation = 'popIn .3s cubic-bezier(.34,1.56,.64,1)';
+  }
+
+  // Tell features once each time a card comes up
+  const key = `${c.start}:${c.i}:${q.id}`;
+  if (sittingShown !== key) {
+    sittingShown = key;
+    emit('card', { q, where: 'sitting', i: c.i, n: cards.length, mode: c.mode });
   }
 }
 
@@ -1715,6 +2478,9 @@ function tonightStep(by) {
     c.done = true;
     tonight.count++;
     tonightLock = Date.now() + 600;
+    renderTonight(true);
+    emit('sitting:end', { mode: c.mode, cards: sittingCards(), start: c.start, ms: Date.now() - c.start });
+    return;
   } else {
     c.i = to;
     tonightLock = Date.now() + 350;
@@ -1734,6 +2500,8 @@ function toggleKeep(id) {
   }
   saveState();
   saveTonight();
+  const q = allQuestions().find(x => x.id === id);
+  if (q) emit('keep', { q, kept: getScore(id) > 0 });
 }
 
 function toggleKeepCurrent() {
@@ -1774,7 +2542,7 @@ function calendarFile(when) {
     `DTSTART:${local(when)}`,
     `DTEND:${local(end)}`,
     `SUMMARY:${esc('Us: an evening of questions')}`,
-    `DESCRIPTION:${esc('Six cards, light to deep.\n' + url)}`,
+    `DESCRIPTION:${esc('A few cards, light to deep.\n' + url)}`,
     'BEGIN:VALARM',
     'ACTION:DISPLAY',
     'DESCRIPTION:Us tonight',
@@ -1787,6 +2555,9 @@ function calendarFile(when) {
 
 function renderTonightEnd(cards) {
   const c = tonight.current;
+  const m = modeOf(c.mode);
+  document.getElementById('tnLead').textContent = m.endLead;
+  document.getElementById('tnAgain').hidden = !m.again;
   const counter = () => {
     const kept = cards.filter(q => getScore(q.id) > 0).length;
     document.getElementById('tnCounter').textContent = `${cards.length} ${cards.length === 1 ? 'card' : 'cards'} · ${kept} kept`;
@@ -1827,23 +2598,54 @@ function renderTonightEnd(cards) {
     when.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' +
     when.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
   if (calendarUrl) URL.revokeObjectURL(calendarUrl);
-  calendarUrl = URL.createObjectURL(new Blob([calendarFile(when)], { type: 'text/calendar;charset=utf-8' }));
+  const ics = calendarFile(when);
+  calendarUrl = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
   document.getElementById('tnCalLink').href = calendarUrl;
+  const file = new File([ics], 'us-next-week.ics', { type: 'text/calendar' });
+  calendarShare = navigator.canShare?.({ files: [file] }) ? file : null;
+  showCalendarNote();
   document.getElementById('tnEnd').scrollTop = 0;
+}
+
+// Says where the entry goes, which differs between sharing and downloading
+function showCalendarNote() {
+  document.getElementById('tnCalNote').textContent = calendarShare
+    ? 'Opens the share sheet with a calendar file made on this device. It goes only where you send it.'
+    : 'Adds an entry to your own calendar. It is made on this device and sent nowhere.';
+}
+
+// Download links may do nothing in iOS home-screen apps, so the file is shared
+// where that works; otherwise the link downloads it as usual
+async function addToCalendar(e) {
+  if (!calendarShare) return showToast('Calendar file ready. Open it to add the entry');
+  e.preventDefault();
+  try {
+    await navigator.share({ files: [calendarShare] });
+  } catch (err) {
+    // closed without choosing, or the sheet is already open
+    if (err.name === 'AbortError' || err.name === 'InvalidStateError') return;
+    calendarShare = null;
+    showCalendarNote();
+    document.getElementById('tnCalLink').click();
+  }
 }
 
 // The ✕: a sitting in progress is kept for later; from the end screen it is over
 function leaveTonight() {
-  if (tonight.current?.done) finishTonight();
-  else showHome();
+  if (tonight.current?.done) return finishTonight();
+  if (tonight.current) emit('sitting:leave', { mode: tonight.current.mode });
+  showHome();
 }
 
 function finishTonight() {
   if (Date.now() < tonightLock) return;
+  const modeId = tonight.current?.mode || mode;
+  emit('sitting:close', { mode: modeId });
   tonight.current = null;
   saveTonight();
   if (calendarUrl) URL.revokeObjectURL(calendarUrl);
   calendarUrl = null;
+  calendarShare = null;
   document.getElementById('tnCalLink').removeAttribute('href');
   showHome();
 }
@@ -1859,7 +2661,7 @@ function renderFavs() {
   document.getElementById('shareBtn').disabled = !loved.length;
 
   if (loved.length === 0) {
-    list.innerHTML = `<div class="empty-fav"><div class="empty-fav-icon" aria-hidden="true">♡</div><div class="empty-fav-txt">Swipe right on questions you love<br>and they'll appear here</div></div>`;
+    list.innerHTML = `<div class="empty-fav"><div class="empty-fav-icon" aria-hidden="true">♡</div><div class="empty-fav-txt">Love a question in Browse, or keep one<br>from a sitting, and it will wait here</div></div>`;
     return;
   }
 
@@ -1957,7 +2759,6 @@ async function shareLoved() {
 function renderSettings() {
   document.getElementById('statSeen').textContent = actedSet.size;
   document.getElementById('statLoved').textContent = lovedQuestions().length;
-  document.getElementById('statAI').textContent = aiGenCount;
 
   const hidden = allQuestions().filter(q => hiddenSet.has(q.id)).length;
   document.getElementById('hiddenCount').textContent = hidden ? `${hidden} hidden` : 'Nothing hidden';
@@ -1971,7 +2772,8 @@ function renderSettings() {
   keyInput.placeholder = apiKey ? 'Key saved — paste to replace' : 'sk-ant-…';
   document.getElementById('removeKeyBtn').hidden = !apiKey;
   document.getElementById('aiStatusRow').style.display = apiKey ? 'flex' : 'none';
-  document.getElementById('aiStatusText').textContent = `Active · ${aiGenCount} questions generated`;
+  renderAIState();
+  emit('settings');
 }
 
 function saveSetting(key, value) {
@@ -1992,6 +2794,9 @@ document.getElementById('aboutInput').addEventListener('input', e => {
 function saveApiKey() {
   const val = document.getElementById('apiKeyInput').value.trim();
   if (!val) return showToast('Paste a key first');
+  // A different key means the old one is not to be used, so drop its request.
+  // Saving the same key again changes nothing.
+  if (val !== apiKey) cancelAI();
   apiKey = val;
   const saved = store('dv_api_key', apiKey);
   renderSettings();
@@ -2007,6 +2812,7 @@ function removeApiKey() {
   showToast('API key removed');
 }
 
+// No cancelAI here: bringing cards back does not make new questions unwelcome
 function restoreHidden() {
   const restored = allQuestions().filter(q => hiddenSet.has(q.id));
   restored.forEach(q => seenSet.delete(q.id));
@@ -2030,6 +2836,7 @@ function resetVotes() {
   saveTonight();
   setCategory(currentCat);
   render();
+  emit('reset');
   showHome();
   showToast('Preferences reset');
 }
@@ -2061,7 +2868,9 @@ function backupData() {
     aiGenCount,
     years: yearsTogether,
     about: aboutUs,
-    tonight: { used: [...tonight.used], count: tonight.count }
+    tonight: { used: [...tonight.used], count: tonight.count },
+    custom: customQuestions,
+    prefs
   };
 }
 
@@ -2128,13 +2937,15 @@ async function importData(file) {
   } catch (e) {}
   if (!d) return showToast("That file isn't a valid Us backup");
 
+  // Not in older backups
+  const custom = cleanCustom(d.custom);
   // Count what will actually be in the app, the same way the screens do
-  const pool = [...BASE_Q, ...d.aiQuestions];
+  const pool = [...BASE_Q, ...EXTRA_Q, ...d.aiQuestions, ...custom];
   const hiddenIds = new Set(d.hidden);
   const hidden = pool.filter(q => hiddenIds.has(q.id)).length;
   const loved = pool.filter(q => Object.hasOwn(d.votes, q.id) && !hiddenIds.has(q.id)).length;
   const left = d.unreadable ? `\n\n${d.unreadable} damaged AI ${d.unreadable === 1 ? 'question' : 'questions'} will be left out.` : '';
-  if (!confirm(`Replace everything on this device with this backup?\n\n${loved} loved, ${hidden} hidden, ${d.aiQuestions.length} AI questions.${left}`)) return;
+  if (!confirm(`Replace everything on this device with this backup?\n\n${loved} loved, ${hidden} hidden, ${d.aiQuestions.length} AI ${d.aiQuestions.length === 1 ? 'question' : 'questions'}.${left}`)) return;
 
   cancelAI();
   votes = { ...d.votes };
@@ -2148,10 +2959,16 @@ async function importData(file) {
   // Not in older backups. A sitting in progress is never carried over.
   const t = isObject(d.tonight) ? d.tonight : {};
   tonight = cleanTonight({ used: t.used, count: t.count });
-  const settingsSaved = [saveSetting('dv_years', yearsTogether), saveSetting('dv_about', aboutUs), saveTonight()].every(Boolean);
+  customQuestions = custom;
+  prefs = isObject(d.prefs) ? d.prefs : {};
+  mode = MODE_CHOICES.includes(getPref('mode')) ? getPref('mode') : 'couple';
+  renderModeFilters();
+  const settingsSaved = [saveSetting('dv_years', yearsTogether), saveSetting('dv_about', aboutUs), saveTonight(),
+    store('dv_prefs', JSON.stringify(prefs))].every(Boolean);
   undoStack = [];
-  setCategory(currentCat);
+  setCategory(MODES[mode].noCats.includes(currentCat) ? 'all' : currentCat);
   const saved = saveState() && settingsSaved;
+  emit('import');
   renderSettings();
   showToast(saved ? 'Backup restored ✓' : 'Storage is full — restore may not be saved');
 }
@@ -2175,9 +2992,1269 @@ function showToast(msg) {
 }
 
 // ─────────────────────────────────────────────
+// RESUME: an app brought back after a long while reloads, to pick up a new version
+// ─────────────────────────────────────────────
+const RESUME_RELOAD_AFTER_MS = 60 * 60 * 1000; // hidden for longer than this
+const RESUME_SETTLE_MS = 2000; // lets an AI request left waiting (1.5s) start before deciding
+
+// True only if reloading now would lose nothing. Reads state, changes nothing.
+function canReloadOnResume(hiddenMs) {
+  if (!(hiddenMs > RESUME_RELOAD_AFTER_MS) || !navigator.onLine) return false;
+  // Only Home or Browse, with nothing laid over it; any other screen is left alone
+  const screen = document.querySelector('.screen:not(.hidden)');
+  if (!['homeScreen', 'mainScreen'].includes(screen?.id)) return false;
+  if (!screen.contains(document.elementFromPoint(innerWidth / 2, innerHeight / 2))) return false;
+  if (document.activeElement?.matches('input, textarea, select, [contenteditable]')) return false;
+  // storageWarned: a save failed, so some of what is in memory exists nowhere else
+  return !(aiInFlight || busy || drag.active || storageWarned);
+}
+
+function reloadApp() { location.reload(); }
+
+let hiddenAt = null;
+let resumeTimer = null;
+document.addEventListener('visibilitychange', () => {
+  clearTimeout(resumeTimer);
+  if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+  if (hiddenAt === null) return;
+  const hiddenMs = Date.now() - hiddenAt;
+  hiddenAt = null;
+  // Checked on return and again after the pause; if either fails, wait for the next return
+  if (!canReloadOnResume(hiddenMs)) return;
+  resumeTimer = setTimeout(() => { if (canReloadOnResume(hiddenMs)) reloadApp(); }, RESUME_SETTLE_MS);
+});
+// Anyone who has already started using the app is not interrupted
+['pointerdown', 'keydown'].forEach(type =>
+  document.addEventListener(type, () => clearTimeout(resumeTimer), true));
+
+// ═════════════════════════════════════════════
+// FEATURES
+// One block per feature, each self-contained. A feature talks to the rest of
+// the app through on() and emit(), keeps its settings with getPref() and
+// setPref(), and puts its markup and styles in its own blocks above.
+// Add code only between your own ▼ and ▲ lines.
+// ═════════════════════════════════════════════
+
+// ▼ celebrate: script
+// A small reward at the good moments: a sound, a flourish of gold and a short buzz.
+// celebrate(kind) is the only way in: 'keep', 'sizzle', 'finish' or 'milestone'.
+const celebrateSoundOn = () => getPref('celebrate.sound', true) !== false;
+const celebrateEffectsOn = () => getPref('celebrate.effects', true) !== false;
+
+// When two moments land together only the bigger one plays
+const CELEBRATE_RANK = { keep: 1, milestone: 2, sizzle: 3, finish: 4 };
+const CELEBRATE_GAP = 450;
+let celebrateLast = { at: -Infinity, rank: 0 };
+
+function celebrate(kind) {
+  const rank = CELEBRATE_RANK[kind];
+  if (!rank) return;
+  const now = performance.now();
+  if (now - celebrateLast.at < CELEBRATE_GAP) {
+    if (rank <= celebrateLast.rank) return;
+    celebrateHush();
+    celebrateClear();
+  }
+  celebrateLast = { at: now, rank };
+  if (celebrateSoundOn()) celebratePlay(kind);
+  if (celebrateEffectsOn()) {
+    celebrateDraw(kind);
+    celebrateBuzz(kind);
+  }
+}
+
+// ── sound ──
+let celebrateAudio = null;   // made on the first tap, as browsers require
+let celebrateMaster = null;
+let celebrateBus = null;     // carries the sound now playing, so it can be hushed
+
+function celebrateUnlock() {
+  if (!celebrateSoundOn()) return;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return;
+  try {
+    if (!celebrateAudio) {
+      celebrateAudio = new Ctx();
+      celebrateMaster = celebrateAudio.createGain();
+      celebrateMaster.gain.value = 0.22;
+      celebrateMaster.connect(celebrateAudio.destination);
+    }
+    // also wakes it after the phone has put the app to sleep
+    if (celebrateAudio.state !== 'running') celebrateAudio.resume().catch(() => {});
+  } catch (e) {}
+}
+['pointerdown', 'touchend', 'click', 'keydown'].forEach(type =>
+  document.addEventListener(type, celebrateUnlock, { capture: true, passive: true }));
+
+function celebratePlay(kind) {
+  const ac = celebrateAudio;
+  if (!ac) return; // no tap yet, so stay silent
+  const start = () => {
+    celebrateBus = ac.createGain();
+    celebrateBus.connect(celebrateMaster);
+    CELEBRATE_SOUNDS[kind](ac, celebrateBus, ac.currentTime + 0.02);
+  };
+  if (ac.state === 'running') return start();
+  // Still waking: play only if that happens at once, never late
+  const asked = performance.now();
+  ac.resume().then(() => { if (performance.now() - asked < 300) start(); }).catch(() => {});
+}
+
+function celebrateHush() {
+  if (!celebrateBus) return;
+  const t = celebrateAudio.currentTime;
+  celebrateBus.gain.setTargetAtTime(0, t, 0.02);
+  celebrateBus = null;
+}
+
+// One soft note: quick swell, long fade
+function celebrateTone(ac, out, freq, at, length, peak, type = 'sine') {
+  const osc = ac.createOscillator();
+  const gain = ac.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0.0001, at);
+  gain.gain.exponentialRampToValueAtTime(peak, at + 0.012);
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
+  osc.connect(gain).connect(out);
+  osc.start(at);
+  osc.stop(at + length + 0.02);
+}
+
+// Hiss with little pops in it, through a filter that falls as it dies away
+function celebrateHiss(ac, out, at, length) {
+  const buffer = ac.createBuffer(1, Math.ceil(ac.sampleRate * length), ac.sampleRate);
+  const data = buffer.getChannelData(0);
+  let pop = 0;
+  for (let i = 0; i < data.length; i++) {
+    if (Math.random() < 0.0012) pop = 1;
+    data[i] = (Math.random() * 2 - 1) * (0.35 + 0.65 * pop);
+    pop *= 0.992;
+  }
+  const source = ac.createBufferSource();
+  source.buffer = buffer;
+  const high = ac.createBiquadFilter();
+  high.type = 'highpass';
+  high.frequency.value = 2200;
+  const band = ac.createBiquadFilter();
+  band.type = 'bandpass';
+  band.Q.value = 0.8;
+  band.frequency.setValueAtTime(7000, at);
+  band.frequency.exponentialRampToValueAtTime(3200, at + length);
+  const gain = ac.createGain();
+  gain.gain.setValueAtTime(0.0001, at);
+  gain.gain.exponentialRampToValueAtTime(0.9, at + 0.04);
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
+  source.connect(high).connect(band).connect(gain).connect(out);
+  source.start(at);
+}
+
+const CELEBRATE_SOUNDS = {
+  // two notes, E5 then B5
+  keep(ac, out, t) {
+    [659.25, 987.77].forEach((f, i) => {
+      celebrateTone(ac, out, f, t + i * 0.09, 0.45, 0.45);
+      celebrateTone(ac, out, f * 2, t + i * 0.09, 0.2, 0.06);
+    });
+  },
+  // a sizzle with four high notes glinting over it
+  sizzle(ac, out, t) {
+    celebrateHiss(ac, out, t, 0.9);
+    [1567.98, 2093, 2637.02, 3135.96].forEach((f, i) => {
+      celebrateTone(ac, out, f, t + 0.08 + i * 0.07, 0.6, 0.18);
+      celebrateTone(ac, out, f * 1.004, t + 0.08 + i * 0.07, 0.6, 0.08);
+    });
+  },
+  // rising G C E G C, the top note left to ring
+  finish(ac, out, t) {
+    [392, 523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      celebrateTone(ac, out, f, t + i * 0.095, i === 4 ? 0.95 : 0.45, 0.32, 'triangle');
+    });
+    celebrateTone(ac, out, 261.63, t + 0.38, 0.95, 0.2);
+  },
+  // one bell on C5; the uneven overtones are what make it a bell
+  milestone(ac, out, t) {
+    [[1, 0.45, 1.5], [2, 0.16, 1], [2.76, 0.1, 0.7], [5.4, 0.04, 0.35]].forEach(([ratio, peak, length]) => {
+      celebrateTone(ac, out, 523.25 * ratio, t, length, peak);
+    });
+  }
+};
+
+// ── touch ──
+const CELEBRATE_BUZZ = { keep: 12, sizzle: [10, 40, 10, 40, 18], finish: [18, 60, 18, 60, 30], milestone: 25 };
+function celebrateBuzz(kind) {
+  // browsers refuse, and complain, before the first tap
+  if (!navigator.vibrate || (navigator.userActivation && !navigator.userActivation.hasBeenActive)) return;
+  try { navigator.vibrate(CELEBRATE_BUZZ[kind]); } catch (e) {}
+}
+
+// ── sight ──
+let celebrateEffects = [];   // each is { born, life, draw(g, seconds, progress) }
+let celebrateFrame = 0;
+let celebrateTapped = null;  // where the last tap landed, for moments with no card
+document.addEventListener('pointerdown', e => {
+  const el = e.target.closest && e.target.closest('button');
+  celebrateTapped = el ? el.getBoundingClientRect() : null;
+}, { capture: true, passive: true });
+
+const celebrateRand = (a, b) => a + Math.random() * (b - a);
+
+// The card on screen. Measured from its stack, which stays put while cards fly.
+function celebrateRect(kind) {
+  for (const stack of document.querySelectorAll('#tonightScreen .stack, #mainScreen .stack')) {
+    const r = stack.getBoundingClientRect();
+    if (r.width && r.height) return { x: r.left + 20, y: r.top + 8, w: r.width - 40, h: r.height - 16 };
+  }
+  const t = celebrateTapped;
+  if (kind === 'keep' && t && t.width) return { x: t.left, y: t.top, w: t.width, h: t.height };
+  const w = Math.min(innerWidth, 480);
+  return { x: (innerWidth - w) / 2 + 20, y: innerHeight * 0.22, w: w - 40, h: innerHeight * 0.48 };
+}
+
+function celebrateGlow(g, x, y, radius, alpha, rgb) {
+  const fill = g.createRadialGradient(x, y, 0, x, y, radius);
+  fill.addColorStop(0, `rgba(${rgb},${alpha})`);
+  fill.addColorStop(1, `rgba(${rgb},0)`);
+  g.fillStyle = fill;
+  g.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+}
+const CELEBRATE_GOLD = '232,184,130';
+const CELEBRATE_COLORS = ['#c8925a', '#e8b882', '#f0e4d0', '#e8b882'];
+
+// A speck of gold thrown from (x, y): it slows, falls a little and fades
+function celebrateSpark(x, y, vx, vy, { size, life, delay = 0, fall = 120, sway = 0, drag = 2.6 }) {
+  const color = CELEBRATE_COLORS[Math.floor(Math.random() * CELEBRATE_COLORS.length)];
+  const phase = celebrateRand(0, Math.PI * 2);
+  return {
+    delay, life,
+    draw(g, s, p) {
+      const travel = (1 - Math.exp(-drag * s)) / drag;
+      const px = x + vx * travel + Math.sin(phase + s * 5) * sway;
+      const py = y + vy * travel + fall * s * s / 2;
+      g.globalAlpha = Math.min(1, s * 14) * (1 - p * p);
+      g.fillStyle = color;
+      g.beginPath();
+      // flecks that sway also turn, so they catch the light
+      const squash = sway ? 0.35 + 0.65 * Math.abs(Math.cos(phase + s * 8)) : 1;
+      g.ellipse(px, py, size, size * squash, phase, 0, Math.PI * 2);
+      g.fill();
+    }
+  };
+}
+
+const CELEBRATE_VISUALS = {
+  // sparks from around the card's edge
+  keep(r) {
+    const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+    return Array.from({ length: 44 }, (_, i) => {
+      const angle = (i / 44) * Math.PI * 2 + celebrateRand(-0.15, 0.15);
+      const dx = Math.cos(angle), dy = Math.sin(angle);
+      const edge = Math.min(r.w / 2 / Math.abs(dx), r.h / 2 / Math.abs(dy)) * 0.96;
+      const speed = celebrateRand(50, 170);
+      return celebrateSpark(cx + dx * edge, cy + dy * edge, dx * speed, dy * speed - 30,
+        { size: celebrateRand(1.1, 2.8), life: celebrateRand(0.6, 1) });
+    });
+  },
+  // a band of gold crossing the card, its rim lit, with glints left behind
+  sizzle(r) {
+    const sweep = {
+      life: 1.2,
+      draw(g, s, p) {
+        const fade = Math.sin(Math.PI * p);
+        g.save();
+        g.beginPath();
+        if (g.roundRect) g.roundRect(r.x, r.y, r.w, r.h, 22);
+        else g.rect(r.x, r.y, r.w, r.h);
+        g.lineWidth = 2;
+        g.strokeStyle = `rgba(${CELEBRATE_GOLD},${0.85 * fade})`;
+        g.shadowColor = `rgba(${CELEBRATE_GOLD},${fade})`;
+        g.shadowBlur = 28;
+        g.stroke();
+        g.shadowBlur = 0;
+        g.clip();
+        const x = r.x - r.w + p * r.w * 3;
+        const band = g.createLinearGradient(x - r.w * 0.45, r.y, x + r.w * 0.45, r.y + r.w * 0.4);
+        band.addColorStop(0, `rgba(${CELEBRATE_GOLD},0)`);
+        band.addColorStop(0.5, `rgba(${CELEBRATE_GOLD},.34)`);
+        band.addColorStop(1, `rgba(${CELEBRATE_GOLD},0)`);
+        g.fillStyle = band;
+        g.fillRect(r.x, r.y, r.w, r.h);
+        g.restore();
+      }
+    };
+    const glints = Array.from({ length: 30 }, () => {
+      const at = Math.random();
+      // thickest along the top and bottom, to leave the question readable
+      const y = Math.random() < 0.5 ? celebrateRand(0, 0.2) : celebrateRand(0.8, 1);
+      return celebrateSpark(r.x + at * r.w, r.y + y * r.h, celebrateRand(-20, 20), celebrateRand(-70, -15),
+        { size: celebrateRand(0.9, 2.4), life: celebrateRand(0.45, 0.7), delay: at * 0.7, fall: 40 });
+    });
+    return [sweep, ...glints];
+  },
+  // flecks drifting down the whole screen
+  finish() {
+    const glow = {
+      life: 1.4,
+      draw(g, s, p) { celebrateGlow(g, innerWidth / 2, 0, innerHeight * 0.5, 0.2 * Math.sin(Math.PI * p), CELEBRATE_GOLD); }
+    };
+    const flecks = Array.from({ length: 110 }, () => celebrateSpark(
+      celebrateRand(0, innerWidth), celebrateRand(-30, innerHeight * 0.3),
+      celebrateRand(-30, 30), celebrateRand(40, 320),
+      { size: celebrateRand(1.4, 3.8), life: celebrateRand(0.9, 1.15), delay: celebrateRand(0, 0.35), fall: 180, sway: celebrateRand(3, 12), drag: 1.4 }));
+    return [glow, ...flecks];
+  },
+  // two rings widening from the middle of the card
+  milestone(r) {
+    const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+    return [0, 0.22].map(delay => ({
+      delay, life: 1,
+      draw(g, s, p) {
+        const radius = 30 + (1 - (1 - p) ** 3) * r.w * 0.55;
+        g.strokeStyle = `rgba(${CELEBRATE_GOLD},${0.7 * (1 - p)})`;
+        g.lineWidth = 1 + 2 * (1 - p);
+        g.beginPath();
+        g.arc(cx, cy, radius, 0, Math.PI * 2);
+        g.stroke();
+        celebrateGlow(g, cx, cy, radius, 0.14 * (1 - p), CELEBRATE_GOLD);
+      }
+    }));
+  }
+};
+
+// For people who ask for less motion: a still glow that comes and goes
+function celebrateStill(r) {
+  return [{
+    life: 1,
+    draw(g, s, p) {
+      celebrateGlow(g, r.x + r.w / 2, r.y + r.h / 2, Math.max(r.w, r.h) * 0.65, 0.22 * Math.sin(Math.PI * p), CELEBRATE_GOLD);
+    }
+  }];
+}
+
+function celebrateDraw(kind) {
+  const layer = document.getElementById('celebrateLayer');
+  const r = celebrateRect(kind);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const born = performance.now();
+  const made = still ? celebrateStill(r) : CELEBRATE_VISUALS[kind](r);
+  made.forEach(e => celebrateEffects.push({ ...e, born: born + (e.delay || 0) * 1000 }));
+  if (layer.hidden) {
+    const ratio = Math.min(devicePixelRatio || 1, 2);
+    layer.width = innerWidth * ratio;
+    layer.height = innerHeight * ratio;
+    layer.getContext('2d').setTransform(ratio, 0, 0, ratio, 0, 0);
+    layer.hidden = false;
+  }
+  if (!celebrateFrame) celebrateFrame = requestAnimationFrame(celebrateTick);
+}
+
+// Runs only while something is on screen
+function celebrateTick() {
+  const now = performance.now();
+  const g = document.getElementById('celebrateLayer').getContext('2d');
+  celebrateEffects = celebrateEffects.filter(e => now - e.born < e.life * 1000);
+  if (!celebrateEffects.length) return celebrateClear();
+  g.clearRect(0, 0, innerWidth, innerHeight);
+  celebrateEffects.forEach(e => {
+    const s = (now - e.born) / 1000;
+    if (s < 0) return;
+    g.save();
+    e.draw(g, s, s / e.life);
+    g.restore();
+  });
+  celebrateFrame = requestAnimationFrame(celebrateTick);
+}
+
+function celebrateClear() {
+  cancelAnimationFrame(celebrateFrame);
+  celebrateFrame = 0;
+  celebrateEffects = [];
+  const layer = document.getElementById('celebrateLayer');
+  layer.getContext('2d').clearRect(0, 0, layer.width, layer.height);
+  layer.hidden = true;
+}
+
+// ── settings ──
+function celebrateRenderSettings() {
+  document.getElementById('celebrateSoundSwitch').setAttribute('aria-checked', celebrateSoundOn());
+  document.getElementById('celebrateEffectsSwitch').setAttribute('aria-checked', celebrateEffectsOn());
+}
+
+function celebrateToggle(key) {
+  setPref(key, getPref(key, true) === false);
+  if (!celebrateSoundOn()) celebrateHush();
+  else celebrateUnlock();
+  if (!celebrateEffectsOn()) celebrateClear();
+  celebrateRenderSettings();
+}
+
+function celebrateTry() {
+  if (!celebrateSoundOn() && !celebrateEffectsOn()) return showToast('Sound and effects are both off');
+  celebrateLast = { at: -Infinity, rank: 0 }; // an asked-for sample always plays
+  celebrate('sizzle');
+}
+
+// ── moments ──
+let celebrateSoon = 0;
+on('settings', celebrateRenderSettings);
+on('keep', ({ kept }) => { if (kept === true) celebrate('keep'); });
+on('vote', ({ type }) => { if (type === 'love') celebrate('keep'); });
+on('card', ({ q, where }) => {
+  clearTimeout(celebrateSoon); // moved on before the last one landed
+  if (!isGoat(q)) return;
+  celebrateSoon = setTimeout(() => {
+    const screen = document.getElementById(where === 'browse' ? 'mainScreen' : 'tonightScreen');
+    // Not while the phones-down invitation is still covering the first card
+    const covered = document.getElementById('presenceRitual')?.hidden === false;
+    if (!screen.classList.contains('hidden') && !covered) celebrate('sizzle');
+  }, 350);
+});
+on('sitting:end', () => { clearTimeout(celebrateSoon); celebrate('finish'); });
+on('presence:milestone', () => celebrate('milestone'));
+on('goat:added', () => celebrate('keep'));
+// ▲ celebrate: script
+
+// ▼ drive: script
+// Hands-free: each card shows in large type with a Read aloud button, and the
+// page poses as an audio app so that car, headset and lock-screen buttons can
+// move through the cards. Reading every card without being asked is a setting,
+// off by default. Drive never marks a card as seen, loved or dealt.
+const DRIVE_MAX_LEN = 180;   // longer cards are hard to follow by ear
+const DRIVE_PAUSE_MS = 700;  // breath before a question is read
+const DRIVE_RATES = { slower: 0.75, normal: 0.9, faster: 1.05 };
+// iOS shows skip-10-seconds buttons instead of next and previous if seeking is handled
+const DRIVE_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const drive = {
+  on: false, cards: [], i: 0,
+  audio: null,           // the silent loop that keeps the buttons routed here
+  timer: null,           // pending read-aloud
+  speaking: false,       // a card is being read, or is about to be
+  utterance: null,       // held so the browser does not drop it mid-sentence
+  lock: null, locking: false, // screen wake lock
+  tapAfter: 0,           // card taps before this are ignored (double taps)
+  toldNoVoice: false
+};
+
+const driveShowing = () => !document.getElementById('driveScreen').classList.contains('hidden');
+const driveAuto = () => getPref('drive.auto', false) === true; // read every card as it comes up
+const driveRate = () => Object.hasOwn(DRIVE_RATES, getPref('drive.rate')) ? getPref('drive.rate') : 'normal';
+const driveCanSpeak = () => !!window.speechSynthesis && !!window.SpeechSynthesisUtterance;
+
+// One pass through the pool, in gentle waves: each wave runs light to deep
+function driveRound() {
+  const pool = poolFor('all').filter(q => qText(q).length <= DRIVE_MAX_LEN);
+  const depths = [1, 2, 3].map(d => shuffle(pool.filter(q => depthOf(q) === d)));
+  const waves = Math.max(1, Math.round(pool.length / 9));
+  const round = [];
+  for (let w = 0; w < waves; w++) {
+    depths.forEach(list => round.push(...list.slice(Math.floor(w * list.length / waves), Math.floor((w + 1) * list.length / waves))));
+  }
+  return round;
+}
+
+// A ten second silent WAV, built here. Shorter clips get no media controls in some browsers.
+function driveSilence() {
+  const rate = 8000, samples = rate * 10;
+  const view = new DataView(new ArrayBuffer(44 + samples));
+  const text = (at, s) => [...s].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
+  text(0, 'RIFF'); view.setUint32(4, 36 + samples, true); text(8, 'WAVE');
+  text(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, rate, true); view.setUint32(28, rate, true); view.setUint16(32, 1, true); view.setUint16(34, 8, true);
+  text(36, 'data'); view.setUint32(40, samples, true);
+  for (let i = 0; i < samples; i++) view.setUint8(44 + i, 128); // 128 is silence in 8-bit
+  const audio = new Audio(URL.createObjectURL(new Blob([view], { type: 'audio/wav' })));
+  audio.loop = true;
+  return audio;
+}
+
+function drivePlayAudio() {
+  if (!drive.audio) drive.audio = driveSilence();
+  if (!drive.audio.paused) return;
+  drive.audio.play().catch(() => {
+    if (drive.on) showToast('Car buttons are not connected yet. Tap Read aloud');
+  });
+}
+
+// ── Reading aloud ──
+// The Read aloud button doubles as Stop while a card is being read
+function driveSetSpeaking(on) {
+  drive.speaking = on;
+  document.getElementById('drReadBtn').setAttribute('aria-pressed', String(on));
+  document.getElementById('drReadLbl').textContent = on ? 'Stop' : 'Read aloud';
+}
+
+function driveHush() {
+  clearTimeout(drive.timer);
+  drive.utterance = null; // so a late "ended" from it is ignored
+  if (driveCanSpeak()) speechSynthesis.cancel();
+  driveSetSpeaking(false);
+}
+
+// A voice in the page's language, preferring the phone's own region and on-device voices
+function driveVoice(lang) {
+  const norm = s => s.toLowerCase().replace('_', '-');
+  const base = norm(lang).split('-')[0];
+  const rank = v => (norm(v.lang) === norm(navigator.language) ? 4 : 0) + (v.localService ? 2 : 0) + (v.default ? 1 : 0);
+  return speechSynthesis.getVoices().filter(v => norm(v.lang).split('-')[0] === base)
+    .sort((a, b) => rank(b) - rank(a))[0] || null;
+}
+
+// Reads the card on screen. pause: a breath first, for a card that has only just come up.
+// asked: someone pressed a button for this, so say so if the browser cannot do it.
+function driveSpeak(pause = 0, asked = false) {
+  driveHush();
+  if (!drive.on) return;
+  if (!driveCanSpeak()) {
+    if (asked || !drive.toldNoVoice) showToast('This browser cannot read aloud. The cards still show');
+    drive.toldNoVoice = true;
+    return;
+  }
+  const text = qText(drive.cards[drive.i]);
+  driveSetSpeaking(true);
+  drive.timer = setTimeout(() => {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = document.documentElement.lang || 'en';
+    const voice = driveVoice(u.lang);
+    if (voice) u.voice = voice;
+    u.rate = DRIVE_RATES[driveRate()];
+    u.onend = u.onerror = () => { if (drive.utterance === u) driveSetSpeaking(false); };
+    drive.utterance = u;
+    speechSynthesis.speak(u);
+  }, pause);
+}
+
+// ── Media Session: what the car shows, and what its buttons do ──
+function driveSetHandlers(on) {
+  if (!navigator.mediaSession) return;
+  const handlers = {
+    nexttrack: () => driveNext(),
+    previoustrack: () => drivePrev(),
+    play: () => driveReadAloud(),
+    pause: () => driveReadAloud()
+  };
+  if (!DRIVE_IOS) Object.assign(handlers, { seekforward: handlers.nexttrack, seekbackward: handlers.previoustrack });
+  Object.entries(handlers).forEach(([action, fn]) => {
+    try { navigator.mediaSession.setActionHandler(action, on ? fn : null); } catch (e) {}
+  });
+}
+
+function driveAnnounce(q) {
+  if (!navigator.mediaSession) return;
+  try {
+    if (window.MediaMetadata) {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: qText(q), artist: catLabel(q.cat), album: 'Us',
+        artwork: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }]
+      });
+    }
+    navigator.mediaSession.playbackState = 'playing'; // keeps the buttons live
+  } catch (e) {}
+}
+
+// ── Screen wake lock ──
+async function driveWake() {
+  if (!navigator.wakeLock || drive.locking || (drive.lock && !drive.lock.released)) return;
+  drive.locking = true;
+  try {
+    const lock = await navigator.wakeLock.request('screen');
+    if (drive.on) drive.lock = lock;
+    else await lock.release();
+  } catch (e) {} // low battery or not allowed: the screen just sleeps as usual
+  drive.locking = false;
+}
+
+// ── Cards and controls ──
+function driveFit() {
+  if (drive.on && driveShowing()) fitText(document.getElementById('drQ'), document.getElementById('drCard'));
+}
+
+// Draws the current card and tells the car about it. Reads it only if that is switched on.
+function driveShow() {
+  const q = drive.cards[drive.i];
+  const cat = document.getElementById('drCat');
+  cat.textContent = catLabel(q.cat);
+  cat.className = `card-cat cat-${q.cat}`;
+  document.getElementById('drQ').textContent = qText(q);
+  decorateCard(document.getElementById('drCard'), q);
+  document.getElementById('drCounter').textContent = `card ${drive.i + 1}`;
+  driveFit();
+  drivePlayAudio();
+  driveAnnounce(q);
+  if (driveAuto()) driveSpeak(DRIVE_PAUSE_MS);
+  else driveHush(); // stop the last card being read over this one
+}
+
+function driveNext() {
+  if (!drive.on) return;
+  if (drive.i + 1 >= drive.cards.length) drive.cards.push(...driveRound()); // endless: reshuffle
+  if (drive.i + 1 < drive.cards.length) drive.i++;
+  driveShow();
+}
+
+// On the first card this just shows it again
+function drivePrev() {
+  if (!drive.on) return;
+  drive.i = Math.max(0, drive.i - 1);
+  driveShow();
+}
+
+// The Read aloud button, the R key and the car's play / pause button:
+// reads the card on screen, or stops if it is being read
+function driveReadAloud() {
+  if (!drive.on) return;
+  drivePlayAudio();
+  driveAnnounce(drive.cards[drive.i]);
+  if (drive.speaking) driveHush();
+  else driveSpeak(0, true);
+}
+
+function driveTapCard() {
+  if (Date.now() < drive.tapAfter) return;
+  drive.tapAfter = Date.now() + 500;
+  driveNext();
+}
+
+// ── Opening, starting, stopping ──
+function driveOpen() {
+  driveStop();
+  document.getElementById('drStart').hidden = false;
+  document.getElementById('drPlay').hidden = true;
+  document.getElementById('drCounter').textContent = 'hands-free';
+  document.getElementById('drLead').textContent = driveAuto()
+    ? 'Each question is shown and read aloud. The next button on your car or headset moves on.'
+    : 'Each question is shown in large type. Tap Read aloud to hear it. The next button on your car or headset moves on.';
+  showScreen('driveScreen');
+}
+
+// Runs from a tap: browsers only allow sound and speech to begin that way
+function driveStart() {
+  if (drive.on) return;
+  const cards = driveRound();
+  if (!cards.length) { showToast('No cards to read. Restore hidden questions in Settings'); return; }
+  Object.assign(drive, { on: true, cards, i: 0, tapAfter: Date.now() + 500 });
+  drive.toldNoVoice = false;
+  if (driveCanSpeak()) {
+    // Some phones only speak later (from a car button, say) if something was spoken during the tap itself
+    speechSynthesis.cancel();
+    speechSynthesis.speak(new SpeechSynthesisUtterance(' '));
+  }
+  // Lets iPhones play with the silent switch on
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  document.getElementById('drStart').hidden = true;
+  document.getElementById('drPlay').hidden = false;
+  driveSetHandlers(true);
+  driveShow();
+  driveWake();
+}
+
+function driveStop() {
+  if (!drive.on) return;
+  drive.on = false;
+  driveHush();
+  drive.audio?.pause();
+  driveSetHandlers(false);
+  if (navigator.mediaSession) {
+    try { navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; } catch (e) {}
+  }
+  try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) {}
+  drive.lock?.release().catch(() => {});
+  drive.lock = null;
+}
+
+// Leaving the screen by any route stops everything
+on('screen', name => { if (name !== 'driveScreen') driveStop(); });
+window.addEventListener('pagehide', driveHush);
+window.addEventListener('resize', driveFit);
+document.fonts?.addEventListener('loadingdone', driveFit);
+// The lock is dropped whenever the page is hidden, and a call can pause the audio
+document.addEventListener('visibilitychange', () => {
+  if (!drive.on || document.visibilityState !== 'visible') return;
+  drivePlayAudio();
+  driveWake();
+});
+
+// Keys, for trying it on a laptop
+document.addEventListener('keydown', e => {
+  if (!drive.on || !driveShowing()) return;
+  if (e.key === 'Enter' && e.target.id === 'drCard' && !e.repeat) { driveNext(); return; }
+  const keys = { arrowright: driveNext, ' ': driveNext, arrowleft: drivePrev, r: driveReadAloud };
+  const key = e.key.toLowerCase();
+  if (!Object.hasOwn(keys, key) || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+  if (key === ' ' && e.target.closest('#drCloseBtn')) return;
+  e.preventDefault();
+  keys[key]();
+});
+
+// ── Settings ──
+function driveRenderSettings() {
+  const btn = document.getElementById('drVoiceBtn');
+  btn.textContent = driveAuto() ? 'On' : 'Off';
+  btn.setAttribute('aria-pressed', String(driveAuto()));
+  document.querySelectorAll('.dr-rates [data-rate]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.rate === driveRate())));
+}
+function driveToggleAuto() {
+  setPref('drive.auto', !driveAuto());
+  driveRenderSettings();
+}
+function driveSetRate(rate) {
+  setPref('drive.rate', rate);
+  driveRenderSettings();
+}
+on('settings', driveRenderSettings);
+// ▲ drive: script
+
+// ▼ presence: script
+// Time together. A session is a stretch of continuous use, across sittings and
+// Browse: { start, last, talkMs, ids, mode, away, hiddenAt, fired }.
+const PRESENCE_CARD_CAP_MS = 20 * 60000;  // most that one card can add
+const PRESENCE_IDLE_MS = 20 * 60000;      // no new card for this long ends a session
+const PRESENCE_AWAY_MS = 5 * 60000;       // so does this long in the background
+const PRESENCE_LINE_FROM_MS = 10 * 60000; // the sitting screen stays quiet before this
+const PRESENCE_TOAST_WAIT_MS = 2500;      // so a note never lands on a fresh question
+
+// The one clock, so tests can move time
+function presenceNow() { return Date.now(); }
+
+function presenceDuration(ms) {
+  const min = Math.floor(ms / 60000);
+  const h = Math.floor(min / 60);
+  if (!h) return `${min} min`;
+  return min % 60 ? `${h} h ${min % 60} min` : `${h} h`;
+}
+
+function presenceLoad(key, isValid) {
+  const v = getPref(key);
+  return isObject(v) && isValid(v) ? v : null;
+}
+const presenceValidSession = s => Number.isFinite(s.start) && Number.isFinite(s.last) && Number.isFinite(s.talkMs)
+  && Array.isArray(s.ids) && Array.isArray(s.fired);
+// This sitting alone, for the end screen: { id, talkMs, last, away, on, partial }
+const presenceValidSitting = s => Number.isFinite(s.id) && Number.isFinite(s.talkMs);
+
+let presenceSession = null;
+let presenceSitting = null;
+
+const presenceSaveSession = () => setPref('presence.session', presenceSession);
+const presenceSaveSitting = () => setPref('presence.sitting', presenceSitting);
+
+// Adds the time since the last card to a session or sitting
+function presenceCredit(rec, now) {
+  if (Number.isFinite(rec.last)) rec.talkMs += Math.min(Math.max(0, now - rec.last), PRESENCE_CARD_CAP_MS);
+  rec.last = now;
+}
+
+function presenceExpired(s, now) {
+  return now - s.last > PRESENCE_IDLE_MS || (!!s.hiddenAt && now - s.hiddenAt > PRESENCE_AWAY_MS);
+}
+
+// Lifetime totals, with the live session counted in
+function presenceTotals() {
+  const live = presenceSession && presenceSession.talkMs >= 60000 ? presenceSession.talkMs : 0;
+  return {
+    total: getPref('presence.totalMs', 0) + live,
+    longest: Math.max(getPref('presence.longestMs', 0), live),
+    sessions: getPref('presence.sessions', 0) + (live ? 1 : 0)
+  };
+}
+
+// Banks the live session. Under a minute is a glance, not a conversation.
+function presenceEndSession() {
+  if (!presenceSession) return;
+  if (presenceSession.talkMs >= 60000) {
+    const t = presenceTotals();
+    setPref('presence.totalMs', t.total);
+    setPref('presence.longestMs', t.longest);
+    setPref('presence.sessions', t.sessions);
+  }
+  presenceSession = null;
+  presenceSaveSession();
+}
+
+function presenceTidy() {
+  if (presenceSession && presenceExpired(presenceSession, presenceNow())) presenceEndSession();
+}
+
+// Reads what was saved, at load and after a backup is restored
+function presenceRestore() {
+  presenceSession = presenceLoad('presence.session', presenceValidSession);
+  presenceSitting = presenceLoad('presence.sitting', presenceValidSitting);
+  presenceTidy();
+  if (presenceSession) { presenceSession.hiddenAt = null; presenceSaveSession(); }
+  if (presenceSitting) presenceSitting.on = false;
+}
+
+// ── Milestones ──
+const PRESENCE_TIMES = [15, 30, 45, 60, 90, 120];
+const PRESENCE_CARDS = [10, 20, 30, 50];
+const PRESENCE_WHO = { couple: 'each other', friends: 'each other', date: 'someone new', unsure: 'someone new', group: 'the people around this table' };
+// Every line has to read well with all of the names above
+const PRESENCE_LINES = {
+  time: {
+    15: who => `Fifteen minutes of getting to know ${who}`,
+    30: who => `Half an hour of listening to ${who}`,
+    45: who => `Forty-five minutes of finding out about ${who}`,
+    60: who => `An hour of getting to know ${who}`,
+    90: who => `An hour and a half of paying attention to ${who}`,
+    120: who => `Two hours of talking, and of hearing ${who}`
+  },
+  cards: {
+    10: who => `Ten cards closer to ${who}`,
+    20: who => `Twenty questions into knowing ${who}`,
+    30: who => `Thirty cards, and still learning about ${who}`,
+    50: who => `Fifty cards of getting to know ${who}`
+  }
+};
+
+function presenceLine(kind, at, modeId) {
+  return PRESENCE_LINES[kind][at](PRESENCE_WHO[modeId] || PRESENCE_WHO.unsure);
+}
+
+let presenceToastTimer;
+function presenceMilestoneSoon() {
+  clearTimeout(presenceToastTimer);
+  presenceToastTimer = setTimeout(presenceMilestone, PRESENCE_TOAST_WAIT_MS);
+}
+
+// Shows at most one note. Anything else that is due waits for a later card.
+function presenceMilestone() {
+  const s = presenceSession;
+  if (!s || document.visibilityState === 'hidden' || !document.getElementById('presenceRitual').hidden) return;
+  const showing = id => !document.getElementById(id).classList.contains('hidden');
+  if (!showing('tonightScreen') && !showing('mainScreen')) return;
+  for (const [kind, marks, value] of [['time', PRESENCE_TIMES, s.talkMs / 60000], ['cards', PRESENCE_CARDS, s.ids.length]]) {
+    const reached = marks.filter(at => at <= value);
+    const at = reached[reached.length - 1];
+    if (!at || s.fired.includes(kind + at)) continue;
+    // Earlier marks that were passed over are not replayed
+    reached.forEach(a => { if (!s.fired.includes(kind + a)) s.fired.push(kind + a); });
+    presenceSaveSession();
+    if (!getPref('presence.milestones', true)) continue;
+    const text = presenceLine(kind, at, s.mode);
+    showToast(text);
+    emit('presence:milestone', { kind, text });
+    return;
+  }
+}
+
+// ── The line on the sitting screen ──
+function presenceUpdateLine() {
+  const el = document.getElementById('presenceLine');
+  const s = presenceSession;
+  // Counts the card on the table too, up to the cap
+  const ms = s ? s.talkMs + Math.min(Math.max(0, presenceNow() - s.last), PRESENCE_CARD_CAP_MS) : 0;
+  const hide = ms < PRESENCE_LINE_FROM_MS;
+  const text = hide ? '' : `${presenceDuration(ms)} together`;
+  if (el.textContent !== text) el.textContent = text;
+  if (el.hidden !== hide) { el.hidden = hide; fitCardText(); }
+}
+
+// ── Phones down ──
+let presenceReadyAfter = 0; // so a double tap on Begin cannot dismiss it unread
+
+function presenceOpenRitual() {
+  document.getElementById('presenceRitual').hidden = false;
+  document.getElementById('tonightScreen').inert = true;
+  presenceReadyAfter = Date.now() + 400;
+  document.getElementById('presenceReadyBtn').focus({ preventScroll: true });
+}
+
+function presenceCloseRitual() {
+  const veil = document.getElementById('presenceRitual');
+  if (veil.hidden) return;
+  veil.hidden = true;
+  document.getElementById('tonightScreen').inert = false;
+  if (!document.getElementById('tonightScreen').classList.contains('hidden')) {
+    document.getElementById('tnNextBtn').focus({ preventScroll: true });
+  }
+}
+
+document.getElementById('presenceReadyBtn').addEventListener('click', () => {
+  if (Date.now() >= presenceReadyAfter) presenceCloseRitual();
+});
+
+// While the dialog is up, keys belong to it and not to the cards behind
+window.addEventListener('keydown', e => {
+  if (document.getElementById('presenceRitual').hidden) return;
+  e.stopPropagation();
+  if (e.key === 'Escape') { e.preventDefault(); presenceCloseRitual(); }
+  else if (e.key === 'Tab') { e.preventDefault(); document.getElementById('presenceReadyBtn').focus(); }
+}, true);
+
+// ── Stay awake while a sitting is on screen ──
+let presenceLock = null;
+let presenceLockWanted = false;
+let presenceLockPending = false;
+
+async function presenceWake() {
+  presenceLockWanted = true;
+  if (!navigator.wakeLock || presenceLock || presenceLockPending || document.visibilityState !== 'visible') return;
+  presenceLockPending = true;
+  try {
+    const lock = await navigator.wakeLock.request('screen');
+    if (!presenceLockWanted) await lock.release();
+    else {
+      presenceLock = lock;
+      lock.addEventListener('release', () => { if (presenceLock === lock) presenceLock = null; });
+    }
+  } catch (e) {} // refused, for example on low battery
+  presenceLockPending = false;
+}
+
+function presenceSleep() {
+  presenceLockWanted = false;
+  const lock = presenceLock;
+  presenceLock = null;
+  lock?.release().catch(() => {});
+}
+
+// ── Events ──
+on('card', ({ q, where, mode: modeId }) => {
+  const now = presenceNow();
+  presenceTidy();
+  if (!presenceSession) {
+    presenceSession = { start: now, last: now, talkMs: 0, ids: [], mode: modeId, away: false, hiddenAt: null, fired: [] };
+  } else {
+    presenceCredit(presenceSession, now);
+  }
+  presenceSession.mode = modeId;
+  if (!presenceSession.ids.includes(q.id)) presenceSession.ids.push(q.id);
+  presenceSaveSession();
+  if (where === 'sitting' && presenceSitting) {
+    presenceCredit(presenceSitting, now);
+    presenceSaveSitting();
+  }
+  presenceUpdateLine();
+  presenceMilestoneSoon();
+});
+
+on('sitting:start', () => {
+  presenceSitting = { id: tonight.current.start, talkMs: 0, last: null, away: false, on: false };
+  presenceSaveSitting();
+  if (getPref('presence.ritual', true)) presenceOpenRitual();
+});
+
+on('sitting:open', () => {
+  const id = tonight.current.start;
+  // A sitting with no record was begun before this was counting it
+  if (presenceSitting?.id !== id) presenceSitting = { id, talkMs: 0, last: null, away: false, partial: true };
+  presenceSitting.on = true;
+  if (!Number.isFinite(presenceSitting.last)) presenceSitting.last = presenceNow();
+  presenceSaveSitting();
+  presenceUpdateLine();
+  presenceWake();
+});
+
+// The card being left still counts: the time up to now was spent on it
+function presencePause() {
+  const now = presenceNow();
+  presenceTidy();
+  if (presenceSession) { presenceCredit(presenceSession, now); presenceSaveSession(); }
+  if (presenceSitting) {
+    presenceCredit(presenceSitting, now);
+    presenceSitting.last = null;
+    presenceSitting.on = false;
+    presenceSaveSitting();
+  }
+  presenceSleep();
+}
+
+on('sitting:leave', presencePause);
+
+on('sitting:end', ({ cards }) => {
+  presencePause();
+  const s = presenceSitting;
+  const el = document.getElementById('presenceSummary');
+  el.hidden = !s;
+  if (!s) return;
+  const parts = [];
+  if (s.talkMs >= 60000 && !s.partial) parts.push(`${presenceDuration(s.talkMs)} together`);
+  parts.push(`${cards.length} ${cards.length === 1 ? 'card' : 'cards'}`);
+  if (s.talkMs >= 60000 && !s.away && !s.partial) parts.push('phone stayed down the whole time');
+  el.textContent = parts.join(' · ');
+  presenceMilestoneSoon();
+});
+
+on('sitting:close', () => {
+  presenceSleep();
+  presenceSitting = null;
+  presenceSaveSitting();
+});
+
+on('screen', name => {
+  if (name !== 'tonightScreen') { presenceCloseRitual(); presenceSleep(); }
+});
+
+on('home', () => {
+  presenceTidy();
+  const t = presenceTotals();
+  const el = document.getElementById('presenceHome');
+  el.hidden = t.total < 60000;
+  el.textContent = `${presenceDuration(t.total)} of conversation so far · longest in one go ${presenceDuration(t.longest)}`;
+});
+
+function presenceRenderSettings() {
+  presenceTidy();
+  const t = presenceTotals();
+  document.getElementById('presenceTotal').textContent = presenceDuration(t.total);
+  document.getElementById('presenceLongest').textContent = presenceDuration(t.longest);
+  document.getElementById('presenceCount').textContent = t.sessions;
+  document.getElementById('presenceRitualSwitch').setAttribute('aria-checked', !!getPref('presence.ritual', true));
+  document.getElementById('presenceMilestoneSwitch').setAttribute('aria-checked', !!getPref('presence.milestones', true));
+}
+on('settings', presenceRenderSettings);
+
+[['presenceRitualSwitch', 'presence.ritual'], ['presenceMilestoneSwitch', 'presence.milestones']].forEach(([id, key]) => {
+  document.getElementById(id).addEventListener('click', () => {
+    setPref(key, !getPref(key, true));
+    presenceRenderSettings();
+  });
+});
+
+// A reset drops the live session. What was already talked stays in the totals.
+on('reset', () => {
+  clearTimeout(presenceToastTimer);
+  presenceEndSession();
+  presenceSitting = null;
+  presenceSaveSitting();
+});
+
+on('import', presenceRestore);
+
+// A reload also reports "hidden"; pagehide comes first and tells the two apart
+let presenceUnloading = false;
+window.addEventListener('pagehide', () => { presenceUnloading = true; });
+window.addEventListener('pageshow', () => { presenceUnloading = false; });
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') {
+    if (presenceUnloading) return;
+    if (presenceSession) {
+      presenceSession.away = true;
+      presenceSession.hiddenAt = presenceNow();
+      presenceSaveSession();
+    }
+    if (presenceSitting?.on) { presenceSitting.away = true; presenceSaveSitting(); }
+    return;
+  }
+  presenceTidy();
+  if (presenceSession) { presenceSession.hiddenAt = null; presenceSaveSession(); }
+  presenceUpdateLine();
+  if (presenceLockWanted) presenceWake();
+});
+
+// Once a minute or so: move the line on, and close a session that has gone quiet
+setInterval(() => { presenceTidy(); presenceUpdateLine(); }, 30000);
+
+presenceRestore();
+// ▲ presence: script
+
+// ▼ goat: script
+// Where a suggested question goes: the address of a form or inbox that accepts
+// one. The question text is appended as an encoded query parameter, q=…
+// Left empty, "Suggest for everyone" shares or copies the text instead.
+const COMMUNITY_URL = '';
+
+// A hand-picked starter list standing in for real votes. Most work for anyone;
+// d26, d43 and sp32 are for couples.
+['s18', 's23', 's55', 's57', 'd19', 'd26', 'd34', 'd43', 't22', 't50', 'sp32', 'w5', 'w11', 'wyr5', 'fv15', 'hy23']
+  .forEach(id => GOAT.add(id));
+
+// The badge sits on both cards all the time; styles show it on a goated one
+['cardFront', 'tnCard'].forEach(id => {
+  const badge = document.createElement('div');
+  badge.className = 'goat-badge';
+  const star = document.createElement('span');
+  star.textContent = '★ ';
+  star.setAttribute('aria-hidden', 'true');
+  const name = document.createElement('span');
+  name.className = 'goat-badge-name';
+  name.append(star, 'Goated');
+  const sub = document.createElement('span');
+  sub.className = 'goat-badge-sub';
+  sub.textContent = 'an all-time favourite';
+  badge.append(name, sub);
+  document.getElementById(id).appendChild(badge);
+});
+
+// Gold star on goated rows in Loved. Rows are matched by their text; an
+// unmatched row is left alone.
+function goatMarkFavs() {
+  const texts = new Set(lovedQuestions().filter(isGoat).map(qText));
+  document.querySelectorAll('#favList .fav-item').forEach(row => {
+    const text = row.querySelector('.fav-q');
+    if (!text || !texts.has(text.textContent) || row.querySelector('.goat-star')) return;
+    const star = document.createElement('span');
+    star.className = 'goat-star';
+    star.textContent = '★';
+    star.title = 'Goated';
+    star.setAttribute('role', 'img');
+    star.setAttribute('aria-label', 'Goated');
+    row.classList.add('goat-fav');
+    text.after(star);
+  });
+}
+// Watching the list catches every redraw, including after a row is removed
+new MutationObserver(goatMarkFavs).observe(document.getElementById('favList'), { childList: true });
+
+let goatCat = 'surface';
+let goatFrom = 'home'; // where the writing screen's back button returns to
+
+function goatOpenWrite(from) {
+  goatFrom = from;
+  goatRenderCats();
+  goatRenderChars();
+  goatRenderList();
+  showScreen('writeScreen');
+}
+
+function goatLeaveWrite() {
+  if (goatFrom === 'settings') showSettings();
+  else showHome();
+}
+
+function goatRenderCats() {
+  document.getElementById('goatCats').replaceChildren(...AI_CATS.map(cat => {
+    const chip = document.createElement('button');
+    chip.className = 'goat-chip';
+    chip.dataset.cat = cat;
+    chip.style.setProperty('--fc', CAT_COLORS[cat]);
+    chip.textContent = catLabel(cat);
+    chip.setAttribute('aria-pressed', cat === goatCat);
+    chip.onclick = () => { goatCat = cat; goatRenderCats(); };
+    return chip;
+  }));
+}
+
+function goatRenderChars() {
+  const n = document.getElementById('goatText').value.trim().length;
+  const el = document.getElementById('goatChars');
+  el.textContent = `${n} / ${CUSTOM_MAX_LEN}`;
+  el.style.color = n > CUSTOM_MAX_LEN ? 'var(--love)' : '';
+}
+document.getElementById('goatText').addEventListener('input', goatRenderChars);
+
+// Compares questions without regard to case or spacing
+const goatKey = text => String(text).toLowerCase().replace(/\s+/g, ' ').trim();
+
+function goatSave() {
+  const field = document.getElementById('goatText');
+  const text = field.value.replace(/\s+/g, ' ').trim();
+  if (!text) return showToast('Write a question first');
+  if (text.length > CUSTOM_MAX_LEN) return showToast(`Keep it to ${CUSTOM_MAX_LEN} characters`);
+  const key = goatKey(text);
+  if (allQuestions().some(q => goatKey(q.q) === key || goatKey(qText(q)) === key)) {
+    return showToast('That question is already in the deck');
+  }
+  const q = { id: 'my_' + Date.now().toString(36), cat: goatCat, q: text, mine: true };
+  customQuestions.push(q);
+  // Join the round Browse is part-way through, if it suits who is here
+  if (fits(q, mode)) foldIntoDeck([q]);
+  const saved = saveState();
+  field.value = '';
+  goatRenderChars();
+  goatRenderList();
+  showToast(saved ? 'Question added' : 'Storage is full — question not saved for next time');
+  emit('goat:added', { q });
+}
+
+function goatRemove(id) {
+  if (!confirm('Remove this question?')) return;
+  customQuestions = customQuestions.filter(q => q.id !== id);
+  delete votes[id];
+  [seenSet, hiddenSet, actedSet].forEach(set => set.delete(id));
+  // Take it out of Browse too, leaving the rest of the round as it was
+  undoStack = undoStack.filter(entry => entry.q.id !== id);
+  deck = deck.filter(q => q.id !== id);
+  nextRound = null;
+  if (!deck.length) buildDeck();
+  goatSetSuggested(goatSuggested().filter(x => x !== id));
+  saveState();
+  goatRenderList();
+  showToast('Question removed');
+}
+
+function goatSuggested() {
+  const ids = getPref('goat.suggested', []);
+  return Array.isArray(ids) ? ids : [];
+}
+function goatSetSuggested(ids) {
+  setPref('goat.suggested', ids.length ? ids : null);
+}
+
+function goatMarkSuggested(id) {
+  if (!goatSuggested().includes(id)) goatSetSuggested([...goatSuggested(), id]);
+  goatRenderList();
+}
+
+// Nothing is sent by the app itself: the person sends it, from a form or a share
+async function goatSuggest(q) {
+  if (COMMUNITY_URL) {
+    const join = COMMUNITY_URL.includes('?') ? '&' : '?';
+    window.open(COMMUNITY_URL + join + 'q=' + encodeURIComponent(q.q), '_blank', 'noopener');
+    return goatMarkSuggested(q.id);
+  }
+  const text = `A question suggestion for the Us deck (${catLabel(q.cat)}):\n\n${q.q}`;
+  if (navigator.share) {
+    try {
+      await navigator.share({ text });
+      goatMarkSuggested(q.id);
+      return showToast('Shared ✓');
+    } catch (e) {
+      if (e.name === 'AbortError') return showToast('Share cancelled');
+    }
+  }
+  if (!await copyText(text)) return showToast("Couldn't copy the question");
+  goatMarkSuggested(q.id);
+  showToast('Copied. Send it to whoever runs your copy of the app');
+}
+
+function goatRenderList() {
+  const suggested = new Set(goatSuggested());
+  document.getElementById('goatMineGroup').hidden = !customQuestions.length;
+  document.getElementById('goatNote').textContent = COMMUNITY_URL
+    ? 'Suggesting one opens a page and passes your question to it. Nothing is sent until you suggest.'
+    : 'Suggestions are shared from your phone; nothing is sent automatically.';
+  document.getElementById('goatList').replaceChildren(...[...customQuestions].reverse().map(q => {
+    const row = document.createElement('div');
+    row.className = 'goat-row';
+    const top = document.createElement('div');
+    top.className = 'goat-row-top';
+    const dot = document.createElement('span');
+    dot.className = 'fav-cat-dot';
+    dot.style.background = CAT_COLORS[q.cat] || '#999';
+    dot.title = catLabel(q.cat);
+    const text = document.createElement('div');
+    text.className = 'keep-q';
+    text.textContent = q.q;
+    top.append(dot, text);
+    const actions = document.createElement('div');
+    actions.className = 'goat-row-actions';
+    const send = document.createElement('button');
+    send.className = 'plain-btn goat-send';
+    send.textContent = suggested.has(q.id) ? 'Suggested ✓ · send again' : 'Suggest for everyone';
+    send.onclick = () => goatSuggest(q);
+    const remove = document.createElement('button');
+    remove.className = 'reset-btn goat-remove';
+    remove.textContent = 'Remove';
+    remove.setAttribute('aria-label', 'Remove: ' + q.q);
+    remove.onclick = () => goatRemove(q.id);
+    actions.append(send, remove);
+    row.append(top, actions);
+    return row;
+  }));
+}
+
+on('settings', () => {
+  const n = customQuestions.length;
+  document.getElementById('goatCount').textContent = n ? `${n} ${n === 1 ? 'question' : 'questions'}` : 'None yet';
+});
+// ▲ goat: script
+
+// ─────────────────────────────────────────────
 // INIT
 // ─────────────────────────────────────────────
 migrate();
+renderModeFilters();
 setCategory('all');
 render();
 renderHome();

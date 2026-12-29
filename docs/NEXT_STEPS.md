@@ -1,8 +1,10 @@
 # Us App — Next Steps
 
-Open work left after the December 2026 round of changes. Read `docs/PROJECT_STATE.md` first for how the app works. Function names below are in `index.html` unless stated; search for the name rather than trusting a line number.
+Open work after the late-December 2026 build. Read `docs/PROJECT_STATE.md` first for how the app works. Function names below are in `index.html` unless stated; search for the name rather than trusting a line number.
 
 Tick an item off (or delete it) when it is done, and keep the "Known Issues" list in `PROJECT_STATE.md` in step.
+
+That build added a first version of everything in `brainstorm.md` and cleared most of the code items that were listed here. All of it is a first pass: it works in headless Chrome and nobody has used it on a phone. Nothing below has been refined.
 
 ## Ask the owner before changing
 
@@ -20,100 +22,114 @@ What is left:
 - **Decision needed:** keep the repository public, or make it private. GitHub Pages on a private repository needs a paid GitHub plan, so the live site would stop unless the plan is upgraded or the app moves to another host.
 - **If the app gains a new file** (an image, a second script), add it to the `cp` line in the workflow or it will be missing from the live site.
 
-## Needs a person with a phone or an API key
+### 2. Where do suggested questions and votes go?
+The app has no backend, so "community sourced" and "goated because many people upvoted it" cannot be real yet.
+
+- **What exists:** people can write their own questions, and "Suggest for everyone" shares one as text from their phone. `GOAT` is a hand-picked list of 16 cards, not votes. The badge says "an all-time favourite", which is the picker's opinion.
+- **To decide:** where a suggestion should arrive (a form, an inbox, a hosted service), and whether votes are collected at all. Setting `COMMUNITY_URL` to a form's address makes "Suggest for everyone" open it with the question filled in (`?q=`). Counting votes needs a service of some kind, which is a change to the "no backend" rule.
+- **Until then:** consider whether the gold treatment should claim popularity at all, or be relabelled as an editor's pick.
+
+### 3. Product choices the first build guessed at
+Each was a default picked to get something working. None is hard to change.
+
+- **Modes:** "Not sure yet" was read as two people who have not defined what they are; it deals first-date cards with a shorter arc. Is that what was meant? Should a group sitting reach deep cards at all? Should Loved and sitting history be kept separately per mode (they are shared)?
+- **Sound and sparkle:** every Keep and every love chimes and sparks; a goated card sizzles each time it comes up, including when stepping back to it. Too much mid-conversation? Both switches default to on.
+- **Drive:** starting it takes over the car's audio, so music or a podcast will probably stop. The question is shown, and read only when Read aloud (or the car's play / pause button) is pressed; reading every card is a setting, off by default. In "Two of us" it can show and read Spicy cards. There is no way to love or hide a card while driving, and the voice is chosen automatically.
+- **Time together:** milestones are only checked when a card comes up, so "an hour" appears on the first card after the hour. Quick skipping in Browse counts towards the card milestones. A card left up for more than 20 minutes ends the session.
+- **Phones down:** shown before every new sitting unless switched off in Settings.
+- **Resume reload:** an app reopened after more than an hour reloads if Home or Browse is showing; from Browse that lands on Home and loses the undo history.
+- **Wording:** the Loved subtitle is now "to come back to"; the shared list is still headed "Questions we love".
+
+## Needs a person with a phone, a car or an API key
 
 These cannot be done from a coding session. Give the owner short, copy-paste-free steps and ask what they saw.
 
-### 2. Try AI generation with a real key
-The request in `generateAIQuestions` was rewritten and has never been run against the real API. It matches Anthropic's reference, and the browser preflight accepts its headers, but nothing more is proven.
+### 4. Try AI generation with a real key
+The request in `generateAIQuestions` was rewritten earlier and has never been run against the real API. It matches Anthropic's reference, and the browser preflight accepts its headers, but nothing more is proven. It was deliberately left untouched in this build.
 
-- **How to test:** save a key in Settings, love 10 questions, and watch for the "new questions added" toast.
+- **How to test:** save a key in Settings, love 5 questions, and tap "Generate questions now". Watch for the "new questions added" toast.
 - **If it fails with a 400:** check, in this order, the `anthropic-version` header (`2026-10-21`), the `fallbacks: "default"` field with its `anthropic-beta` header, and the `output_config.format` JSON schema.
-- **Also watch:** how long it takes. The call is not streamed, and there is a 150-second timeout.
+- **Also watch:** how long it takes. The call is not streamed, and there is a 150-second timeout. After a network failure or timeout it now tries once more after 5 seconds; a request that timed out may still be billed.
 
-### 3. Test on a real iPhone
+### 5. Test on a real iPhone
 Everything was tested in headless Chrome with touch emulation only. On an iPhone, with the app added to the Home Screen, check:
 
-- Swipe feel, and that a mostly up-or-down drag does not vote.
+- Swipe feel, and that a mostly up-or-down drag does not vote. The card now sits on a visible stack: check the card beneath is revealed smoothly and the next card does not jump.
 - Pinch-zoom, and whether a zoomed page can be dragged around with one finger. `touch-action: pinch-zoom` on `html, body` may block that.
 - Export backup (share sheet with a file) and Import backup (file picker).
 - Share on the Loved screen, and the copy-to-clipboard fallback.
-- A 300-character question on a small screen (text shrinks, then scrolls inside the card; see `fitCardText`).
-- After a new deploy: the first launch shows the old version and the second shows the new one.
-- Tonight: finish a sitting and tap "Add to calendar" on the end screen, both in Safari and from the Home Screen app. It should offer to add an entry a week ahead. If nothing happens in the Home Screen app, see item 4.
-- Tonight: lock the phone for a few minutes part-way through a sitting, then reopen. The same card should still be showing, or Home should offer "Continue".
+- A 300-character question on a small screen (text shrinks, then scrolls inside the card; see `fitCardText`), and the same on a goated card, which has a badge at the top.
+- After a new deploy: the first launch shows the old version and the second shows the new one. Also leave the app in the background for over an hour, reopen it on Home, and check it reloads by itself.
+- First load on a slow connection: the page should appear at once in plain fonts and switch to the real ones.
+- A sitting: the "Phones down" invitation, that the screen stays on, and at the end of a "Two of us" sitting tap "Add to calendar". It now opens the share sheet with a calendar file where the phone allows. **Check the share sheet actually offers Calendar**; if it only offers Mail or Files, the old download link was no worse and `addToCalendar` should go back to it.
+- Lock the phone for a few minutes part-way through a sitting, then reopen. The same card should still be showing, or Home should offer "Continue".
+- Sound: tap Keep and listen. Nobody has heard these sounds. Try with the ring/silent switch both ways. Volume is one number, `celebrateMaster.gain.value`.
+- Write your own question: the keyboard must not cover the Save button.
+
+### 6. Try Drive in a parked car
+Needs the hosted (https) version. A passenger does any tapping. In order:
+
+1. Indoors: Home, Drive, Start. The question shows and nothing is spoken. Tap Read aloud: is it spoken? Tap it again while it reads: does it stop? Again with the silent switch on.
+2. Next, Previous and a tap on the card change the question without reading it. Then switch on "Read every question aloud" in Settings and check each new card is read once.
+3. Lock-screen controls: the question shows as the title; next and previous (not 10-second skips) change the card.
+4. Lock the phone and press next. Is the new question still spoken?
+5. Headset or earbud buttons.
+6. Connect to the parked car (CarPlay, Android Auto or Bluetooth): sound through the car speakers, question on the car display.
+7. Steering-wheel next and previous change the card; play / pause reads it aloud, or stops the reading.
+8. Take a call or a navigation prompt, then come back and press Read aloud.
+9. Leave it five minutes: screen stays on, buttons still work.
+10. Tap ✕: sound stops and the car no longer shows the question.
+
+Try steps 3 to 7 both in the browser tab and in the Home Screen app. iOS may well stop speech when the phone is locked; if so, Drive needs the phone in a mount with the screen on, and the start panel should say so.
+
+### 7. Watch the first deploy
+`.github/workflows/pages.yml` was updated (`checkout@v7`, `configure-pages@v6`, `upload-pages-artifact@v5`, `deploy-pages@v5`, a manual "Run workflow" button, and the artifact named per attempt so a re-run cannot find two with one name). None of that has run. After the next push, check the Actions tab shows a green tick and the site updated.
+
+- **If it fails:** the previous versions were `@v4`, `@v4`, `@v3`, `@v4`.
+- The one-off failure seen before ("No artifacts named github-pages were found") has no known cause; re-running should now be safe.
+
+## Refining: the deck
+
+Someone should edit the deck with the app in hand. Everything here was done in one pass by reading the cards, and no person has reviewed it.
+
+### 8. Review the tags, openers and goated picks
+- **Tags (`CARD_TAGS`):** a wrongly loose audience tag puts a couple's card in front of a first date. Judgement calls worth a second look: `s30` and `d35` assume an age; `s51` assumes a shared city; `s39`, `d6` assume closeness; `d18`, `d23`, `t20` are marked couple-only as too personal or loaded for people who are dating; `s25` says "I" but is marked for anyone; `wyr8` (date or cause of your death) and `d8` (a private fear) are deep and marked for anyone, so they can come up on a first date.
+- **Cards that may not belong in a mixed setting:** `t16`, `t21`, `t34` (politics and climate, likely to start a row at a table). `w18` (turn-ons) and `w20` (a partner forgetting everything) sit in Wild but read as Spicy and Deep. `w17` is clunky.
+- **Near-duplicates:** `s17` / `hy8`, `w9` / `t24`, `s20` / `fv1`.
+- **Deep cards for anyone are thin:** 21 in the base deck. The `date` and `social` sets add 12 each. Write more if sittings start repeating.
+- **Openers (`OPENERS`):** 14 for a couple, 12 each for the other modes, all first guesses.
+- **Goated (`GOAT`):** 16 picks; three are couple-only (`d26`, `d43`, `sp32`).
+
+### 9. Read the new cards aloud
+The 99 cards in `EXTRA_Q` have never been read to a person. The deepest are deliberately close for "any two people": `k11`, `k12`, `k14` (struggle, loneliness, what you need to hear) in the 15 questions, and `fd35`, `fd38` among the first-date cards. A first-date sitting uses 3, 3 and 2 cards by depth, so the set lasts about four sittings before base cards fill in.
 
 ## Code changes, most useful first
 
-### 4. Tonight: follow-ups to the first sitting
-The first Tonight sitting is built (see "Tonight" in `PROJECT_STATE.md`). It has only been tested in headless Chrome. Still open:
+### 10. Couples never see the new card sets
+A card with a `set` only appears in the modes that list it, and `couple` lists none. Many of the `social` and `date` cards would suit a couple. Decide whether to add them to `MODES.couple.sets`, or tag the ones that fit.
 
-- **Depth tags:** `CAT_DEPTH` takes a card's depth from its category. That lets through light-category cards that are not light (`wyr8`, the date or cause of your death) and cards that assume something (`hy16`, "our kids"). Once the deck is edited, give each card a `depth` and change `depthOf` to read it.
-- **Openers:** `OPENERS` is a first guess at 14 warm cards. The person editing the deck should choose the list.
-- **Calendar entry on iPhone:** "Add to calendar" is a download link to a calendar file made in the page (`calendarFile`, `renderTonightEnd`). If the Home Screen app does not handle it, try sharing the file with `navigator.share`, as `exportData` does for backups.
-- **Who answers first:** the card says "Listener" or "Reader", which assumes one person reads all evening. Watch a couple use it before changing this; names in Settings are the alternative.
-- **Keep and AI:** Keep adds to Loved but never starts AI generation, so a sitting is not interrupted. The 10th love can therefore pass without a batch (see item 5).
+### 11. AI generation only knows about couples
+The prompt says "a couple has loved these", and AI questions are treated as couple-only, so they never appear in the other modes. If generation should work for friends or groups, the prompt needs the mode, and each generated question needs an audience.
 
-### 5. No way to retry AI generation
-Generation runs only when the loved count reaches a multiple of 10 (`scheduleAI`, called from `vote`). If it fails (offline, bad key, busy), nothing happens until the next multiple of 10.
-
-- Add a "Generate questions now" button in Settings, enabled when a key is saved and at least 5 questions are loved.
-- Consider one automatic retry after a network failure.
-
-### 6. The deploy workflow is fragile
-The first deploy of this round failed at `actions/deploy-pages@v4` with "No artifacts named github-pages were found", although the upload step had succeeded a second earlier. Re-running the job then failed with "Multiple artifacts named github-pages", because each attempt uploads another copy. It succeeded only after the run's `github-pages` artifacts were deleted and the job re-run.
-
-- **If a deploy fails this way:** delete that run's `github-pages` artifacts (`gh api -X DELETE repos/{owner}/{repo}/actions/artifacts/<id>`), then `gh run rerun <run-id> --failed`. Or push another commit to get a clean run.
-- **To make it sturdier:** update the action versions in `.github/workflows/pages.yml` (the run warns that `checkout@v4`, `configure-pages@v4`, `upload-pages-artifact@v3` and `deploy-pages@v4` target the deprecated Node.js 20; check each action's current major version first), and add a `workflow_dispatch:` trigger so a deploy can be started by hand without a commit.
-
-### 7. Some actions do not cancel an AI request that has already started
-`cancelAI` is called by reset, remove AI questions, remove key and import. It is not called by:
-
-- `restoreHidden`
-- `saveApiKey` when a different key replaces the old one
-- `undo` of the 10th love once the request has left (undo before the 1.5-second delay does cancel it)
-
-Decide for each whether the late reply should still be applied, then call `cancelAI` where it should not.
-
-### 8. First load can sit on "Loading…" on a slow connection
-The Google Fonts stylesheet `<link>` in the `<head>` blocks the script until it arrives. Once the service worker has cached it this is not a problem.
-
-- Options: load the stylesheet without blocking (`media="print"` swapped to `all` on load), or add `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>`.
-- If the fonts URL changes, update `FONT_CSS` in `sw.js` to match.
-
-### 9. An app resumed from the background keeps the old page
-The service worker fetches a fresh page on every load, but a Home Screen app that is resumed rather than relaunched does not reload.
-
-- Option: on `visibilitychange`, reload if the app was hidden for more than about an hour.
-- Only reload when nothing would be lost: Home or Browse showing, no text being typed in Settings, no AI request in flight. (A Tonight sitting is saved as it goes, so a reload returns to Home with "Continue".)
-
-### 10. The peek card is barely visible
-`.card.back` sits 16px below the front card and is almost entirely covered by it. Either make it visible enough to be worth having or remove it (`peekQuestion` feeds it).
-
-### 11. Small polish
-- **Naming:** the heart button and the screen both say "Loved", but the screen's subtitle is "your favorites", Tonight says "Keep", and questions use British "favourite". Pick one.
-- **Plural:** the import confirm dialog in `importData` says "1 AI questions".
-- **Meta tag:** Chrome reports `apple-mobile-web-app-capable` as deprecated. Add `<meta name="mobile-web-app-capable" content="yes">` alongside it; keep the Apple one for iOS.
+### 12. Small things left from the build
+- **Own questions** can be added and removed, not edited.
+- **Time together:** the end-of-sitting summary and the lifetime total can disagree when one card was up for more than 20 minutes. Backup import with a session in progress was not tested.
+- **Undo after a batch has landed:** undoing the 10th love and loving it again still generates another batch.
+- **A reload on a sitting's end screen** drops the sitting without its `sitting:close`, so the Keep-driven AI catch-up waits for the next sitting. Untested.
+- **Who answers first:** still assumes one person reads all evening; a group rotates through four rules. Watch people use it before changing this.
 - **Icons:** still auto-generated from the SVG.
-
-## Ideas for later
-
-### 12. A choice between couple questions and group questions
-Requested by the owner in December 2026, not started. The idea: let people pick "the two of us" or "a group" (friends, a dinner table) and get questions that suit.
-
-- **What stands in the way:** the deck is written for a couple. A rough word search finds about 110 of the 335 questions speaking as "us", "our", "we" or "me" (35 of the 40 Spicy cards, about 25 each in Surface and Deep). Would You Rather, Hypotheticals, Faves, Wild and most of Thought already work for a group.
-- **Tagging:** give each card an audience (`couple` or `anyone`). This fits the depth and sensitive-topic tagging in item 4, so do it in the same edit pass. A group never gets a `couple` card.
-- **Tonight for a group:** "Listener answers first" and "Reader answers first" only work for two people. A group needs another rule, such as "the person on the reader's left starts". Check that enough `anyone` cards exist at each depth to deal a sitting, and consider whether a group sitting should reach depth 3 at all.
-- **Where the choice lives:** simplest is a switch on the Home screen, remembered between visits. Browse should respect it too.
-- **Open questions for the owner:** should Loved and Tonight history be kept separately for couple and group? Do groups need new questions written, or is filtering the existing deck enough to start?
+- **Fonts flash:** the page now draws before the fonts arrive, so plain fonts may show for a moment, possibly even when the fonts are cached.
 
 ## Not yet verified, low priority
 
 - The service worker's 3-second slow-network fallback and its server-error fallback were tested locally but not on a real mobile connection.
-- A reviewer's random-operation test reported some "card text mismatch" counts. The same counts appear against the previous version of the app, so it is probably the test, not the app, and no wrong card was ever observed. Not investigated.
+- Wake Lock (sittings and Drive), vibration, and the reduced-motion paths were checked against stand-ins, not real devices.
+- A reviewer's random-operation test once reported some "card text mismatch" counts. The same counts appeared against the previous version of the app, so it is probably the test, not the app, and no wrong card was ever observed. Not investigated.
 
 ## How to test changes
 
 - Syntax: extract the `<script>` body and run `node --check` on it; run `node --check sw.js`.
 - Browser: serve the project folder with `python3 -m http.server 8888` and open `http://localhost:8888`. The service worker caches the page, so use a private window or a fresh browser profile when testing page changes.
 - Existing data: any change to what is stored in localStorage must keep `migrate()` and backup import working. Test by loading the app with old-format data already in storage.
+- A new sitting opens with the "Phones down" invitation; a test that taps the sitting screen must dismiss it first (`#presenceReadyBtn`) or start with `dv_prefs` set to `{"presence.ritual":false}`.
+- Adding a feature: give it its own `▼ name:` blocks and talk to the app through `on()` / `emit()` and `getPref()` / `setPref()` (see "How features plug in" in `PROJECT_STATE.md`).

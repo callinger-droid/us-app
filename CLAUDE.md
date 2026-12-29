@@ -1,10 +1,10 @@
 # Us App — Project Instructions
 
 ## What this is
-A couples conversation card PWA. Single-file vanilla app (`index.html`). No framework, no build step, no backend.
+A conversation card PWA, begun for couples and now also for first dates, friends and groups. Single-file vanilla app (`index.html`). No framework, no build step, no backend.
 
 ## Key files
-- `index.html` — the entire app (~2200 lines: HTML + CSS + JS)
+- `index.html` — the entire app (~4250 lines: HTML + CSS + JS)
 - `manifest.json` + `sw.js` — PWA support
 - `docs/PROJECT_STATE.md` — full architecture, hosting instructions, known issues
 - `docs/SESSION_KICKOFF.md` — quick context for new sessions
