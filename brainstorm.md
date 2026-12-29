@@ -9,3 +9,7 @@ These are not finalized feature decisions - just a place to keep ideas to test a
 - Questions in one sitting streak - time if we can determine its within some timeframe "you ahve been getting to know other people for an hour"
 - Goated question - this one has been upvoted by lots of people - gold style
 - How to lean into "go offline with the people you are with" 
+
+Round 2 - 
+- The prompt for put phones down is too assertive and in your face
+- should be a way to continue quesitons that odesnt feel like starting over, or prompt for paid 
