@@ -29,6 +29,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 /* ── SCREENS ── */
 .screen{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;max-width:480px;margin:0 auto;padding:env(safe-area-inset-top,20px) 0 env(safe-area-inset-bottom,12px);}
 .screen.hidden{display:none;}
+[hidden]{display:none !important;}
 
 /* ── HEADER ── */
 .hdr{padding:20px 24px 10px;display:flex;align-items:center;justify-content:space-between;}
@@ -105,6 +106,41 @@ button:focus-visible{outline:2px solid var(--gold-light);outline-offset:2px;}
 .ai-badge{position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;background:var(--gold);color:#000;font-size:.55rem;font-weight:500;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .3s;}
 .ai-badge.show{opacity:1;}
 
+/* ── HOME SCREEN ── */
+.home-body{flex:1;overflow-y:auto;display:flex;flex-direction:column;padding:16px 20px 24px;}
+.home-inner{margin:auto 0;display:flex;flex-direction:column;align-items:center;gap:14px;}
+.home-card{width:100%;background:var(--card);border:1px solid var(--border);border-radius:22px;padding:30px 26px 24px;text-align:center;position:relative;}
+.home-card::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 55% at 50% 0%,rgba(210,150,90,.07) 0%,transparent 70%);border-radius:inherit;pointer-events:none;}
+.home-eyebrow{font-size:.6rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+.home-title{font-family:'Cormorant Garamond',serif;font-size:1.9rem;font-weight:400;line-height:1.2;color:var(--cream);}
+.home-text{font-size:.9rem;line-height:1.6;color:rgba(240,228,208,.72);margin:14px 0 18px;}
+.home-card .save-btn,.home-card .plain-btn{position:relative;}
+.home-card .plain-btn{margin-top:10px;width:100%;}
+.link-btn{background:none;border:0;color:var(--muted);font-family:'Jost',sans-serif;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;padding:12px;cursor:pointer;}
+.link-btn:active{color:var(--gold);}
+
+/* ── TONIGHT SCREEN ── */
+.tn-play{flex:1;display:flex;flex-direction:column;min-height:0;}
+.tn-dots{display:flex;justify-content:center;gap:8px;padding:14px 0 4px;}
+.tn-dot{width:7px;height:7px;border-radius:50%;border:1px solid var(--gold);opacity:.35;}
+.tn-dot.on{background:var(--gold);opacity:1;}
+.card.tn-card,.card.tn-card:active{cursor:default;}
+.tn-turn{margin-top:20px;font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-light);position:relative;z-index:1;}
+.card.tight .tn-turn{margin-top:6px;}
+.tn-actions{padding:10px 20px 20px;display:flex;align-items:center;justify-content:center;gap:12px;}
+.pill-btn{height:54px;padding:0 22px;border-radius:27px;border:1.5px solid var(--border);background:var(--surface);color:var(--cream);font-family:'Jost',sans-serif;font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;cursor:pointer;transition:all .2s;}
+.pill-btn:active{transform:scale(.96);}
+.pill-btn.primary{flex:1;max-width:220px;background:linear-gradient(135deg,#8a3a1a,#6b2a12);border-color:rgba(200,146,90,.4);color:var(--gold-light);}
+.pill-btn[aria-pressed="true"]{border-color:rgba(220,80,80,.6);color:var(--love);}
+.tn-end{flex:1;overflow-y:auto;padding:16px 24px 24px;scrollbar-width:thin;}
+.tn-lead{font-family:'Cormorant Garamond',serif;font-size:1.6rem;text-align:center;color:var(--cream);margin:10px 0 24px;}
+.keep-row{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;transition:border-color .2s;}
+.keep-row[aria-pressed="true"]{border-color:rgba(220,80,80,.45);}
+.keep-q{font-family:'Cormorant Garamond',serif;font-size:1.05rem;line-height:1.4;flex:1;min-width:0;color:var(--cream);overflow-wrap:anywhere;}
+.keep-heart{font-size:1.1rem;line-height:1.3;color:var(--muted);flex-shrink:0;}
+.keep-row[aria-pressed="true"] .keep-heart{color:var(--love);}
+a.plain-btn{display:inline-block;text-decoration:none;}
+
 /* ── FAVORITES SCREEN ── */
 .fav-list{flex:1;overflow-y:auto;padding:8px 20px;scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
 .fav-item{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:10px;display:flex;align-items:flex-start;gap:14px;}
@@ -173,22 +209,104 @@ textarea.api-input{resize:vertical;min-height:84px;line-height:1.4;}
   .act-btn.love-btn{width:62px;height:62px;}
   .act-btn.small-btn{width:40px;height:40px;font-size:1rem;}
   .actions{padding:6px 16px 18px;}
+  .home-card{padding:20px 20px 18px;}
+  .home-title{font-size:1.6rem;}
+  .home-text{margin:10px 0 14px;}
+  .tn-dots{padding:8px 0 0;}
+  .tn-turn{margin-top:10px;}
+  .pill-btn{height:46px;}
+  .tn-actions{padding:6px 16px 18px;}
 }
 </style>
 
 </head>
 <body>
 
-<!-- MAIN SCREEN -->
+<!-- HOME SCREEN: the way into a Tonight sitting -->
 
-<div class="screen" id="mainScreen">
+<div class="screen" id="homeScreen">
   <div class="hdr">
-    <button class="icon-btn" onclick="showFavs()" title="Favorites" aria-label="Favorites">♡</button>
+    <button class="icon-btn" onclick="showFavs()" title="Loved" aria-label="Loved">♡</button>
+    <div class="hdr-center">
+      <div class="hdr-title">Us</div>
+      <div class="hdr-sub" id="homeSub">an evening of questions</div>
+    </div>
+    <button class="icon-btn" onclick="showSettings()" title="Settings" aria-label="Settings">⚙</button>
+  </div>
+  <div class="div"></div>
+  <div class="home-body">
+    <div class="home-inner">
+      <div class="home-card">
+        <div class="home-eyebrow">Tonight</div>
+        <div class="home-title">Six cards, light to deep</div>
+        <p class="home-text">One of you reads each card aloud. The card says who answers first, and that swaps every card. Either of you can pass, no reason needed.</p>
+        <button class="save-btn" id="beginBtn" onclick="beginTonight()">Begin</button>
+        <button class="plain-btn" id="freshBtn" onclick="startTonight()" hidden>Deal a new evening</button>
+      </div>
+      <button class="link-btn" onclick="showMain()">Browse the whole deck →</button>
+    </div>
+  </div>
+</div>
+
+<!-- TONIGHT SCREEN: the sitting itself, then its end -->
+
+<div class="screen hidden" id="tonightScreen">
+  <div class="hdr">
+    <button class="icon-btn" onclick="leaveTonight()" title="Close" aria-label="Close. You can pick this evening up again later.">✕</button>
+    <div class="hdr-center">
+      <div class="hdr-title">Tonight</div>
+      <div class="hdr-sub" id="tnCounter"></div>
+    </div>
+    <div style="width:40px;"></div>
+  </div>
+  <div class="div"></div>
+
+  <div class="tn-play" id="tnPlay">
+    <div class="tn-dots" id="tnDots" aria-hidden="true"></div>
+    <div class="stack">
+      <div class="card front tn-card" id="tnCard" aria-live="polite" aria-atomic="true">
+        <span class="card-cat" id="tnCat"></span>
+        <div class="card-q" id="tnQ"></div>
+        <div class="tn-turn" id="tnTurn"></div>
+      </div>
+    </div>
+    <div class="act-hint">either of you can pass · no reason needed</div>
+    <div class="tn-actions">
+      <button class="act-btn small-btn" id="tnBackBtn" onclick="tonightStep(-1)" aria-label="Previous card" title="Previous card (←)">‹</button>
+      <button class="pill-btn" id="tnKeepBtn" onclick="toggleKeepCurrent()" aria-pressed="false" title="Keep (K)">♡ Keep</button>
+      <button class="pill-btn primary" id="tnNextBtn" onclick="tonightStep(1)" title="Next (→)">Next</button>
+    </div>
+  </div>
+
+  <div class="tn-end" id="tnEnd" hidden>
+    <div class="tn-lead">That’s tonight.</div>
+    <div class="setting-group">
+      <div class="setting-label">Keep one from tonight?</div>
+      <div id="tnList"></div>
+      <div class="setting-row-sub">Kept cards wait for you under Loved.</div>
+    </div>
+    <div class="setting-group">
+      <div class="setting-label">Same time next week?</div>
+      <div class="setting-row setting-col">
+        <div class="setting-row-label" id="tnWhen"></div>
+        <div class="setting-row-sub">Adds an entry to your own calendar. It is made on this device and sent nowhere.</div>
+        <a class="plain-btn" id="tnCalLink" download="us-next-week.ics" onclick="showToast('Calendar file ready. Open it to add the entry')">Add to calendar</a>
+      </div>
+    </div>
+    <button class="save-btn" onclick="finishTonight()">Done</button>
+  </div>
+</div>
+
+<!-- MAIN SCREEN: browse the whole deck -->
+
+<div class="screen hidden" id="mainScreen">
+  <div class="hdr">
+    <button class="icon-btn" onclick="showHome()" title="Back to Tonight" aria-label="Back to Tonight">←</button>
     <div class="hdr-center">
       <div class="hdr-title">Us</div>
       <div class="hdr-sub" id="qCounter">loading…</div>
     </div>
-    <button class="icon-btn" onclick="showSettings()" title="Settings" aria-label="Settings">⚙</button>
+    <button class="icon-btn" onclick="showFavs()" title="Loved" aria-label="Loved">♡</button>
   </div>
   <div class="div"></div>
   <div class="filters" id="filters">
@@ -237,7 +355,7 @@ textarea.api-input{resize:vertical;min-height:84px;line-height:1.4;}
 
 <div class="screen hidden" id="favScreen">
   <div class="hdr">
-    <button class="icon-btn" onclick="showMain()" aria-label="Back">←</button>
+    <button class="icon-btn" onclick="goBack()" aria-label="Back">←</button>
     <div class="hdr-center">
       <div class="hdr-title">Loved</div>
       <div class="hdr-sub">your favorites</div>
@@ -252,7 +370,7 @@ textarea.api-input{resize:vertical;min-height:84px;line-height:1.4;}
 
 <div class="screen hidden" id="settingsScreen">
   <div class="hdr">
-    <button class="icon-btn" onclick="showMain()" aria-label="Back">←</button>
+    <button class="icon-btn" onclick="goBack()" aria-label="Back">←</button>
     <div class="hdr-center">
       <div class="hdr-title">Settings</div>
       <div class="hdr-sub">personalise your experience</div>
@@ -1096,9 +1214,7 @@ const catLabel = cat => Object.hasOwn(CAT_LABELS, cat) ? CAT_LABELS[cat] : cat;
 
 // Shrinks long text until it fits the card, then tightens the spacing;
 // anything still too long scrolls inside the card
-function fitCardText() {
-  const el = document.getElementById('cardQ');
-  const card = document.getElementById('cardFront');
+function fitText(el, card) {
   el.style.fontSize = '';
   el.classList.remove('scrolls');
   card.classList.remove('tight');
@@ -1113,6 +1229,11 @@ function fitCardText() {
     shrinkTo(12);
   }
   el.classList.toggle('scrolls', over());
+}
+// Both cards; the one on a hidden screen has no height and is left alone
+function fitCardText() {
+  fitText(document.getElementById('cardQ'), document.getElementById('cardFront'));
+  fitText(document.getElementById('tnQ'), document.getElementById('tnCard'));
 }
 window.addEventListener('resize', fitCardText);
 document.fonts?.addEventListener('loadingdone', fitCardText);
@@ -1336,15 +1457,18 @@ window.addEventListener('mouseup', onPointerUp);
 // KEYBOARD
 // ─────────────────────────────────────────────
 const KEYS = { arrowright: () => vote('love'), arrowleft: () => vote('skip'), h: () => vote('hide'), u: undo };
+const TONIGHT_KEYS = { arrowright: () => tonightStep(1), arrowleft: () => tonightStep(-1), k: () => toggleKeepCurrent() };
 document.addEventListener('keydown', e => {
   const key = e.key.toLowerCase();
-  if (!Object.hasOwn(KEYS, key)) return;
+  const showing = id => !document.getElementById(id).classList.contains('hidden');
+  const keys = showing('mainScreen') ? KEYS
+    : showing('tonightScreen') && !document.getElementById('tnPlay').hidden ? TONIGHT_KEYS : null;
+  if (!keys || !Object.hasOwn(keys, key)) return;
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
   if (e.target.closest('input, textarea')) return;
   if (key.startsWith('arrow') && e.target.closest('.filters')) return;
-  if (document.getElementById('mainScreen').classList.contains('hidden')) return;
   e.preventDefault();
-  KEYS[key]();
+  keys[key]();
 });
 
 // ─────────────────────────────────────────────
@@ -1360,15 +1484,31 @@ document.getElementById('filters').addEventListener('click', e => {
 // ─────────────────────────────────────────────
 // SCREEN NAVIGATION
 // ─────────────────────────────────────────────
+const SCREENS = ['homeScreen', 'tonightScreen', 'mainScreen', 'favScreen', 'settingsScreen'];
+let backTo = 'homeScreen'; // where Loved and Settings return to
+
 function showScreen(name) {
-  ['mainScreen', 'favScreen', 'settingsScreen'].forEach(id => {
+  // Loved and Settings open from Home or from Browse; remember which
+  const from = SCREENS.find(id => !document.getElementById(id).classList.contains('hidden'));
+  if (from === 'homeScreen' || from === 'mainScreen') backTo = from;
+  SCREENS.forEach(id => {
     document.getElementById(id).classList.toggle('hidden', id !== name);
   });
+}
+
+function showHome() {
+  showScreen('homeScreen');
+  renderHome();
 }
 
 function showMain() {
   showScreen('mainScreen');
   render();
+}
+
+function goBack() {
+  if (backTo === 'mainScreen') showMain();
+  else showHome();
 }
 
 function showFavs() {
@@ -1379,6 +1519,333 @@ function showFavs() {
 function showSettings() {
   showScreen('settingsScreen');
   renderSettings();
+}
+
+// ─────────────────────────────────────────────
+// TONIGHT: a short sitting that runs light to deep, then stops
+// ─────────────────────────────────────────────
+const TONIGHT_ARC = [1, 1, 2, 2, 3, 3];           // the depth of each card, in order
+const TONIGHT_EXPIRES_MS = 12 * 60 * 60 * 1000;   // an unfinished sitting is dropped after this
+const TONIGHT_MINUTES = 45;                       // length of the calendar entry
+// Stand-in until every card has its own depth tag: 1 light, 2 middle, 3 deep
+const CAT_DEPTH = { surface: 1, faves: 1, wyr: 1, hypo: 2, wild: 2, thought: 2, deep: 3, spicy: 3 };
+const depthOf = q => Object.hasOwn(CAT_DEPTH, q.cat) ? CAT_DEPTH[q.cat] : 2;
+// Warm, easy cards about the two of you. A sitting opens on one while any are unused.
+const OPENERS = new Set(['s1', 's3', 's13', 's21', 's22', 's32', 's34', 's48', 's56', 's59', 'fv20', 'fv24', 'fv27', 'fv29']);
+
+// used: ids dealt in past sittings. count: sittings finished.
+// current: the sitting in progress, { ids, i, start, done, was }, or null.
+//   i is the card on screen, done means the end screen is showing, and
+//   was holds the score a card had before "Keep" was switched off.
+function cleanTonight(d) {
+  const t = { used: new Set(), count: 0, current: null };
+  if (!isObject(d)) return t;
+  if (Array.isArray(d.used)) t.used = new Set(d.used.filter(id => typeof id === 'string'));
+  if (Number.isInteger(d.count) && d.count >= 0) t.count = d.count;
+  const c = d.current;
+  if (isObject(c) && !c.done && Array.isArray(c.ids) && c.ids.every(id => typeof id === 'string')
+      && Number.isInteger(c.i) && c.i >= 0 && Number.isFinite(c.start)) {
+    const was = Object.entries(isObject(c.was) ? c.was : {}).filter(([, v]) => Number.isFinite(v) && v > 0);
+    t.current = { ids: c.ids, i: c.i, start: c.start, done: false, was: Object.fromEntries(was) };
+  }
+  return t;
+}
+
+let tonight = cleanTonight(readJSON('dv_tonight', {}, isObject));
+let tonightLock = 0;  // taps before this time are ignored, so a double tap can't skip a card
+let calendarUrl = null;
+
+function saveTonight() {
+  return store('dv_tonight', JSON.stringify({ used: [...tonight.used], count: tonight.count, current: tonight.current }));
+}
+
+// The cards of the sitting in progress, minus any hidden or removed since it was dealt
+function sittingCards() {
+  const c = tonight.current;
+  if (!c) return [];
+  const byId = new Map(allQuestions().map(q => [q.id, q]));
+  return c.ids.filter(id => byId.has(id) && !hiddenSet.has(id)).map(id => byId.get(id));
+}
+
+// Drops a sitting that is too old to pick up, or has no cards left
+function tidySitting() {
+  const c = tonight.current;
+  if (!c) return;
+  const stale = !c.done && Date.now() - c.start > TONIGHT_EXPIRES_MS;
+  const ids = stale ? [] : sittingCards().map(q => q.id);
+  if (!ids.length) {
+    tonight.current = null;
+  } else if (ids.length !== c.ids.length) {
+    const at = ids.indexOf(c.ids[c.i]);
+    c.i = at >= 0 ? at : Math.min(c.i, ids.length - 1);
+    c.ids = ids;
+  } else {
+    c.i = Math.min(c.i, ids.length - 1);
+    return;
+  }
+  saveTonight();
+}
+
+// Picks the cards for a sitting: light first, deep last, new cards before repeats
+function dealTonight() {
+  const pool = allQuestions().filter(q => !hiddenSet.has(q.id));
+  const tierOf = depth => pool.filter(q => depthOf(q) === depth);
+  // A depth with nothing new left starts over
+  [1, 2, 3].forEach(depth => {
+    const tier = tierOf(depth);
+    if (tier.every(q => tonight.used.has(q.id))) tier.forEach(q => tonight.used.delete(q.id));
+  });
+
+  const picked = [];
+  // Lowest first: not yet in a sitting, then not yet met while browsing
+  const rank = q => (tonight.used.has(q.id) ? 2 : 0) + (actedSet.has(q.id) ? 1 : 0);
+  const pick = (from, avoidCat) => {
+    const free = from.filter(q => !picked.includes(q));
+    if (!free.length) return null;
+    const best = Math.min(...free.map(rank));
+    const top = free.filter(q => rank(q) === best);
+    const varied = top.filter(q => q.cat !== avoidCat);
+    const choices = varied.length ? varied : top;
+    return choices[Math.floor(Math.random() * choices.length)];
+  };
+
+  TONIGHT_ARC.forEach((depth, i) => {
+    const tier = tierOf(depth);
+    const lastCat = picked.length ? picked[picked.length - 1].cat : null;
+    const opener = i === 0 ? pick(tier.filter(q => OPENERS.has(q.id) && !tonight.used.has(q.id))) : null;
+    const q = opener || pick(tier, lastCat) || pick(pool, lastCat);
+    if (q) picked.push(q);
+  });
+  // Only matters when a depth ran short. The sort is stable, so the opener stays first.
+  return picked.sort((a, b) => depthOf(a) - depthOf(b));
+}
+
+function renderHome() {
+  tidySitting();
+  const c = tonight.current;
+  document.getElementById('beginBtn').textContent = c ? `Continue · card ${c.i + 1} of ${c.ids.length}` : 'Begin';
+  document.getElementById('freshBtn').hidden = !c;
+  document.getElementById('homeSub').textContent = tonight.count
+    ? `${tonight.count} ${tonight.count === 1 ? 'evening' : 'evenings'} so far`
+    : 'an evening of questions';
+}
+
+// Picks up the sitting in progress, or deals one
+function beginTonight() {
+  tidySitting();
+  if (tonight.current) openTonight();
+  else startTonight();
+}
+
+function startTonight() {
+  const cards = dealTonight();
+  if (!cards.length) return showToast('Nothing to deal. Restore hidden questions in Settings');
+  tonight.current = { ids: cards.map(q => q.id), i: 0, start: Date.now(), done: false, was: {} };
+  openTonight();
+}
+
+function openTonight() {
+  showScreen('tonightScreen');
+  renderTonight(true);
+}
+
+// Draws the card on screen, or the end screen once the sitting is done
+function renderTonight(animIn = false) {
+  tidySitting();
+  const c = tonight.current;
+  if (!c) return showHome();
+  const cards = sittingCards();
+  document.getElementById('tnPlay').hidden = c.done;
+  document.getElementById('tnEnd').hidden = !c.done;
+  if (c.done) {
+    saveTonight();
+    return renderTonightEnd(cards);
+  }
+
+  const q = cards[c.i];
+  const last = c.i === cards.length - 1;
+  // A card counts as dealt, and as seen, once it has been on screen
+  tonight.used.add(q.id);
+  if (!actedSet.has(q.id)) {
+    actedSet.add(q.id);
+    saveState();
+  }
+  saveTonight();
+
+  document.getElementById('tnCounter').textContent = `card ${c.i + 1} of ${cards.length}`;
+  document.getElementById('tnDots').replaceChildren(...cards.map((_, n) => {
+    const dot = document.createElement('span');
+    dot.className = n <= c.i ? 'tn-dot on' : 'tn-dot';
+    return dot;
+  }));
+  const catEl = document.getElementById('tnCat');
+  catEl.textContent = catLabel(q.cat);
+  catEl.className = 'card-cat cat-' + q.cat;
+  document.getElementById('tnQ').textContent = qText(q);
+  // One person reads all evening, so swapping the label swaps who goes first
+  document.getElementById('tnTurn').textContent = c.i % 2 === 0 ? 'Listener answers first' : 'Reader answers first';
+  document.getElementById('tnBackBtn').disabled = c.i === 0;
+  document.getElementById('tnNextBtn').textContent = last ? 'Finish' : 'Next';
+  renderKeepBtn(q);
+  fitCardText();
+
+  if (animIn) {
+    const card = document.getElementById('tnCard');
+    card.style.animation = 'none';
+    void card.offsetWidth;
+    card.style.animation = 'popIn .3s cubic-bezier(.34,1.56,.64,1)';
+  }
+}
+
+function renderKeepBtn(q) {
+  const kept = getScore(q.id) > 0;
+  const btn = document.getElementById('tnKeepBtn');
+  // U+FE0E keeps the heart a plain glyph instead of an emoji
+  btn.textContent = kept ? '♥\uFE0E Kept' : '♡ Keep';
+  btn.setAttribute('aria-pressed', kept);
+}
+
+// by: 1 for the next card (or the end screen after the last one), -1 for the previous card
+function tonightStep(by) {
+  const c = tonight.current;
+  if (!c || c.done || Date.now() < tonightLock) return;
+  const to = c.i + by;
+  if (to < 0) return;
+  if (to >= sittingCards().length) {
+    c.done = true;
+    tonight.count++;
+    tonightLock = Date.now() + 600;
+  } else {
+    c.i = to;
+    tonightLock = Date.now() + 350;
+  }
+  renderTonight(true);
+}
+
+// "Keep" puts a card in Loved. Switching it off again takes it back out.
+function toggleKeep(id) {
+  const c = tonight.current;
+  if (!c) return;
+  if (getScore(id) > 0) {
+    c.was[id] = getScore(id);
+    delete votes[id];
+  } else {
+    votes[id] = Object.hasOwn(c.was, id) ? c.was[id] : 1;
+  }
+  saveState();
+  saveTonight();
+}
+
+function toggleKeepCurrent() {
+  const c = tonight.current;
+  if (!c || c.done) return;
+  const q = sittingCards()[c.i];
+  if (!q) return;
+  toggleKeep(q.id);
+  renderKeepBtn(q);
+}
+
+// The date and time for "same time next week": a week after this sitting
+// began, to the nearest quarter hour
+function nextWeekSlot(start) {
+  const d = new Date(start);
+  d.setDate(d.getDate() + 7);
+  d.setMinutes(Math.round(d.getMinutes() / 15) * 15, 0, 0);
+  return d;
+}
+
+// A one-event calendar file. The times carry no time zone, so the entry
+// stays at the same clock time wherever the calendar is.
+function calendarFile(when) {
+  const pad = n => String(n).padStart(2, '0');
+  const local = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+  const utc = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const esc = text => text.replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\n/g, '\\n');
+  const fold = line => line.match(/.{1,73}/g).join('\r\n ');
+  const end = new Date(when.getTime() + TONIGHT_MINUTES * 60000);
+  const url = location.href.split('#')[0];
+  return [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Us//Tonight//EN',
+    'BEGIN:VEVENT',
+    `UID:us-${when.getTime()}@us-app`,
+    `DTSTAMP:${utc(new Date())}`,
+    `DTSTART:${local(when)}`,
+    `DTEND:${local(end)}`,
+    `SUMMARY:${esc('Us: an evening of questions')}`,
+    `DESCRIPTION:${esc('Six cards, light to deep.\n' + url)}`,
+    'BEGIN:VALARM',
+    'ACTION:DISPLAY',
+    'DESCRIPTION:Us tonight',
+    'TRIGGER:-PT30M',
+    'END:VALARM',
+    'END:VEVENT',
+    'END:VCALENDAR'
+  ].map(fold).join('\r\n') + '\r\n';
+}
+
+function renderTonightEnd(cards) {
+  const c = tonight.current;
+  const counter = () => {
+    const kept = cards.filter(q => getScore(q.id) > 0).length;
+    document.getElementById('tnCounter').textContent = `${cards.length} ${cards.length === 1 ? 'card' : 'cards'} · ${kept} kept`;
+  };
+  counter();
+
+  document.getElementById('tnList').replaceChildren(...cards.map(q => {
+    const row = document.createElement('button');
+    row.className = 'fav-item keep-row';
+    const dot = document.createElement('span');
+    dot.className = 'fav-cat-dot';
+    dot.style.background = CAT_COLORS[q.cat] || '#999';
+    const text = document.createElement('span');
+    text.className = 'keep-q';
+    text.textContent = qText(q);
+    const heart = document.createElement('span');
+    heart.className = 'keep-heart';
+    heart.setAttribute('aria-hidden', 'true');
+    const show = () => {
+      const kept = getScore(q.id) > 0;
+      row.setAttribute('aria-pressed', kept);
+      row.title = kept ? 'Kept. Tap to let it go' : 'Tap to keep';
+      heart.textContent = kept ? '♥\uFE0E' : '♡';
+    };
+    row.onclick = () => {
+      if (Date.now() < tonightLock) return;
+      toggleKeep(q.id);
+      show();
+      counter();
+    };
+    show();
+    row.append(dot, text, heart);
+    return row;
+  }));
+
+  const when = nextWeekSlot(c.start);
+  document.getElementById('tnWhen').textContent =
+    when.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' +
+    when.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  if (calendarUrl) URL.revokeObjectURL(calendarUrl);
+  calendarUrl = URL.createObjectURL(new Blob([calendarFile(when)], { type: 'text/calendar;charset=utf-8' }));
+  document.getElementById('tnCalLink').href = calendarUrl;
+  document.getElementById('tnEnd').scrollTop = 0;
+}
+
+// The ✕: a sitting in progress is kept for later; from the end screen it is over
+function leaveTonight() {
+  if (tonight.current?.done) finishTonight();
+  else showHome();
+}
+
+function finishTonight() {
+  if (Date.now() < tonightLock) return;
+  tonight.current = null;
+  saveTonight();
+  if (calendarUrl) URL.revokeObjectURL(calendarUrl);
+  calendarUrl = null;
+  document.getElementById('tnCalLink').removeAttribute('href');
+  showHome();
 }
 
 // ─────────────────────────────────────────────
@@ -1559,9 +2026,12 @@ function resetVotes() {
   hiddenSet.clear();
   actedSet.clear();
   undoStack = [];
+  tonight = cleanTonight(null);
+  saveTonight();
   setCategory(currentCat);
-  showScreen('mainScreen');
-  render(true);
+  render();
+  showHome();
+  showToast('Preferences reset');
 }
 
 function resetAI() {
@@ -1590,7 +2060,8 @@ function backupData() {
     aiQuestions,
     aiGenCount,
     years: yearsTogether,
-    about: aboutUs
+    about: aboutUs,
+    tonight: { used: [...tonight.used], count: tonight.count }
   };
 }
 
@@ -1674,7 +2145,10 @@ async function importData(file) {
   aiGenCount = d.aiGenCount;
   yearsTogether = d.years;
   aboutUs = d.about;
-  const settingsSaved = [saveSetting('dv_years', yearsTogether), saveSetting('dv_about', aboutUs)].every(Boolean);
+  // Not in older backups. A sitting in progress is never carried over.
+  const t = isObject(d.tonight) ? d.tonight : {};
+  tonight = cleanTonight({ used: t.used, count: t.count });
+  const settingsSaved = [saveSetting('dv_years', yearsTogether), saveSetting('dv_about', aboutUs), saveTonight()].every(Boolean);
   undoStack = [];
   setCategory(currentCat);
   const saved = saveState() && settingsSaved;
@@ -1706,6 +2180,7 @@ function showToast(msg) {
 migrate();
 setCategory('all');
 render();
+renderHome();
 
 // Register service worker
 if ('serviceWorker' in navigator) {

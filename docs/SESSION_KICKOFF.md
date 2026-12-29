@@ -7,13 +7,16 @@ This is a couples conversation card PWA. Single-file app (`index.html`), no fram
 ## Before You Start
 
 1. Read `docs/PROJECT_STATE.md` for full architecture, file structure, and mechanics
-2. The app was originally exported from Claude's mobile app — watch for formatting artifacts if the user pastes new content (en-dashes instead of `--`, curly/smart quotes in code, markdown fences in HTML)
-3. All app state lives in localStorage — there is no backend. Changing its shape means handling existing data (`SCHEMA_VERSION`, `migrate()`, backup import)
-4. If you change the fonts `<link>` in `index.html`, change `FONT_CSS` in `sw.js` to match
+2. Read `docs/NEXT_STEPS.md` for the open work, including one decision to ask the owner about
+3. The app was originally exported from Claude's mobile app — watch for formatting artifacts if the user pastes new content (en-dashes instead of `--`, curly/smart quotes in code, markdown fences in HTML)
+4. All app state lives in localStorage — there is no backend. Changing its shape means handling existing data (`SCHEMA_VERSION`, `migrate()`, backup import)
+5. If you change the fonts `<link>` in `index.html`, change `FONT_CSS` in `sw.js` to match
 
 ## Current Status
 
 - GitHub repo (`origin`) set up; pushing to `main` deploys to GitHub Pages. Uncommitted changes are not live (`git status`)
+- Opens on **Tonight**: a sitting of 6 cards, light to deep, with Next / Keep, an end screen and a "same time next week" calendar entry. Built December 2026, tested in headless Chrome only
+- The swipe deck is now **Browse**, reached from the Home screen
 - 8 question categories, 335 base questions + AI-generated
 - Love / skip for now / not for us, with undo; rounds reset per category
 - Loved screen (open, remove, share), personal settings, backup export/import

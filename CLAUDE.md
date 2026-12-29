@@ -4,10 +4,11 @@
 A couples conversation card PWA. Single-file vanilla app (`index.html`). No framework, no build step, no backend.
 
 ## Key files
-- `index.html` — the entire app (~1600 lines: HTML + CSS + JS)
+- `index.html` — the entire app (~2200 lines: HTML + CSS + JS)
 - `manifest.json` + `sw.js` — PWA support
 - `docs/PROJECT_STATE.md` — full architecture, hosting instructions, known issues
 - `docs/SESSION_KICKOFF.md` — quick context for new sessions
+- `docs/NEXT_STEPS.md` — open work for the next session
 
 ## Rules
 - Keep it as a single `index.html` — do not split into separate files

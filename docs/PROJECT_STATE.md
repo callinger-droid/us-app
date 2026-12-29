@@ -2,7 +2,7 @@
 
 ## What It Is
 
-A couples conversation card app (PWA) with Tinder-style swipe mechanics. Dark luxe aesthetic with gold accents, designed for mobile-first use. Originally prototyped in Claude's mobile app and exported.
+A couples conversation card app (PWA). It opens on **Tonight**, a short guided sitting of six cards; the full deck, with Tinder-style swipe mechanics, is one tap away as **Browse**. Dark luxe aesthetic with gold accents, designed for mobile-first use. Originally prototyped in Claude's mobile app and exported.
 
 ## Tech Stack
 
@@ -17,7 +17,7 @@ A couples conversation card app (PWA) with Tinder-style swipe mechanics. Dark lu
 
 ```
 (project folder)
-├── index.html                  ← entire app (HTML + CSS + JS, ~1700 lines)
+├── index.html                  ← entire app (HTML + CSS + JS, ~2200 lines)
 ├── manifest.json               ← PWA manifest (standalone, portrait, dark theme)
 ├── sw.js                       ← service worker (offline + updates)
 ├── icon.svg                    ← vector app icon (gold "Us" on dark)
@@ -44,7 +44,21 @@ A couples conversation card app (PWA) with Tinder-style swipe mechanics. Dark lu
 
 ## Key Mechanics
 
-### Voting
+### Tonight (the sitting)
+- The app opens on the Home screen: **Begin** deals a sitting; "Browse the whole deck" opens the swipe deck
+- A sitting is 6 cards that run light to deep (`TONIGHT_ARC`), then stops. Dealt by `dealTonight()`
+- Depth comes from the category for now (`CAT_DEPTH`): Surface, Faves, Would You Rather = 1; Hypotheticals, Wild, Thought = 2; Deep, Spicy = 3. This is a stand-in until each card has its own depth tag
+- The first card is one of 14 warm openers (`OPENERS`) while any are unused. A depth 3 card never comes first
+- Cards not yet dealt in a sitting come before repeats, and cards not yet met in Browse come before ones that were. The two cards at each depth come from different categories where possible. Hidden ("Not for us") cards are never dealt
+- Controls: **Next** (**Finish** on the last card), an optional **Keep**, and a small previous-card arrow. Nobody rates a card
+- Each card says who answers first: "Listener answers first" on cards 1, 3, 5 and "Reader answers first" on 2, 4, 6. It assumes one person holds the phone and reads all evening
+- "Either of you can pass · no reason needed" stays on screen under the card
+- **Keep** puts the card in Loved (score 1). Switching it off takes it out again. It does not trigger AI generation
+- End screen: "Keep one from tonight?" (the six cards, tap to keep or let go) and "Same time next week?" (a calendar file, `us-next-week.ics`, for a week after the sitting began, to the nearest quarter hour, 45 minutes long, with a reminder 30 minutes before)
+- Closing with ✕ part-way keeps the sitting: Home then offers "Continue · card X of 6" and "Deal a new evening". It survives a reload, and is dropped after 12 hours
+- Home's subtitle counts finished sittings ("3 evenings so far")
+
+### Voting (Browse)
 - **Love** (swipe right / heart): score +1. A score above 0 puts the question in Loved
 - **Skip for now** (swipe left / ✕): neutral, no score change; the question returns next round
 - **Not for us** (⊘): hides the question until restored in Settings
@@ -69,17 +83,23 @@ A couples conversation card app (PWA) with Tinder-style swipe mechanics. Dark lu
 - Three base questions (`s3`, `sp36`, `w20`) contain `{after}` or `{last}`, filled in by `qText()`, with generic wording if years is blank. Always display base questions through `qText()`
 
 ### Screens
-1. **Main** — category filters, card stack, undo / skip / love / not for us
-2. **Loved** — sorted by score; tap a question to open its card, ✕ to remove it, ⇪ to share the list (share sheet, or copy to clipboard)
-3. **Settings** — stats, about you two, API key (save/remove), restore hidden, backup export/import, reset preferences (keeps AI questions, years, description, key), remove AI questions
+1. **Home** (`homeScreen`) — Begin or continue a Tonight sitting, Browse, Loved, Settings
+2. **Tonight** (`tonightScreen`) — the sitting, then its end screen
+3. **Browse** (`mainScreen`) — category filters, card stack, undo / skip / love / not for us. ← returns to Home
+4. **Loved** — sorted by score; tap a question to open its card, ✕ to remove it, ⇪ to share the list (share sheet, or copy to clipboard)
+5. **Settings** — stats, about you two, API key (save/remove), restore hidden, backup export/import, reset preferences (keeps AI questions, years, description, key; clears Tonight history), remove AI questions
+
+Loved and Settings open from Home or Browse, and their back button returns to whichever it was (`backTo`).
 
 ### Backup
 - Export: `us-backup-YYYY-MM-DD.json` via the share sheet, or a download. **The API key is never included**
-- Format: `{app: "us", schema: 2, exportedAt, votes, seen, hidden, acted, aiQuestions, aiGenCount, years, about}`
+- Format: `{app: "us", schema: 2, exportedAt, votes, seen, hidden, acted, aiQuestions, aiGenCount, years, about, tonight: {used, count}}`
+- `tonight` is optional, so backups made before Tonight existed still import (Tonight history then starts empty). A sitting in progress is never exported
 - Import checks the file (max 20 MB), asks to confirm, then **replaces** everything except the API key. AI questions are restored as saved (no de-duplication, category filter or truncation); only structurally unusable or absurdly large entries are left out, and scores of 0 or below are dropped
 
 ### Keyboard and Accessibility
-- Main screen: `→` love, `←` skip (arrows are ignored while a category button has focus), `H` not for us, `U` undo
+- Browse: `→` love, `←` skip (arrows are ignored while a category button has focus), `H` not for us, `U` undo
+- Tonight: `→` next, `←` previous card, `K` keep
 - Labelled buttons and inputs, `aria-pressed` filters, visible focus outline, toasts announced to screen readers, pinch-zoom allowed, layouts for small phones
 
 ## localStorage Keys
@@ -96,7 +116,8 @@ A couples conversation card app (PWA) with Tinder-style swipe mechanics. Dark lu
 | `dv_api_key` | Anthropic API key |
 | `dv_years` | Years together |
 | `dv_about` | Couple description |
-| `<key>_corrupt` | Copy of a damaged `dv_votes`, `dv_seen`, `dv_acted`, `dv_hidden` or `dv_ai_q` value |
+| `dv_tonight` | `{used, count, current}`: IDs dealt in past sittings, sittings finished, and the sitting in progress (`{ids, i, start, done, was}`) or `null` |
+| `<key>_corrupt` | Copy of a damaged `dv_votes`, `dv_seen`, `dv_acted`, `dv_hidden`, `dv_ai_q` or `dv_tonight` value |
 
 **One-time migration** (`migrate()`, when `dv_schema` is below 2): fills `dv_acted` from old votes and seen IDs, hides questions scored -4 or lower, and drops scores of 0 or below.
 
@@ -156,7 +177,11 @@ The local address is for testing only: on a phone it doesn't work offline, and i
 
 ## Known Issues / Future Work
 
-- [ ] Not tested on a real iPhone (sharing a backup file, file picker, clipboard, pinch-zoom)
+Details, context and suggested fixes for each open item are in `docs/NEXT_STEPS.md`.
+
+- [ ] Not tested on a real iPhone (sharing a backup file, file picker, clipboard, pinch-zoom, the Tonight calendar entry)
+- [ ] Tonight has not been watched in use by a couple yet
+- [ ] Tonight takes a card's depth from its category and uses a first-guess list of openers, until the deck is edited and tagged
 - [ ] The live AI call has not been run end to end with a real key since the request was rewritten
 - [ ] No "generate now" button and no retry if generation fails (it next runs at another multiple of 10 loves)
 - [ ] The peek card behind the front card is barely visible
@@ -164,7 +189,7 @@ The local address is for testing only: on a phone it doesn't work offline, and i
 - [ ] An installed app resumed from the background doesn't pick up updates until restarted
 - [ ] API key lives in the browser — fine for personal use; each person needs their own
 - [ ] App icons are auto-generated — could be replaced with designed ones
-- [ ] Could add: share a single question, couple sync
+- [ ] Could add: share a single question, couple sync, a choice between couple and group questions (see `docs/NEXT_STEPS.md`, item 12)
 
 ## Fixes Applied (from Claude Mobile Export)
 
