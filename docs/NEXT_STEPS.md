@@ -44,6 +44,8 @@ Each was a default picked to get something working. None is hard to change.
 
 These cannot be done from a coding session. Give the owner short, copy-paste-free steps and ask what they saw.
 
+The updated deploy workflow (`checkout@v7`, `configure-pages@v6`, `upload-pages-artifact@v5`, `deploy-pages@v5`, a manual "Run workflow" button, the artifact named per attempt) ran cleanly on its first push. The one-off failure seen before it ("No artifacts named github-pages were found") has no known cause; re-running a failed deploy should now be safe.
+
 ### 4. Try AI generation with a real key
 The request in `generateAIQuestions` was rewritten earlier and has never been run against the real API. It matches Anthropic's reference, and the browser preflight accepts its headers, but nothing more is proven. It was deliberately left untouched in this build.
 
@@ -82,17 +84,11 @@ Needs the hosted (https) version. A passenger does any tapping. In order:
 
 Try steps 3 to 7 both in the browser tab and in the Home Screen app. iOS may well stop speech when the phone is locked; if so, Drive needs the phone in a mount with the screen on, and the start panel should say so.
 
-### 7. Watch the first deploy
-`.github/workflows/pages.yml` was updated (`checkout@v7`, `configure-pages@v6`, `upload-pages-artifact@v5`, `deploy-pages@v5`, a manual "Run workflow" button, and the artifact named per attempt so a re-run cannot find two with one name). None of that has run. After the next push, check the Actions tab shows a green tick and the site updated.
-
-- **If it fails:** the previous versions were `@v4`, `@v4`, `@v3`, `@v4`.
-- The one-off failure seen before ("No artifacts named github-pages were found") has no known cause; re-running should now be safe.
-
 ## Refining: the deck
 
 Someone should edit the deck with the app in hand. Everything here was done in one pass by reading the cards, and no person has reviewed it.
 
-### 8. Review the tags, openers and goated picks
+### 7. Review the tags, openers and goated picks
 - **Tags (`CARD_TAGS`):** a wrongly loose audience tag puts a couple's card in front of a first date. Judgement calls worth a second look: `s30` and `d35` assume an age; `s51` assumes a shared city; `s39`, `d6` assume closeness; `d18`, `d23`, `t20` are marked couple-only as too personal or loaded for people who are dating; `s25` says "I" but is marked for anyone; `wyr8` (date or cause of your death) and `d8` (a private fear) are deep and marked for anyone, so they can come up on a first date.
 - **Cards that may not belong in a mixed setting:** `t16`, `t21`, `t34` (politics and climate, likely to start a row at a table). `w18` (turn-ons) and `w20` (a partner forgetting everything) sit in Wild but read as Spicy and Deep. `w17` is clunky.
 - **Near-duplicates:** `s17` / `hy8`, `w9` / `t24`, `s20` / `fv1`.
@@ -100,18 +96,18 @@ Someone should edit the deck with the app in hand. Everything here was done in o
 - **Openers (`OPENERS`):** 14 for a couple, 12 each for the other modes, all first guesses.
 - **Goated (`GOAT`):** 16 picks; three are couple-only (`d26`, `d43`, `sp32`).
 
-### 9. Read the new cards aloud
+### 8. Read the new cards aloud
 The 99 cards in `EXTRA_Q` have never been read to a person. The deepest are deliberately close for "any two people": `k11`, `k12`, `k14` (struggle, loneliness, what you need to hear) in the 15 questions, and `fd35`, `fd38` among the first-date cards. A first-date sitting uses 3, 3 and 2 cards by depth, so the set lasts about four sittings before base cards fill in.
 
 ## Code changes, most useful first
 
-### 10. Couples never see the new card sets
+### 9. Couples never see the new card sets
 A card with a `set` only appears in the modes that list it, and `couple` lists none. Many of the `social` and `date` cards would suit a couple. Decide whether to add them to `MODES.couple.sets`, or tag the ones that fit.
 
-### 11. AI generation only knows about couples
+### 10. AI generation only knows about couples
 The prompt says "a couple has loved these", and AI questions are treated as couple-only, so they never appear in the other modes. If generation should work for friends or groups, the prompt needs the mode, and each generated question needs an audience.
 
-### 12. Small things left from the build
+### 11. Small things left from the build
 - **Own questions** can be added and removed, not edited.
 - **Time together:** the end-of-sitting summary and the lifetime total can disagree when one card was up for more than 20 minutes. Backup import with a session in progress was not tested.
 - **Undo after a batch has landed:** undoing the 10th love and loving it again still generates another batch.

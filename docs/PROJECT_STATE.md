@@ -246,7 +246,6 @@ Details, context and suggested fixes for each open item are in `docs/NEXT_STEPS.
 - [ ] The live AI call has not been run end to end with a real key since the request was rewritten
 - [ ] AI questions are written for a couple and only appear in "Two of us"
 - [ ] Couples do not see the new first-date and friends cards
-- [ ] The updated deploy workflow has not run yet
 - [ ] API key lives in the browser — fine for personal use; each person needs their own
 - [ ] App icons are auto-generated — could be replaced with designed ones
 - [ ] Could add: share a single question, couple sync, editing an own question
