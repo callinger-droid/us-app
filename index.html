@@ -117,10 +117,10 @@ button:focus-visible{outline:2px solid var(--gold-light);outline-offset:2px;}
 
 /* ── HOME SCREEN ── */
 .home-body{flex:1;overflow-y:auto;display:flex;flex-direction:column;padding:16px 20px 24px;}
-.home-inner{margin:auto 0;display:flex;flex-direction:column;align-items:center;gap:14px;}
-.home-card{width:100%;background:var(--card);border:1px solid var(--border);border-radius:22px;padding:30px 26px 24px;text-align:center;position:relative;}
+.home-inner{margin:auto 0;display:flex;flex-direction:column;align-items:center;gap:12px;}
+.home-inner>.link-btn{padding:8px 12px;}
+.home-card{width:100%;background:var(--card);border:1px solid var(--border);border-radius:22px;padding:24px 24px 20px;text-align:center;position:relative;}
 .home-card::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 55% at 50% 0%,rgba(210,150,90,.07) 0%,transparent 70%);border-radius:inherit;pointer-events:none;}
-.home-eyebrow{font-size:.6rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
 .home-title{font-family:'Cormorant Garamond',serif;font-size:1.9rem;font-weight:400;line-height:1.2;color:var(--cream);}
 .home-text{font-size:.9rem;line-height:1.6;color:rgba(240,228,208,.72);margin:14px 0 18px;}
 .home-card .save-btn,.home-card .plain-btn{position:relative;}
@@ -130,12 +130,12 @@ button:focus-visible{outline:2px solid var(--gold-light);outline-offset:2px;}
 
 /* ── TONIGHT SCREEN ── */
 .tn-play{flex:1;display:flex;flex-direction:column;min-height:0;}
-.tn-dots{display:flex;justify-content:center;gap:8px;padding:14px 0 4px;}
+.tn-dots{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:14px 24px 4px;}
 .tn-dot{width:7px;height:7px;border-radius:50%;border:1px solid var(--gold);opacity:.35;}
 .tn-dot.on{background:var(--gold);opacity:1;}
 .card.tn-card,.card.tn-card:active{cursor:default;}
-.tn-turn{margin-top:20px;font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-light);position:relative;z-index:1;}
-.card.tight .tn-turn{margin-top:6px;}
+.tn-turn{margin-top:22px;padding:8px 18px;border:1px solid rgba(200,146,90,.55);border-radius:999px;background:rgba(200,146,90,.13);font-size:.88rem;line-height:1.25;letter-spacing:.02em;color:var(--gold-light);position:relative;z-index:1;max-width:100%;flex-shrink:0;}
+.card.tight .tn-turn{margin-top:8px;padding:5px 14px;}
 .tn-actions{padding:10px 20px 20px;display:flex;align-items:center;justify-content:center;gap:12px;}
 .pill-btn{height:54px;padding:0 22px;border-radius:27px;border:1.5px solid var(--border);background:var(--surface);color:var(--cream);font-family:'Jost',sans-serif;font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;cursor:pointer;transition:all .2s;}
 .pill-btn:active{transform:scale(.96);}
@@ -143,6 +143,9 @@ button:focus-visible{outline:2px solid var(--gold-light);outline-offset:2px;}
 .pill-btn[aria-pressed="true"]{border-color:rgba(220,80,80,.6);color:var(--love);}
 .tn-end{flex:1;overflow-y:auto;padding:16px 24px 24px;scrollbar-width:thin;}
 .tn-lead{font-family:'Cormorant Garamond',serif;font-size:1.6rem;text-align:center;color:var(--cream);margin:10px 0 24px;}
+.tn-more{text-align:center;margin:0 0 26px;}
+.tn-more .plain-btn{width:100%;padding:13px 18px;}
+.tn-more .setting-row-sub{margin-top:8px;}
 .keep-row{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;transition:border-color .2s;}
 .keep-row[aria-pressed="true"]{border-color:rgba(220,80,80,.45);}
 .keep-q{font-family:'Cormorant Garamond',serif;font-size:1.05rem;line-height:1.4;flex:1;min-width:0;color:var(--cream);overflow-wrap:anywhere;}
@@ -193,9 +196,12 @@ textarea.api-input{resize:vertical;min-height:84px;line-height:1.4;}
 .div{height:1px;background:var(--border);margin:0 20px;}
 
 /* ── WHO IS HERE (modes) ── */
-.mode-row{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;width:100%;}
-.mode-chip{padding:8px 14px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'Jost',sans-serif;font-size:.67rem;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:all .2s;}
-.mode-chip[aria-pressed="true"]{background:var(--card2);color:var(--cream);border-color:var(--gold);}
+.ask{width:100%;display:flex;flex-direction:column;gap:12px;}
+.ask-q{font-family:'Cormorant Garamond',serif;font-size:1.15rem;line-height:1.2;color:var(--gold-light);text-align:center;margin-bottom:8px;}
+.ask-row{display:flex;gap:6px;width:100%;}
+.ask-chip{flex:1 1 0;min-width:0;min-height:40px;padding:6px 4px;border-radius:12px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'Jost',sans-serif;font-size:.8rem;line-height:1.15;letter-spacing:.02em;cursor:pointer;transition:all .2s;}
+.ask-chip[aria-pressed="true"]{background:var(--card2);color:var(--cream);border-color:var(--gold);}
+.home-card .link-btn{position:relative;display:block;width:100%;padding:14px 12px 0;}
 .home-wide{width:100%;padding:14px 18px;}
 .home-slot{width:100%;display:flex;flex-direction:column;gap:10px;}
 .home-slot:empty{display:none;}
@@ -249,16 +255,27 @@ textarea.api-input{resize:vertical;min-height:84px;line-height:1.4;}
 .presence-home{font-size:.7rem;line-height:1.6;letter-spacing:.06em;color:var(--muted);text-align:center;}
 .presence-line{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);text-align:center;padding:6px 16px 0;}
 .presence-summary{font-size:.75rem;line-height:1.7;letter-spacing:.06em;color:var(--gold-light);text-align:center;margin:-14px 0 24px;text-wrap:balance;}
-.presence-veil{position:fixed;inset:0;z-index:60;display:flex;overflow-y:auto;padding:24px;background:rgba(10,7,5,.95);}
-.presence-dialog{margin:auto;width:100%;max-width:340px;background:var(--card);border:1px solid var(--border);border-radius:22px;padding:30px 26px 24px;text-align:center;animation:popIn .3s ease;}
-.presence-title{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:400;color:var(--gold-light);margin-bottom:14px;}
-.presence-text{font-size:.9rem;line-height:1.6;color:rgba(240,228,208,.72);margin-bottom:8px;}
-.presence-dialog .save-btn{margin-top:14px;}
+.presence-nudge{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1rem;line-height:1.4;color:rgba(240,228,208,.55);text-align:center;padding:8px 24px 0;text-wrap:balance;animation:presenceFade .8s ease;}
+@keyframes presenceFade{from{opacity:0;}to{opacity:1;}}
 .presence-switch{flex-shrink:0;width:46px;height:28px;border-radius:14px;border:1px solid var(--border);background:var(--surface);position:relative;cursor:pointer;transition:background .2s,border-color .2s;}
 .presence-switch::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--muted);transition:transform .2s,background .2s;}
 .presence-switch[aria-checked="true"]{background:rgba(200,146,90,.25);border-color:var(--gold);}
 .presence-switch[aria-checked="true"]::after{transform:translateX(18px);background:var(--gold-light);}
 /* ▲ presence: styles */
+
+/* ▼ community: styles */
+/* a question approved from someone's suggestion; a goated card shows its badge there */
+.card.community:not(.goat){padding-top:36px;}
+.card.community.tight:not(.goat){padding-top:26px;}
+.card.community:not(.goat)::after{content:'From the community';position:absolute;top:11px;left:0;right:0;font-size:.58rem;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);pointer-events:none;}
+.card.community.tight:not(.goat)::after{top:8px;}
+@media (max-height:640px){
+  .card.community:not(.goat){padding-top:30px;}
+  .card.community.tight:not(.goat){padding-top:24px;}
+  .card.community:not(.goat)::after{top:9px;}
+}
+.community-state{margin-top:8px;color:var(--gold-light);}
+/* ▲ community: styles */
 
 /* ▼ goat: styles */
 /* Goated: gold border and glow, a warm wash, and a badge in space kept clear at the top */
@@ -356,13 +373,13 @@ textarea.api-input{resize:vertical;min-height:84px;line-height:1.4;}
   <div class="div"></div>
   <div class="home-body">
     <div class="home-inner">
-      <div class="mode-row" id="modeRow" role="group" aria-label="Who is here"></div>
+      <div class="ask" id="askRow"></div>
       <div class="home-card">
-        <div class="home-eyebrow" id="homeEyebrow">Tonight</div>
         <div class="home-title" id="homeTitle">Six cards, light to deep</div>
-        <p class="home-text" id="homeText">One of you reads each card aloud. The card says who answers first, and that swaps every card. Either of you can pass, no reason needed.</p>
+        <p class="home-text" id="homeText">Whoever holds the phone reads each card aloud. The card says who answers first.</p>
         <button class="save-btn" id="beginBtn" onclick="beginTonight()">Begin</button>
         <button class="plain-btn" id="freshBtn" onclick="startTonight()" hidden>Deal a new evening</button>
+        <button class="link-btn" id="surpriseBtn" onclick="startSitting('surprise')">Surprise us · six at random</button>
       </div>
       <button class="plain-btn home-wide" id="know15Btn" onclick="startSitting('know15')" hidden>15 questions to really know someone</button>
 
@@ -401,6 +418,7 @@ textarea.api-input{resize:vertical;min-height:84px;line-height:1.4;}
 
     <!-- ▼ presence: sitting -->
     <div class="presence-line" id="presenceLine" hidden></div>
+    <div class="presence-nudge" id="presenceNudge" hidden>Other phones can rest, if you like. This one is the deck.</div>
     <!-- ▲ presence: sitting -->
 
     <div class="stack">
@@ -424,6 +442,11 @@ textarea.api-input{resize:vertical;min-height:84px;line-height:1.4;}
     <!-- ▼ presence: end -->
     <div class="presence-summary" id="presenceSummary" hidden></div>
     <!-- ▲ presence: end -->
+
+    <div class="tn-more" id="tnMore">
+      <button class="plain-btn" id="tnMoreBtn" onclick="keepGoing()">Keep going</button>
+      <div class="setting-row-sub">Carries on from where you are, not from the start.</div>
+    </div>
 
     <div class="setting-group">
       <div class="setting-label">Keep one from tonight?</div>
@@ -645,8 +668,8 @@ textarea.api-input{resize:vertical;min-height:84px;line-height:1.4;}
   </div>
   <div class="setting-row">
     <div>
-      <div class="setting-row-label" id="presenceRitualLabel">Phones-down invitation</div>
-      <div class="setting-row-sub">Before a new sitting</div>
+      <div class="setting-row-label" id="presenceRitualLabel">Phones-away line</div>
+      <div class="setting-row-sub">A quiet line over the first card of a new sitting</div>
     </div>
     <button class="presence-switch" id="presenceRitualSwitch" role="switch" aria-checked="true" aria-labelledby="presenceRitualLabel"></button>
   </div>
@@ -670,6 +693,20 @@ textarea.api-input{resize:vertical;min-height:84px;line-height:1.4;}
   </div>
 </div>
 <!-- ▲ goat: settings -->
+
+<!-- ▼ community: settings -->
+<div class="setting-group" id="communityGroup" hidden>
+  <div class="setting-label">Everyone's favourites</div>
+  <div class="setting-row">
+    <div>
+      <div class="setting-row-label" id="communityLabel">Count our loves</div>
+      <div class="setting-row-sub">When you love a card, it counts once towards the cards marked as favourites for everyone. Only which card is sent, with a random code for this phone. No names, and never a question you wrote or one made by AI.</div>
+      <div class="setting-row-sub community-state" id="communityState"></div>
+    </div>
+    <button class="presence-switch" id="communitySwitch" role="switch" aria-checked="true" aria-labelledby="communityLabel"></button>
+  </div>
+</div>
+<!-- ▲ community: settings -->
 
 <div class="setting-group">
   <div class="setting-label">Backup</div>
@@ -745,20 +782,6 @@ textarea.api-input{resize:vertical;min-height:84px;line-height:1.4;}
   </div>
 </div>
 <!-- ▲ drive: markup -->
-
-<!-- ▼ presence: markup -->
-<div class="presence-veil" id="presenceRitual" hidden>
-  <div class="presence-dialog" role="dialog" aria-modal="true" aria-labelledby="presenceRitualTitle" aria-describedby="presenceRitualText">
-    <h2 class="presence-title" id="presenceRitualTitle">Phones down</h2>
-    <div id="presenceRitualText">
-      <p class="presence-text">One phone stays on the table as the deck.</p>
-      <p class="presence-text">The others go away, or face down.</p>
-      <p class="presence-text">Do Not Disturb, if you like.</p>
-    </div>
-    <button class="save-btn" id="presenceReadyBtn">We’re ready</button>
-  </div>
-</div>
-<!-- ▲ presence: markup -->
 
 <!-- ▼ goat: markup -->
 <div class="screen hidden" id="writeScreen">
@@ -1394,6 +1417,9 @@ const cleanCustom = list => (Array.isArray(list) ? list : [])
   .filter(q => isObject(q) && typeof q.q === 'string' && q.q.trim() && typeof q.id === 'string' && q.id)
   .map(q => ({ id: q.id.slice(0, 200), cat: normaliseCat(q.cat) || 'surface', q: q.q.slice(0, CUSTOM_MAX_LEN), mine: true }));
 let customQuestions = cleanCustom(readJSON('dv_custom_q', [], Array.isArray));
+// Questions approved from people's suggestions: { id, cat, q, community: true }.
+// Filled by the community feature; empty when the app has no backend.
+let communityQuestions = [];
 // Small saved settings and counters, for features. Use getPref and setPref,
 // with a key that starts with the feature's name ('drive.rate').
 let prefs = readJSON('dv_prefs', {}, isObject);
@@ -1464,7 +1490,7 @@ function migrate() {
 }
 
 function allQuestions() {
-  return [...BASE_Q, ...EXTRA_Q, ...aiQuestions, ...customQuestions];
+  return [...BASE_Q, ...EXTRA_Q, ...communityQuestions, ...aiQuestions, ...customQuestions];
 }
 
 function getScore(id) { return votes[id] || 0; }
@@ -1476,58 +1502,102 @@ function lovedQuestions() {
 // ─────────────────────────────────────────────
 // WHO IS HERE: the mode decides which cards fit and how a sitting runs
 // ─────────────────────────────────────────────
-// arc:    the depth of each card of a sitting, in order
+// arc:    the depth of each card of a sitting, in order (for the mood "A bit of both"; see arcFor)
 // couple: true if cards written only for a couple are allowed
 // sets:   extra-card sets that belong in this mode     prefer: the set dealt first
 // noCats: categories left out                          fixed: a set played in its own order
 // turn(i, n): who answers card i of n first            again: offer "same time next week"
+// more:   the depths dealt by "Keep going" at the end of a sitting; none means it is not offered
+// random: depths and order are drawn at random, for the quick start
+// The turn line speaks to whoever holds the phone and reads the card: "you" is the reader.
 const MODES = {
   couple: {
-    label: 'Two of us', eyebrow: 'Tonight', title: 'Six cards, light to deep',
-    text: 'One of you reads each card aloud. The card says who answers first, and that swaps every card. Either of you can pass, no reason needed.',
-    arc: [1, 1, 2, 2, 3, 3], couple: true, sets: [], noCats: [], again: true,
-    turn: i => i % 2 === 0 ? 'Listener answers first' : 'Reader answers first',
+    label: 'Together', eyebrow: 'Tonight', title: 'Six cards, light to deep',
+    text: 'Whoever holds the phone reads each card aloud. The card says who answers first.',
+    arc: [1, 1, 2, 2, 3, 3], more: [2, 3, 3], couple: true, sets: [], noCats: [], again: true,
+    turn: i => i % 2 === 0 ? 'They answer first' : 'You answer first',
     pass: 'either of you can pass · no reason needed', endLead: 'That’s tonight.', fresh: 'Deal a new evening'
   },
   date: {
-    label: 'First date', eyebrow: 'First date', title: 'Eight cards that warm up slowly',
-    text: 'Pass the phone back and forth. The cards start easy and get a little more personal as you go. Either of you can pass, no reason needed.',
-    arc: [1, 1, 1, 2, 2, 2, 3, 3], couple: false, sets: ['date'], prefer: 'date', noCats: ['spicy'], again: false,
-    turn: i => i % 2 === 0 ? 'Listener answers first' : 'Reader answers first',
+    label: 'Dating', eyebrow: 'A date', title: 'Eight cards that warm up slowly',
+    text: 'Pass the phone back and forth. Whoever holds it reads the card aloud, and the card says who answers first.',
+    arc: [1, 1, 1, 2, 2, 2, 3, 3], more: [2, 2, 3], couple: false, sets: ['date'], prefer: 'date', noCats: ['spicy'], again: false,
+    turn: i => i % 2 === 0 ? 'They answer first' : 'You answer first',
     pass: 'either of you can pass · no reason needed', endLead: 'That’s the set.', fresh: 'Deal a new set'
   },
   friends: {
     label: 'Friends', eyebrow: 'Friends', title: 'Six cards for a good catch-up',
-    text: 'One of you reads each card aloud. The card says who answers first. Either of you can pass, no reason needed.',
-    arc: [1, 1, 2, 2, 3, 3], couple: false, sets: ['social'], prefer: 'social', noCats: ['spicy'], again: true,
-    turn: i => i % 2 === 0 ? 'Listener answers first' : 'Reader answers first',
+    text: 'Whoever holds the phone reads each card aloud. The card says who answers first.',
+    arc: [1, 1, 2, 2, 3, 3], more: [2, 3, 3], couple: false, sets: ['social'], prefer: 'social', noCats: ['spicy'], again: true,
+    turn: i => i % 2 === 0 ? 'They answer first' : 'You answer first',
     pass: 'either of you can pass · no reason needed', endLead: 'That’s the set.', fresh: 'Deal a new set'
   },
   group: {
-    label: 'Group · 3+', eyebrow: 'The table', title: 'Eight cards for the whole table',
-    text: 'One person reads each card aloud. The card says who starts, then everyone gets a turn. Anyone can pass, no reason needed.',
-    arc: [1, 1, 1, 2, 2, 2, 3, 3], couple: false, sets: ['social'], prefer: 'social', noCats: ['spicy'], again: false,
-    turn: i => ['Reader starts, then go left', 'Person on the reader’s right starts', 'Whoever spoke least starts', 'Reader picks who starts'][i % 4],
+    label: 'A few of us', eyebrow: 'The table', title: 'Eight cards for the whole table',
+    text: 'Whoever holds the phone reads each card aloud. The card says who starts, then everyone gets a turn.',
+    arc: [1, 1, 1, 2, 2, 2, 3, 3], more: [2, 2, 3], couple: false, sets: ['social'], prefer: 'social', noCats: ['spicy'], again: false,
+    turn: i => ['You start, then go left', 'The person on your right starts', 'Whoever has spoken least starts', 'You pick who starts'][i % 4],
     pass: 'anyone can pass · no reason needed', endLead: 'That’s the round.', fresh: 'Deal a new round'
   },
   unsure: {
     label: 'Not sure yet', eyebrow: 'No labels', title: 'Six cards, nothing assumed',
-    text: 'For when you have not put a name to it. No card here assumes what you are to each other. Either of you can pass, no reason needed.',
-    arc: [1, 1, 2, 2, 2, 3], couple: false, sets: ['date'], prefer: 'date', noCats: ['spicy'], again: false,
-    turn: i => i % 2 === 0 ? 'Listener answers first' : 'Reader answers first',
+    text: 'No card here assumes what you are to each other. Whoever holds the phone reads it aloud.',
+    arc: [1, 1, 2, 2, 2, 3], more: [2, 2, 3], couple: false, sets: ['date'], prefer: 'date', noCats: ['spicy'], again: false,
+    turn: i => i % 2 === 0 ? 'They answer first' : 'You answer first',
     pass: 'either of you can pass · no reason needed', endLead: 'That’s the set.', fresh: 'Deal a new set'
   },
   know15: {
     label: '15 questions', eyebrow: '15 questions', title: 'Fifteen questions to really know someone',
     text: 'The same fifteen, in the same order, each a step further in than the last. Both of you answer every one.',
     fixed: 'know15', couple: false, sets: ['know15'], noCats: [], again: false,
-    turn: i => i % 2 === 0 ? 'Both answer · listener first' : 'Both answer · reader first',
+    turn: i => i % 2 === 0 ? 'Both answer · they go first' : 'Both answer · you go first',
     pass: 'either of you can pass · no reason needed', endLead: 'That’s all fifteen.', fresh: 'Start again'
+  },
+  // The quick start: nothing is asked, so every card has to suit whoever is here,
+  // and the turn line cannot assume how many that is
+  surprise: {
+    label: 'Surprise', eyebrow: 'Surprise', title: 'Six cards at random',
+    text: 'Six cards at random that suit anyone.',
+    arc: [1, 2, 3, 1, 2, 3], more: [1, 2, 3], random: true, couple: false, sets: ['social'], noCats: ['spicy'], again: false,
+    turn: i => i % 2 === 0 ? 'You pick who answers first' : 'You answer first',
+    pass: 'anyone can pass · no reason needed', endLead: 'That’s the six.', fresh: 'Deal a new set'
   }
 };
-// The modes offered on Home, in order. 'know15' has its own button.
+// The modes Home's questions can lead to. 'know15' and 'surprise' have their own buttons.
 const MODE_CHOICES = ['couple', 'date', 'friends', 'group', 'unsure'];
+// "Two of us" leads to one of these, by what the two are to each other; "A few of us" is 'group'
+const PAIR_MODES = ['couple', 'date', 'friends', 'unsure'];
 let mode = MODE_CHOICES.includes(getPref('mode')) ? getPref('mode') : 'couple';
+
+// "What kind of night?" changes the depths of a sitting, not which cards fit
+const MOODS = {
+  light: { label: 'Keep it light', title: n => `${n} cards, kept light` },
+  mix: { label: 'A bit of both' },
+  deep: { label: 'Go deep', title: n => `${n} cards, straight to the deep end` }
+};
+const moodOf = id => Object.hasOwn(MOODS, id) ? id : 'mix';
+const moodNow = () => moodOf(getPref('mood'));
+const anyDepth = () => 1 + Math.floor(Math.random() * 3);
+// The depth of each card of a sitting. Light keeps to the shallow end with a few
+// middle cards to finish; deep skips the warm-up: half middle, half deep.
+function arcFor(modeId, moodId) {
+  const m = modeOf(modeId);
+  if (m.fixed) return [];
+  if (m.random) return m.arc.map(anyDepth);
+  const n = m.arc.length;
+  if (moodId === 'light') return m.arc.map((_, i) => i < Math.ceil(n * 0.6) ? 1 : 2);
+  if (moodId === 'deep') return m.arc.map((_, i) => i < n / 2 ? 2 : 3);
+  return m.arc;
+}
+// The depths "Keep going" adds
+function moreFor(modeId, moodId) {
+  const m = modeOf(modeId);
+  if (!m.more) return [];
+  if (m.random) return m.more.map(anyDepth);
+  if (moodId === 'light') return [1, 2, 2];
+  if (moodId === 'deep') return [3, 3, 3];
+  return m.more;
+}
 const modeOf = id => Object.hasOwn(MODES, id) ? MODES[id] : MODES.couple;
 
 // Stand-in for a card with no depth of its own: 1 light, 2 middle, 3 deep
@@ -1556,17 +1626,25 @@ const isOpener = (q, modeId) => !!q.open || (OPENERS[modeId] || []).includes(q.i
 
 // "Goated": cards marked as all-time favourites get the gold treatment
 const GOAT = new Set();
-const isGoat = q => GOAT.has(q.id);
+// Cards loved on many phones, as counted by the backend: id → how many.
+// Filled by the community feature; empty when the app has no backend.
+const GOAT_VOTES = new Map();
+const isGoat = q => GOAT.has(q.id) || GOAT_VOTES.has(q.id);
+// The small line under "Goated". A count is only claimed when there is one.
+const goatLine = q => GOAT_VOTES.has(q.id) ? `loved ${GOAT_VOTES.get(q.id)} times` : 'an all-time favourite';
 // Marks a card element for the question on it, so styles can pick it out
 function decorateCard(card, q) {
   card.classList.toggle('goat', !!q && isGoat(q));
   card.classList.toggle('mine', !!q && !!q.mine);
+  card.classList.toggle('community', !!q && !!q.community);
+  const goatSub = card.querySelector('.goat-badge-sub');
+  if (goatSub && q && isGoat(q)) goatSub.textContent = goatLine(q);
   card.dataset.set = (q && q.set) || '';
 }
 
 // Question text with the couple's own number of years filled in
 function qText(q) {
-  if (q.ai || q.mine) return q.q;
+  if (q.ai || q.mine || q.community) return q.q;
   const n = yearsTogether;
   const years = n === 1 ? '1 year' : `${n} years`;
   return q.q
@@ -2206,11 +2284,17 @@ function setMode(id) {
   if (!MODE_CHOICES.includes(id)) return;
   mode = id;
   setPref('mode', id);
+  if (PAIR_MODES.includes(id)) setPref('mode.pair', id);
   undoStack = [];
   renderModeFilters();
   setCategory(MODES[mode].noCats.includes(currentCat) ? 'all' : currentCat);
   renderHome();
   emit('mode', { mode });
+}
+
+function setMood(id) {
+  setPref('mood', moodOf(id));
+  renderHome();
 }
 
 // Category buttons for cards this mode leaves out are hidden
@@ -2251,10 +2335,11 @@ const TONIGHT_EXPIRES_MS = 12 * 60 * 60 * 1000;   // an unfinished sitting is dr
 const TONIGHT_MINUTES = 45;                       // length of the calendar entry
 
 // used: ids dealt in past sittings. count: sittings finished.
-// current: the sitting in progress, { ids, i, start, done, was, mode }, or null.
+// current: the sitting in progress, { ids, i, start, done, was, mode, mood, more }, or null.
 //   i is the card on screen, done means the end screen is showing,
-//   was holds the score a card had before "Keep" was switched off, and
-//   mode is who it was dealt for.
+//   was holds the score a card had before "Keep" was switched off,
+//   mode is who it was dealt for, mood the kind of night chosen then, and
+//   more counts the times "Keep going" added cards to it.
 function cleanTonight(d) {
   const t = { used: new Set(), count: 0, current: null };
   if (!isObject(d)) return t;
@@ -2265,7 +2350,8 @@ function cleanTonight(d) {
       && Number.isInteger(c.i) && c.i >= 0 && Number.isFinite(c.start)) {
     const was = Object.entries(isObject(c.was) ? c.was : {}).filter(([, v]) => Number.isFinite(v) && v > 0);
     const modeId = Object.hasOwn(MODES, c.mode) ? c.mode : 'couple';
-    t.current = { ids: c.ids, i: c.i, start: c.start, done: false, was: Object.fromEntries(was), mode: modeId };
+    const more = Number.isInteger(c.more) && c.more > 0 ? c.more : 0;
+    t.current = { ids: c.ids, i: c.i, start: c.start, done: false, was: Object.fromEntries(was), mode: modeId, mood: moodOf(c.mood), more };
   }
   return t;
 }
@@ -2307,12 +2393,16 @@ function tidySitting() {
   saveTonight();
 }
 
-// Picks the cards for a sitting: light first, deep last, new cards before repeats
-function dealTonight(modeId = mode) {
+// Picks the cards for a sitting: light first, deep last, new cards before repeats.
+// The mood sets the depths (arcFor). Given `after`, the cards a sitting already
+// has, it picks the cards "Keep going" adds instead (moreFor): none already in the sitting.
+function dealTonight(modeId = mode, moodId = 'mix', after = null) {
   const m = modeOf(modeId);
   const pool = allQuestions().filter(q => fits(q, modeId) && !hiddenSet.has(q.id));
   // A fixed set is played whole, in its own order
-  if (m.fixed) return pool.filter(q => q.set === m.fixed).sort((a, b) => (a.n || 0) - (b.n || 0));
+  if (m.fixed) return after ? [] : pool.filter(q => q.set === m.fixed).sort((a, b) => (a.n || 0) - (b.n || 0));
+  const arc = after ? moreFor(modeId, moodId) : arcFor(modeId, moodId);
+  const held = new Set((after || []).map(q => q.id));
   const tierOf = depth => pool.filter(q => depthOf(q) === depth);
   // A depth with nothing new left starts over
   [1, 2, 3].forEach(depth => {
@@ -2324,7 +2414,7 @@ function dealTonight(modeId = mode) {
   // Lowest first: not yet in a sitting, then written for this setting, then not yet met while browsing
   const rank = q => (tonight.used.has(q.id) ? 4 : 0) + (m.prefer && q.set !== m.prefer ? 2 : 0) + (actedSet.has(q.id) ? 1 : 0);
   const pick = (from, avoidCat) => {
-    const free = from.filter(q => !picked.includes(q));
+    const free = from.filter(q => !picked.includes(q) && !held.has(q.id));
     if (!free.length) return null;
     const best = Math.min(...free.map(rank));
     const top = free.filter(q => rank(q) === best);
@@ -2333,31 +2423,70 @@ function dealTonight(modeId = mode) {
     return choices[Math.floor(Math.random() * choices.length)];
   };
 
-  m.arc.forEach((depth, i) => {
+  arc.forEach((depth, i) => {
     const tier = tierOf(depth);
-    const lastCat = picked.length ? picked[picked.length - 1].cat : null;
-    const opener = i === 0 ? pick(tier.filter(q => isOpener(q, modeId) && !tonight.used.has(q.id))) : null;
+    const before = picked.length ? picked[picked.length - 1] : after && after[after.length - 1];
+    const lastCat = before ? before.cat : null;
+    const opener = i === 0 && !after && !m.random ? pick(tier.filter(q => isOpener(q, modeId) && !tonight.used.has(q.id))) : null;
     const q = opener || pick(tier, lastCat) || pick(pool, lastCat);
     if (q) picked.push(q);
   });
+  if (m.random) {
+    shuffle(picked);
+    // Any order, but a new sitting does not open on a deep card
+    const gentle = after ? 0 : picked.findIndex(q => depthOf(q) < 3);
+    if (gentle > 0) [picked[0], picked[gentle]] = [picked[gentle], picked[0]];
+    return picked;
+  }
   // Only matters when a depth ran short. The sort is stable, so the opener stays first.
   return picked.sort((a, b) => depthOf(a) - depthOf(b));
+}
+
+// Home asks up to three things before it deals, one tap each, and remembers the
+// answers: who is here and what two people are to each other (together, the
+// mode), then the kind of night (the mood). A few of us is not asked the second.
+function renderAsk() {
+  const pair = mode !== 'group';
+  const lastPair = PAIR_MODES.includes(getPref('mode.pair')) ? getPref('mode.pair') : 'couple';
+  const asks = [
+    ['Who’s here?', [['Two of us', pair, () => setMode(lastPair)], ['A few of us', !pair, () => setMode('group')]]],
+    pair && ['What are you to each other?', PAIR_MODES.map(id => [MODES[id].label, id === mode, () => setMode(id)])],
+    ['What kind of night?', Object.keys(MOODS).map(id => [MOODS[id].label, id === moodNow(), () => setMood(id)])]
+  ].filter(Boolean);
+  const row = document.getElementById('askRow');
+  const focused = row.contains(document.activeElement) ? document.activeElement.textContent : null;
+  row.replaceChildren(...asks.map(([question, choices], n) => {
+    const group = document.createElement('div');
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-labelledby', 'askQ' + n);
+    const label = document.createElement('div');
+    label.className = 'ask-q';
+    label.id = 'askQ' + n;
+    label.textContent = question;
+    const chips = document.createElement('div');
+    chips.className = 'ask-row';
+    chips.append(...choices.map(([text, chosen, choose]) => {
+      const chip = document.createElement('button');
+      chip.className = 'ask-chip';
+      chip.textContent = text;
+      chip.setAttribute('aria-pressed', chosen);
+      chip.onclick = choose;
+      return chip;
+    }));
+    group.append(label, chips);
+    return group;
+  }));
+  // The chips were redrawn; keep the keyboard on the one that was tapped
+  if (focused) [...row.querySelectorAll('.ask-chip')].find(b => b.textContent === focused)?.focus({ preventScroll: true });
 }
 
 function renderHome() {
   tidySitting();
   const c = tonight.current;
   const m = MODES[mode];
-  document.getElementById('modeRow').replaceChildren(...MODE_CHOICES.map(id => {
-    const chip = document.createElement('button');
-    chip.className = 'mode-chip';
-    chip.textContent = MODES[id].label;
-    chip.setAttribute('aria-pressed', id === mode);
-    chip.onclick = () => setMode(id);
-    return chip;
-  }));
-  document.getElementById('homeEyebrow').textContent = m.eyebrow;
-  document.getElementById('homeTitle').textContent = m.title;
+  renderAsk();
+  const mood = MOODS[moodNow()];
+  document.getElementById('homeTitle').textContent = mood.title ? mood.title(m.arc.length === 8 ? 'Eight' : 'Six') : m.title;
   document.getElementById('homeText').textContent = m.text;
   // A sitting in progress may have been dealt for someone else; say which it is
   const other = c && c.mode !== mode ? `${modeOf(c.mode).label} · ` : '';
@@ -2386,9 +2515,11 @@ function startTonight() {
 
 // Deals a new sitting for the given mode, replacing any in progress
 function startSitting(modeId) {
-  const cards = dealTonight(modeId);
+  // The mood asked on Home belongs to the modes it leads to, not to a fixed or random set
+  const moodId = MODE_CHOICES.includes(modeId) ? moodNow() : 'mix';
+  const cards = dealTonight(modeId, moodId);
   if (!cards.length) return showToast('Nothing to deal. Restore hidden questions in Settings');
-  tonight.current = { ids: cards.map(q => q.id), i: 0, start: Date.now(), done: false, was: {}, mode: modeId };
+  tonight.current = { ids: cards.map(q => q.id), i: 0, start: Date.now(), done: false, was: {}, mode: modeId, mood: moodId, more: 0 };
   emit('sitting:start', { mode: modeId, cards });
   openTonight();
 }
@@ -2476,7 +2607,7 @@ function tonightStep(by) {
   if (to < 0) return;
   if (to >= sittingCards().length) {
     c.done = true;
-    tonight.count++;
+    if (!c.more) tonight.count++; // a sitting that was carried on has been counted already
     tonightLock = Date.now() + 600;
     renderTonight(true);
     emit('sitting:end', { mode: c.mode, cards: sittingCards(), start: c.start, ms: Date.now() - c.start });
@@ -2558,6 +2689,9 @@ function renderTonightEnd(cards) {
   const m = modeOf(c.mode);
   document.getElementById('tnLead').textContent = m.endLead;
   document.getElementById('tnAgain').hidden = !m.again;
+  const more = moreFor(c.mode, c.mood).length;
+  document.getElementById('tnMore').hidden = !more;
+  document.getElementById('tnMoreBtn').textContent = `Keep going · ${more} more`;
   const counter = () => {
     const kept = cards.filter(q => getScore(q.id) > 0).length;
     document.getElementById('tnCounter').textContent = `${cards.length} ${cards.length === 1 ? 'card' : 'cards'} · ${kept} kept`;
@@ -2628,6 +2762,24 @@ async function addToCalendar(e) {
     showCalendarNote();
     document.getElementById('tnCalLink').click();
   }
+}
+
+// "Keep going" on the end screen: a few more cards on the same sitting, from the
+// depth it reached, so carrying on is not dealing a new one from the light end.
+// The counter, the dots, the time together and the end screen's list all carry on.
+function keepGoing() {
+  const c = tonight.current;
+  if (!c || !c.done || Date.now() < tonightLock) return;
+  const have = sittingCards();
+  const cards = dealTonight(c.mode, c.mood, have);
+  if (!cards.length) return showToast('No more cards to deal. Restore hidden questions in Settings');
+  c.ids = [...have, ...cards].map(q => q.id);
+  c.i = have.length;
+  c.done = false;
+  c.more = (c.more || 0) + 1;
+  tonightLock = Date.now() + 350;
+  saveTonight();
+  openTonight();
 }
 
 // The ✕: a sitting in progress is kept for later; from the end screen it is over
@@ -2940,7 +3092,7 @@ async function importData(file) {
   // Not in older backups
   const custom = cleanCustom(d.custom);
   // Count what will actually be in the app, the same way the screens do
-  const pool = [...BASE_Q, ...EXTRA_Q, ...d.aiQuestions, ...custom];
+  const pool = [...BASE_Q, ...EXTRA_Q, ...communityQuestions, ...d.aiQuestions, ...custom];
   const hiddenIds = new Set(d.hidden);
   const hidden = pool.filter(q => hiddenIds.has(q.id)).length;
   const loved = pool.filter(q => Object.hasOwn(d.votes, q.id) && !hiddenIds.has(q.id)).length;
@@ -3404,9 +3556,7 @@ on('card', ({ q, where }) => {
   if (!isGoat(q)) return;
   celebrateSoon = setTimeout(() => {
     const screen = document.getElementById(where === 'browse' ? 'mainScreen' : 'tonightScreen');
-    // Not while the phones-down invitation is still covering the first card
-    const covered = document.getElementById('presenceRitual')?.hidden === false;
-    if (!screen.classList.contains('hidden') && !covered) celebrate('sizzle');
+    if (!screen.classList.contains('hidden')) celebrate('sizzle');
   }, 350);
 });
 on('sitting:end', () => { clearTimeout(celebrateSoon); celebrate('finish'); });
@@ -3786,7 +3936,7 @@ function presenceRestore() {
 // ── Milestones ──
 const PRESENCE_TIMES = [15, 30, 45, 60, 90, 120];
 const PRESENCE_CARDS = [10, 20, 30, 50];
-const PRESENCE_WHO = { couple: 'each other', friends: 'each other', date: 'someone new', unsure: 'someone new', group: 'the people around this table' };
+const PRESENCE_WHO = { couple: 'each other', friends: 'each other', date: 'someone new', unsure: 'someone new', group: 'the people around this table', surprise: 'the people you are with' };
 // Every line has to read well with all of the names above
 const PRESENCE_LINES = {
   time: {
@@ -3818,7 +3968,7 @@ function presenceMilestoneSoon() {
 // Shows at most one note. Anything else that is due waits for a later card.
 function presenceMilestone() {
   const s = presenceSession;
-  if (!s || document.visibilityState === 'hidden' || !document.getElementById('presenceRitual').hidden) return;
+  if (!s || document.visibilityState === 'hidden') return;
   const showing = id => !document.getElementById(id).classList.contains('hidden');
   if (!showing('tonightScreen') && !showing('mainScreen')) return;
   for (const [kind, marks, value] of [['time', PRESENCE_TIMES, s.talkMs / 60000], ['cards', PRESENCE_CARDS, s.ids.length]]) {
@@ -3848,37 +3998,17 @@ function presenceUpdateLine() {
   if (el.hidden !== hide) { el.hidden = hide; fitCardText(); }
 }
 
-// ── Phones down ──
-let presenceReadyAfter = 0; // so a double tap on Begin cannot dismiss it unread
+// ── Phones away ──
+// A quiet line over the first card of a newly dealt sitting. There is nothing to
+// tap and nothing is covered: it goes when the card changes.
+let presenceNudgeFor = null; // the start time of the sitting it belongs to
 
-function presenceOpenRitual() {
-  document.getElementById('presenceRitual').hidden = false;
-  document.getElementById('tonightScreen').inert = true;
-  presenceReadyAfter = Date.now() + 400;
-  document.getElementById('presenceReadyBtn').focus({ preventScroll: true });
+function presenceNudge(show) {
+  const el = document.getElementById('presenceNudge');
+  if (el.hidden === !show) return;
+  el.hidden = !show;
+  fitCardText();
 }
-
-function presenceCloseRitual() {
-  const veil = document.getElementById('presenceRitual');
-  if (veil.hidden) return;
-  veil.hidden = true;
-  document.getElementById('tonightScreen').inert = false;
-  if (!document.getElementById('tonightScreen').classList.contains('hidden')) {
-    document.getElementById('tnNextBtn').focus({ preventScroll: true });
-  }
-}
-
-document.getElementById('presenceReadyBtn').addEventListener('click', () => {
-  if (Date.now() >= presenceReadyAfter) presenceCloseRitual();
-});
-
-// While the dialog is up, keys belong to it and not to the cards behind
-window.addEventListener('keydown', e => {
-  if (document.getElementById('presenceRitual').hidden) return;
-  e.stopPropagation();
-  if (e.key === 'Escape') { e.preventDefault(); presenceCloseRitual(); }
-  else if (e.key === 'Tab') { e.preventDefault(); document.getElementById('presenceReadyBtn').focus(); }
-}, true);
 
 // ── Stay awake while a sitting is on screen ──
 let presenceLock = null;
@@ -3908,7 +4038,7 @@ function presenceSleep() {
 }
 
 // ── Events ──
-on('card', ({ q, where, mode: modeId }) => {
+on('card', ({ q, where, i, mode: modeId }) => {
   const now = presenceNow();
   presenceTidy();
   if (!presenceSession) {
@@ -3923,6 +4053,10 @@ on('card', ({ q, where, mode: modeId }) => {
     presenceCredit(presenceSitting, now);
     presenceSaveSitting();
   }
+  if (where === 'sitting') {
+    if (i > 0) presenceNudgeFor = null;
+    presenceNudge(presenceNudgeFor !== null && presenceNudgeFor === tonight.current?.start && !!getPref('presence.ritual', true));
+  }
   presenceUpdateLine();
   presenceMilestoneSoon();
 });
@@ -3930,7 +4064,7 @@ on('card', ({ q, where, mode: modeId }) => {
 on('sitting:start', () => {
   presenceSitting = { id: tonight.current.start, talkMs: 0, last: null, away: false, on: false };
   presenceSaveSitting();
-  if (getPref('presence.ritual', true)) presenceOpenRitual();
+  presenceNudgeFor = tonight.current.start;
 });
 
 on('sitting:open', () => {
@@ -3981,7 +4115,7 @@ on('sitting:close', () => {
 });
 
 on('screen', name => {
-  if (name !== 'tonightScreen') { presenceCloseRitual(); presenceSleep(); }
+  if (name !== 'tonightScreen') presenceSleep();
 });
 
 on('home', () => {
@@ -4049,10 +4183,11 @@ presenceRestore();
 // ▲ presence: script
 
 // ▼ goat: script
-// Where a suggested question goes: the address of a form or inbox that accepts
-// one. The question text is appended as an encoded query parameter, q=…
-// Left empty, "Suggest for everyone" shares or copies the text instead.
-const COMMUNITY_URL = '';
+// The address of the app's backend (the backend/ folder, hosted separately),
+// with no slash on the end. It collects suggested questions and counts loves;
+// the community feature below does the talking. Left empty, the app sends
+// nothing anywhere and "Suggest for everyone" shares or copies the text instead.
+const COMMUNITY_API = 'https://web-production-51084338.up.railway.app';
 
 // A hand-picked starter list standing in for real votes. Most work for anyone;
 // d26, d43 and sp32 are for couples.
@@ -4186,13 +4321,10 @@ function goatMarkSuggested(id) {
   goatRenderList();
 }
 
-// Nothing is sent by the app itself: the person sends it, from a form or a share
+// With a backend the question is sent to wait for approval. Without one,
+// nothing is sent by the app itself: the person shares it.
 async function goatSuggest(q) {
-  if (COMMUNITY_URL) {
-    const join = COMMUNITY_URL.includes('?') ? '&' : '?';
-    window.open(COMMUNITY_URL + join + 'q=' + encodeURIComponent(q.q), '_blank', 'noopener');
-    return goatMarkSuggested(q.id);
-  }
+  if (COMMUNITY_API) return communitySuggest(q);
   const text = `A question suggestion for the Us deck (${catLabel(q.cat)}):\n\n${q.q}`;
   if (navigator.share) {
     try {
@@ -4211,8 +4343,8 @@ async function goatSuggest(q) {
 function goatRenderList() {
   const suggested = new Set(goatSuggested());
   document.getElementById('goatMineGroup').hidden = !customQuestions.length;
-  document.getElementById('goatNote').textContent = COMMUNITY_URL
-    ? 'Suggesting one opens a page and passes your question to it. Nothing is sent until you suggest.'
+  document.getElementById('goatNote').textContent = COMMUNITY_API
+    ? "Suggesting one sends it to be read. If it is chosen, it joins everyone's deck. A question you don't suggest stays on this phone."
     : 'Suggestions are shared from your phone; nothing is sent automatically.';
   document.getElementById('goatList').replaceChildren(...[...customQuestions].reverse().map(q => {
     const row = document.createElement('div');
@@ -4249,6 +4381,211 @@ on('settings', () => {
   document.getElementById('goatCount').textContent = n ? `${n} ${n === 1 ? 'question' : 'questions'}` : 'None yet';
 });
 // ▲ goat: script
+
+// ▼ community: script
+// Talks to the backend named by COMMUNITY_API (in the goat block). It does three things:
+//   1. sends the list of cards this phone loves, so favourites can be counted
+//   2. fetches the cards loved on many phones (GOAT_VOTES) and the questions
+//      approved from suggestions (communityQuestions)
+//   3. sends a question someone chose to suggest
+// With COMMUNITY_API empty none of it runs.
+//
+// What is sent for a love: the card's id and a random code made on this phone,
+// so the same phone is counted once. Never the wording, and never a question
+// written here or by AI. "Count our loves" in Settings turns it off and takes
+// this phone's loves back out of the count.
+const COMMUNITY_REFRESH_MS = 6 * 3600000; // how often the favourites are fetched
+const COMMUNITY_SEND_WAIT_MS = 4000;      // a pause, so an undo or a run of loves is one message
+const COMMUNITY_ID = /^c\d{1,7}$/;                // an approved suggestion
+const COMMUNITY_CARD = /^[a-z]{1,8}\d{1,7}$/;     // any card the backend counts
+
+let communityOwn = new Map(); // wording of an own question that was approved → its community id
+let communityTimer = null;
+let communitySending = false;
+
+const communityOn = () => getPref('community.on', true) !== false;
+
+function communityDevice() {
+  let id = getPref('community.device');
+  if (typeof id !== 'string' || !/^[a-f0-9]{32}$/.test(id)) {
+    id = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+    setPref('community.device', id);
+  }
+  return id;
+}
+
+// Takes the backend's answer: { goat: [[id, count], …], questions: [{ id, cat, aud, q }, …] }.
+// Everything in it is checked; anything odd is left out. While the app is in
+// use (live) questions are only added, so a card on screen is never pulled away.
+function communityApply(data, live) {
+  if (!isObject(data)) return;
+  const mine = new Set(customQuestions.map(q => goatKey(q.q)));
+  const builtIn = new Set([...BASE_Q, ...EXTRA_Q].map(q => goatKey(q.q)));
+  const taken = new Set();
+  const list = [];
+  communityOwn = new Map();
+  (Array.isArray(data.questions) ? data.questions : []).slice(0, 500).forEach(raw => {
+    if (!isObject(raw) || typeof raw.id !== 'string' || !COMMUNITY_ID.test(raw.id) || typeof raw.q !== 'string') return;
+    const text = raw.q.replace(/\s+/g, ' ').trim().slice(0, CUSTOM_MAX_LEN);
+    const key = goatKey(text);
+    if (!text || taken.has(raw.id) || taken.has(key) || builtIn.has(key)) return;
+    taken.add(raw.id);
+    taken.add(key);
+    // Their own question, approved: it stays "Yours" here, and loving it counts for the shared one
+    if (mine.has(key)) return communityOwn.set(key, raw.id);
+    const q = { id: raw.id, cat: normaliseCat(raw.cat) || 'surface', q: text, community: true };
+    if (raw.aud === 'a' || raw.aud === 'c') q.aud = raw.aud;
+    list.push(q);
+  });
+
+  const had = new Set(communityQuestions.map(q => q.id));
+  const added = list.filter(q => !had.has(q.id));
+  if (live) {
+    const now = new Set(list.map(q => q.id));
+    communityQuestions = [...communityQuestions.filter(q => !now.has(q.id)), ...list];
+    if (added.length) foldIntoDeck(added);
+  } else {
+    communityQuestions = list;
+  }
+
+  GOAT_VOTES.clear();
+  (Array.isArray(data.goat) ? data.goat : []).slice(0, 60).forEach(row => {
+    if (Array.isArray(row) && typeof row[0] === 'string' && COMMUNITY_CARD.test(row[0])
+        && Number.isInteger(row[1]) && row[1] > 0) GOAT_VOTES.set(row[0], row[1]);
+  });
+}
+
+// The last answer is kept, so the app has it offline and before the next fetch
+async function communityRefresh() {
+  if (!COMMUNITY_API) return;
+  const kept = readJSON('dv_community', {}, isObject);
+  if (Date.now() - (Number(kept.at) || 0) < COMMUNITY_REFRESH_MS) return;
+  try {
+    const res = await fetch(COMMUNITY_API + '/api/community', { credentials: 'omit' });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (!isObject(data)) return;
+    store('dv_community', JSON.stringify({ at: Date.now(), data }));
+    communityApply(data, true);
+    updateCounter();
+  } catch (e) {}
+}
+
+// The ids of the loved cards the backend counts
+function communityLoved() {
+  const ids = new Set();
+  lovedQuestions().forEach(q => {
+    if (q.ai) return;
+    if (q.mine) {
+      const shared = communityOwn.get(goatKey(q.q));
+      if (shared) ids.add(shared);
+    } else if (COMMUNITY_CARD.test(q.id)) {
+      ids.add(q.id);
+    }
+  });
+  return [...ids].sort();
+}
+
+function communityQueue() {
+  if (!COMMUNITY_API) return;
+  clearTimeout(communityTimer);
+  communityTimer = setTimeout(communitySend, COMMUNITY_SEND_WAIT_MS);
+}
+
+// Sends the whole list whenever it differs from the one last sent, so a missed
+// message is made up by the next. Switched off, the list sent is empty.
+// 'community.sent' is the list last received by the backend, as one string.
+async function communitySend() {
+  clearTimeout(communityTimer);
+  if (!COMMUNITY_API) return;
+  const ids = communityOn() ? communityLoved() : [];
+  const list = ids.join(',');
+  const sent = getPref('community.sent');
+  if (list === sent || (sent === undefined && !ids.length)) return;
+  if (communitySending) return communityQueue();
+  communitySending = true;
+  try {
+    // Plain text keeps the browser from asking the backend's permission first,
+    // and keepalive lets the message finish if the app is being closed
+    const res = await fetch(COMMUNITY_API + '/api/loves', {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({ device: communityDevice(), ids }),
+      credentials: 'omit',
+      keepalive: true
+    });
+    if (!res.ok) return;
+    setPref('community.sent', list);
+    communityRenderSettings();
+    // Said once, the first time a love is counted
+    if (ids.length && !getPref('community.told') && document.visibilityState === 'visible') {
+      setPref('community.told', true);
+      showToast("Your loves now count towards everyone's favourites, with no names. Settings can switch it off.");
+      // A longer read than most toasts
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => document.getElementById('toast').classList.remove('show'), 7000);
+    }
+  } catch (e) {
+  } finally {
+    communitySending = false;
+  }
+}
+
+async function communitySuggest(q) {
+  showToast('Sending…');
+  try {
+    const res = await fetch(COMMUNITY_API + '/api/suggest', {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({ q: q.q, cat: q.cat }),
+      credentials: 'omit'
+    });
+    if (res.status === 429) return showToast("That's plenty for today. Try again tomorrow");
+    if (res.status === 400) return showToast('Too short to send. Add a few words');
+    if (!res.ok) throw new Error('Suggest failed: ' + res.status);
+    goatMarkSuggested(q.id);
+    showToast('Sent ✓ It will be read before anyone else sees it');
+  } catch (e) {
+    showToast("Couldn't send. Try again when you're online");
+  }
+}
+
+function communityRenderSettings() {
+  const group = document.getElementById('communityGroup');
+  group.hidden = !COMMUNITY_API;
+  if (!COMMUNITY_API) return;
+  const on = communityOn();
+  document.getElementById('communitySwitch').setAttribute('aria-checked', on);
+  const n = (getPref('community.sent') || '').split(',').filter(Boolean).length;
+  document.getElementById('communityState').textContent = on
+    ? `${n} of your loved ${n === 1 ? 'card is' : 'cards are'} counted`
+    : (n ? 'Taking your loves out of the count…' : 'Nothing from this phone is counted');
+}
+on('settings', communityRenderSettings);
+
+document.getElementById('communitySwitch').addEventListener('click', async () => {
+  setPref('community.on', !communityOn());
+  setPref('community.told', true);
+  communityRenderSettings();
+  await communitySend();
+  communityRenderSettings();
+});
+
+// Loves change in many places (Browse, a sitting, Loved, undo, reset), so the
+// list is compared after any of them, on leaving, and at the next launch
+['vote', 'keep', 'reset', 'screen'].forEach(name => on(name, communityQueue));
+// A restored backup may carry another phone's record of what was sent
+on('import', () => { setPref('community.sent', '?'); communityQueue(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') communitySend();
+  else communityRefresh();
+});
+
+if (COMMUNITY_API) {
+  communityApply(readJSON('dv_community', {}, isObject).data, false);
+  setTimeout(() => { communityRefresh(); communityQueue(); }, 1500);
+}
+// ▲ community: script
 
 // ─────────────────────────────────────────────
 // INIT

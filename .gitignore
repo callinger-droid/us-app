@@ -1,0 +1,3 @@
+.DS_Store
+# The backend's local database, made when it is run on this computer
+backend/data/

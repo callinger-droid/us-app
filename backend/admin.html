@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Us · behind the scenes</title>
+<style>
+:root{--bg:#161210;--card:#211b17;--card2:#2a221d;--border:#3a2f28;--cream:#f0e4d0;--muted:#a39483;--gold:#c8925a;--gold-light:#e8b882;--love:#d06080;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--cream);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}
+main{max-width:760px;margin:0 auto;padding:20px 16px 80px;}
+h1{font-size:1.25rem;font-weight:600;margin:8px 0 2px;}
+h2{font-size:.78rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-light);margin:34px 0 10px;}
+p{margin:0 0 10px;}
+.muted{color:var(--muted);font-size:.88rem;}
+.warn{background:#3a2420;border:1px solid var(--love);border-radius:10px;padding:10px 14px;margin:14px 0;font-size:.9rem;}
+.box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;}
+.line{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;}
+textarea,input,select{width:100%;background:var(--card2);color:var(--cream);border:1px solid var(--border);border-radius:8px;padding:9px 10px;font:inherit;}
+textarea{resize:vertical;min-height:70px;}
+select{width:auto;}
+button{background:var(--card2);color:var(--cream);border:1px solid var(--border);border-radius:8px;padding:8px 14px;font:inherit;font-size:.9rem;cursor:pointer;}
+button:hover{border-color:var(--gold);}
+button.go{background:var(--gold);border-color:var(--gold);color:#1a1410;font-weight:600;}
+button.no{color:var(--love);}
+button:disabled{opacity:.5;cursor:default;}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 0;}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 16px;min-width:110px;}
+.stat b{display:block;font-size:1.4rem;font-weight:600;color:var(--gold-light);}
+.stat span{font-size:.78rem;color:var(--muted);}
+table{width:100%;border-collapse:collapse;font-size:.9rem;}
+th{text-align:left;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500;padding:6px 8px;border-bottom:1px solid var(--border);}
+td{padding:8px;border-bottom:1px solid var(--border);vertical-align:top;}
+td.n{font-variant-numeric:tabular-nums;font-weight:600;color:var(--gold-light);white-space:nowrap;}
+td.cat{color:var(--muted);white-space:nowrap;}
+.tag{display:inline-block;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border:1px solid var(--border);border-radius:10px;padding:1px 8px;margin-right:6px;}
+.tag.gold{color:var(--gold-light);border-color:var(--gold);}
+.scroll{overflow-x:auto;}
+[hidden]{display:none !important;}
+#gate{max-width:360px;margin:18vh auto 0;}
+</style>
+</head>
+<body>
+<main>
+
+<div id="gate">
+  <h1>Us · behind the scenes</h1>
+  <p class="muted">Enter the admin key to see suggestions and loves.</p>
+  <form id="gateForm">
+    <input type="password" id="key" autocomplete="current-password" aria-label="Admin key" placeholder="Admin key">
+    <div class="line"><button class="go" type="submit">Open</button><span class="muted" id="gateMsg" role="status"></span></div>
+  </form>
+</div>
+
+<div id="page" hidden>
+  <h1>Us · behind the scenes</h1>
+  <p class="muted">Suggested questions wait here until you decide. Loves are counted once per phone.</p>
+  <div class="warn" id="durableWarn" hidden>No storage volume is attached to this service, so everything on this page will be lost at the next deploy.</div>
+  <div class="stats" id="stats"></div>
+  <p class="muted" id="msg" role="status" style="margin-top:12px;min-height:1.4em;"></p>
+
+  <h2 id="pendingHead">Waiting for you</h2>
+  <div id="pending"></div>
+
+  <h2 id="approvedHead">In everyone's app</h2>
+  <div id="approved"></div>
+
+  <h2 id="rejectedHead">Turned down</h2>
+  <div id="rejected"></div>
+
+  <h2>Loves by card</h2>
+  <p class="muted" id="goatNote"></p>
+  <div class="line" style="margin:0 0 12px;">
+    <select id="catFilter" aria-label="Category"></select>
+    <input id="search" type="search" placeholder="Search the wording" aria-label="Search the wording" style="flex:1;min-width:160px;">
+    <button id="csv">Copy as CSV</button>
+  </div>
+  <div class="scroll"><table>
+    <thead><tr><th>Loves</th><th>Category</th><th>Card</th></tr></thead>
+    <tbody id="loves"></tbody>
+  </table></div>
+</div>
+
+</main>
+<script>
+'use strict';
+const CATS = { surface: 'Surface', deep: 'Deep', thought: 'Thought', spicy: 'Spicy', wild: 'Wild', wyr: 'Would You Rather', faves: 'Faves', hypo: 'Hypothetical' };
+const AUDS = { a: 'Anyone', c: 'Couples only' };
+const $ = id => document.getElementById(id);
+let key = sessionStorage.getItem('us_admin_key') || '';
+let data = null;
+
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+
+async function api(path, body) {
+  const res = await fetch(path, {
+    method: body ? 'POST' : 'GET',
+    headers: { Authorization: 'Bearer ' + key, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw Object.assign(new Error(json.error || 'Something went wrong'), { status: res.status });
+  return json;
+}
+
+const STATUS_TEXT = { 401: 'That key is not right.', 429: 'Too many wrong tries. Wait 15 minutes.', 503: 'The admin key has not been set on the server yet.' };
+
+async function open() {
+  $('gateMsg').textContent = 'Opening…';
+  try {
+    data = await api('/api/admin/data');
+  } catch (e) {
+    $('gateMsg').textContent = STATUS_TEXT[e.status] || 'Could not reach the server.';
+    if (e.status === 401) { sessionStorage.removeItem('us_admin_key'); key = ''; }
+    $('gate').hidden = false;
+    $('page').hidden = true;
+    return;
+  }
+  sessionStorage.setItem('us_admin_key', key);
+  $('gate').hidden = true;
+  $('page').hidden = false;
+  draw();
+}
+
+$('gateForm').addEventListener('submit', e => {
+  e.preventDefault();
+  key = $('key').value.trim();
+  if (key) open();
+});
+
+async function decide(id, action, fields, button) {
+  if (button) button.disabled = true;
+  $('msg').textContent = 'Saving…';
+  try {
+    data = await api('/api/admin/suggestion', { id, action, ...fields });
+    $('msg').textContent = { approve: 'Approved. Each phone picks it up when the app is next opened; that can take up to six hours.', reject: 'Turned down.', pending: 'Moved back to waiting.', delete: 'Deleted.' }[action];
+    draw();
+  } catch (e) {
+    $('msg').textContent = e.status === 409 ? 'Another suggestion already has that wording.'
+      : e.status === 400 ? 'The question must be 8 to 300 characters.'
+      : e.status === 401 || e.status === 429 ? 'Signed out. Reload the page and enter the key again.'
+      : 'Could not save. Try again.';
+    if (button) button.disabled = false;
+  }
+}
+
+const when = ms => new Date(ms).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+const loveCount = id => (data.loves.find(row => row[0] === id) || [0, 0])[1];
+
+function picker(options, value, label) {
+  const select = el('select', { ariaLabel: label });
+  Object.entries(options).forEach(([v, text]) => select.append(el('option', { value: v, textContent: text })));
+  select.value = value;
+  return select;
+}
+
+function pendingBox(s) {
+  const text = el('textarea', { value: s.q, maxLength: 300, ariaLabel: 'Wording' });
+  const cat = picker(CATS, s.cat, 'Category');
+  const aud = picker(AUDS, s.aud, 'Who it suits');
+  const fields = () => ({ q: text.value, cat: cat.value, aud: aud.value });
+  const approve = el('button', { className: 'go', textContent: 'Approve' });
+  approve.onclick = () => decide(s.id, 'approve', fields(), approve);
+  const reject = el('button', { className: 'no', textContent: 'Turn down' });
+  reject.onclick = () => decide(s.id, 'reject', {}, reject);
+  return el('div', { className: 'box' },
+    text,
+    el('div', { className: 'line' }, cat, aud, approve, reject, el('span', { className: 'muted', textContent: 'Sent ' + when(s.at) })));
+}
+
+function decidedBox(s) {
+  const approved = s.status === 'approved';
+  const back = el('button', { textContent: approved ? 'Take out of the app' : 'Move back to waiting' });
+  back.onclick = () => decide(s.id, approved ? 'reject' : 'pending', {}, back);
+  const buttons = [back];
+  if (!approved) {
+    const remove = el('button', { className: 'no', textContent: 'Delete' });
+    remove.onclick = () => { if (confirm('Delete this suggestion for good?')) decide(s.id, 'delete', {}, remove); };
+    buttons.push(remove);
+  }
+  const n = loveCount('c' + s.id);
+  return el('div', { className: 'box' },
+    el('div', { textContent: s.q }),
+    el('div', { className: 'line' },
+      el('span', { className: 'tag', textContent: CATS[s.cat] || s.cat }),
+      el('span', { className: 'tag', textContent: AUDS[s.aud] || s.aud }),
+      ...(approved ? [el('span', { className: 'tag gold', textContent: n === 1 ? '1 love' : n + ' loves' })] : []),
+      ...buttons));
+}
+
+// A card's category and wording: the deck first, then approved suggestions
+function cardInfo(id) {
+  if (Object.hasOwn(data.deck, id)) return { cat: data.deck[id][0], q: data.deck[id][1] };
+  const s = /^c\d+$/.test(id) ? data.suggestions.find(x => 'c' + x.id === id) : null;
+  if (s) return { cat: s.cat, q: s.q + ' (suggested)' };
+  return { cat: '', q: '(card ' + id + ' is not in this copy of the deck)' };
+}
+
+function loveRows() {
+  const cat = $('catFilter').value;
+  const find = $('search').value.trim().toLowerCase();
+  return data.loves
+    .map(([id, n]) => ({ id, n, ...cardInfo(id) }))
+    .filter(row => (!cat || row.cat === cat) && (!find || row.q.toLowerCase().includes(find)));
+}
+
+function drawLoves() {
+  const rows = loveRows();
+  $('loves').replaceChildren(...rows.map(row => el('tr', {},
+    el('td', { className: 'n', textContent: (row.n >= data.goatMin ? '★ ' : '') + row.n }),
+    el('td', { className: 'cat', textContent: CATS[row.cat] || row.cat || '?' }),
+    el('td', { textContent: row.q }))));
+  if (!rows.length) $('loves').append(el('tr', {}, el('td', { colSpan: 3, className: 'muted', textContent: data.loves.length ? 'Nothing matches.' : 'No loves yet.' })));
+}
+
+function draw() {
+  const by = status => data.suggestions.filter(s => s.status === status);
+  const total = data.loves.reduce((sum, row) => sum + row[1], 0);
+  $('durableWarn').hidden = data.durable;
+  $('stats').replaceChildren(...[
+    [by('pending').length, 'waiting for you'], [by('approved').length, "in everyone's app"],
+    [data.phones, data.phones === 1 ? 'phone counted' : 'phones counted'], [total, total === 1 ? 'love' : 'loves']
+  ].map(([n, label]) => el('div', { className: 'stat' }, el('b', { textContent: n }), el('span', { textContent: label }))));
+
+  const sections = [['pending', pendingBox, 'Nothing is waiting.'], ['approved', decidedBox, 'No suggestions have been approved yet.'], ['rejected', decidedBox, '']];
+  sections.forEach(([status, box, empty]) => {
+    const list = by(status);
+    $(status).replaceChildren(...list.map(box));
+    if (!list.length && empty) $(status).append(el('p', { className: 'muted', textContent: empty }));
+    $(status + 'Head').hidden = !list.length && !empty;
+  });
+
+  $('goatNote').textContent = `A card with ${data.goatMin} or more loves (★) is marked gold in the app, up to 30 cards. Spicy cards are counted too.`;
+  drawLoves();
+}
+
+$('catFilter').append(el('option', { value: '', textContent: 'All categories' }),
+  ...Object.entries(CATS).map(([v, text]) => el('option', { value: v, textContent: text })));
+$('catFilter').addEventListener('change', drawLoves);
+$('search').addEventListener('input', drawLoves);
+
+$('csv').addEventListener('click', async () => {
+  const cell = text => '"' + String(text).replace(/"/g, '""') + '"';
+  const lines = ['loves,id,category,card', ...loveRows().map(r => [r.n, r.id, r.cat, cell(r.q)].join(','))];
+  try {
+    await navigator.clipboard.writeText(lines.join('\n'));
+    $('msg').textContent = 'Copied. Paste it into a spreadsheet.';
+  } catch (e) {
+    $('msg').textContent = 'Could not copy.';
+  }
+});
+
+if (key) open();
+</script>
+</body>
+</html>

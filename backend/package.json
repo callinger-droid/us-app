@@ -1,0 +1,12 @@
+{
+  "name": "us-app-backend",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Counts loved cards and collects suggested questions for the Us app",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

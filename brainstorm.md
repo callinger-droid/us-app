@@ -12,4 +12,13 @@ These are not finalized feature decisions - just a place to keep ideas to test a
 
 Round 2 - 
 - The prompt for put phones down is too assertive and in your face
-- should be a way to continue quesitons that odesnt feel like starting over, or prompt for paid 
+- should be a way to continue quesitons that odesnt feel like starting over, or prompt for paid
+- ![this part doesnt work](image.png) give me some more conssitent wording, i want it to be a 2-3 quick questions to sus out the group, vibe, and launch into questions. Then a last one that is quick start - random 
+- Make the listner answers reader ansers more differentaited than the rest of the text - is there a better verbage that sounds natural?
+
+Round 3 - 
+- Have what are you to eachtoher - new phrasing - also have it hidden unless we click the two 
+- dont have it move down when this happens, but appear below to select - Long term relationship - Dating - Friends - Havent decided : ) 
+- Keep it light - Deep - bit of both - Spicy 
+- change - 15 questions to really get to know someone 
+- Drive - does it actually play in car play? Need it to show and click through there

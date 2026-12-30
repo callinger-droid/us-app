@@ -22,21 +22,43 @@ What is left:
 - **Decision needed:** keep the repository public, or make it private. GitHub Pages on a private repository needs a paid GitHub plan, so the live site would stop unless the plan is upgraded or the app moves to another host.
 - **If the app gains a new file** (an image, a second script), add it to the `cp` line in the workflow or it will be missing from the live site.
 
-### 2. Where do suggested questions and votes go?
-The app has no backend, so "community sourced" and "goated because many people upvoted it" cannot be real yet.
+### 2. The backend is hosted: push, then try it with a phone
+The owner decided on 30 December 2026: a backend on Railway; a love counts as a vote, with a switch in Settings to turn it off, and Spicy cards counted too; a suggested question waits for the owner's approval and then joins everyone's deck.
 
-- **What exists:** people can write their own questions, and "Suggest for everyone" shares one as text from their phone. `GOAT` is a hand-picked list of 16 cards, not votes. The badge says "an all-time favourite", which is the picker's opinion.
-- **To decide:** where a suggestion should arrive (a form, an inbox, a hosted service), and whether votes are collected at all. Setting `COMMUNITY_URL` to a form's address makes "Suggest for everyone" open it with the question filled in (`?q=`). Counting votes needs a service of some kind, which is a change to the "no backend" rule.
-- **Until then:** consider whether the gold treatment should claim popularity at all, or be relabelled as an editor's pick.
+All of that is built and hosted: `backend/` runs on Railway at https://web-production-51084338.up.railway.app, and `COMMUNITY_API` in `index.html` holds that address. It was checked on Railway and from headless Chrome, never from a phone. `backend/README.md` has the hosting details and where the admin key is kept.
+
+What is left:
+
+1. **Commit and push**, if `git status` shows `index.html` still changed. Until then the live app sends nothing.
+2. **Try it with a phone:** love a card and look for the one-time note; open `/admin` on the server's address and find the love there; write a question, suggest it, approve it on the admin page, and see it arrive marked "From the community" (close and reopen the app; a phone asks at most every six hours).
+
+To check with the owner once it is running:
+
+- **How many loves make a card gold?** `GOAT_MIN` is 5, a guess. With few phones nothing will reach it, so the 16 hand-picked cards stay the only gold ones for a while. A voted card says "loved N times"; a hand-picked one still says "an all-time favourite", which is the picker's opinion.
+- **The one-time note** ("Your loves now count towards everyone's favourites, with no names. Settings can switch it off.") appears a few seconds after the first counted love, which may be mid-conversation.
+- **A count is per phone, not per person.** Two people sharing one phone are one love.
+- **Who a community question suits** is set when approving it (Anyone or Couples only). There is no depth setting; depth comes from the category.
+- **Anyone who finds the server's address can send loves and suggestions.** Limits per visitor slow this down but do not stop a determined person. Suggestions cannot reach anyone without approval.
+
+### 2a. Round 2 notes (`brainstorm.md`)
+Built from suggestions the owner approved, and not yet used by anyone:
+
+- **Home's three questions** replaced the row of five chips: Who's here? / What are you to each other? / What kind of night?, plus "Surprise us · six at random". To check with people: is "What kind of night?" right in daytime; should a few of us get a second question (the deck has no cards that tell old friends from people who just met); is half middle, half deep right for "Go deep", given how few deep cards suit anyone (item 7).
+- **Who answers first** is now a gold pill that speaks to the reader: "They answer first" / "You answer first". Check on a table that "you" is understood as whoever holds the phone.
+
+Still open:
+
+- **"Or prompt for paid"** at the end of a sitting. The backend has no accounts and takes no payment, so this needs a decision before any code.
 
 ### 3. Product choices the first build guessed at
 Each was a default picked to get something working. None is hard to change.
 
-- **Modes:** "Not sure yet" was read as two people who have not defined what they are; it deals first-date cards with a shorter arc. Is that what was meant? Should a group sitting reach deep cards at all? Should Loved and sitting history be kept separately per mode (they are shared)?
+- **Modes:** the old "First date" chip is now the answer "Dating", but its 42 cards were written for a first date. "Not sure yet" was read as two people who have not defined what they are; it deals first-date cards with a shorter arc. Is that what was meant? Should a group sitting reach deep cards at all? Should Loved and sitting history be kept separately per mode (they are shared)?
 - **Sound and sparkle:** every Keep and every love chimes and sparks; a goated card sizzles each time it comes up, including when stepping back to it. Too much mid-conversation? Both switches default to on.
 - **Drive:** starting it takes over the car's audio, so music or a podcast will probably stop. The question is shown, and read only when Read aloud (or the car's play / pause button) is pressed; reading every card is a setting, off by default. In "Two of us" it can show and read Spicy cards. There is no way to love or hide a card while driving, and the voice is chosen automatically.
 - **Time together:** milestones are only checked when a card comes up, so "an hour" appears on the first card after the hour. Quick skipping in Browse counts towards the card milestones. A card left up for more than 20 minutes ends the session.
-- **Phones down:** shown before every new sitting unless switched off in Settings.
+- **Phones away:** now one quiet line over the first card of a new sitting (it was a full-screen dialog; the owner found that too assertive). Is the line itself wanted, and is the wording right?
+- **Keep going:** three more cards at depths 2 3 3 (couple, friends) or 2 2 3 (the others), as often as wanted. Right number, right depths? Home's Begin still deals a new sitting from the light end after Done.
 - **Resume reload:** an app reopened after more than an hour reloads if Home or Browse is showing; from Browse that lands on Home and loses the undo history.
 - **Wording:** the Loved subtitle is now "to come back to"; the shared list is still headed "Questions we love".
 
@@ -63,7 +85,7 @@ Everything was tested in headless Chrome with touch emulation only. On an iPhone
 - A 300-character question on a small screen (text shrinks, then scrolls inside the card; see `fitCardText`), and the same on a goated card, which has a badge at the top.
 - After a new deploy: the first launch shows the old version and the second shows the new one. Also leave the app in the background for over an hour, reopen it on Home, and check it reloads by itself.
 - First load on a slow connection: the page should appear at once in plain fonts and switch to the real ones.
-- A sitting: the "Phones down" invitation, that the screen stays on, and at the end of a "Two of us" sitting tap "Add to calendar". It now opens the share sheet with a calendar file where the phone allows. **Check the share sheet actually offers Calendar**; if it only offers Mail or Files, the old download link was no worse and `addToCalendar` should go back to it.
+- A sitting: the phones-away line over the first card (readable, not in the way), that the screen stays on, "Keep going" on the end screen (the next card should feel like carrying on), and at the end of a "Two of us" sitting tap "Add to calendar". It now opens the share sheet with a calendar file where the phone allows. **Check the share sheet actually offers Calendar**; if it only offers Mail or Files, the old download link was no worse and `addToCalendar` should go back to it.
 - Lock the phone for a few minutes part-way through a sitting, then reopen. The same card should still be showing, or Home should offer "Continue".
 - Sound: tap Keep and listen. Nobody has heard these sounds. Try with the ring/silent switch both ways. Volume is one number, `celebrateMaster.gain.value`.
 - Write your own question: the keyboard must not cover the Save button.
@@ -87,6 +109,8 @@ Try steps 3 to 7 both in the browser tab and in the Home Screen app. iOS may wel
 ## Refining: the deck
 
 Someone should edit the deck with the app in hand. Everything here was done in one pass by reading the cards, and no person has reviewed it.
+
+**The review page.** `tools/review.html` lists every card with Keep, Kick and Note, lets the depth and audience be corrected, and filters and sorts the list. The judgement calls in item 7 are shown on the cards they are about. It is a working tool, not part of the app, and is not copied to the live site. The owner uses a private hosted copy that saves decisions as they go; opened as a plain file it saves in that browser only, and "Copy decisions" hands them over. After the deck changes, run `node tools/review-refresh.js` to rebuild the page's copy of the cards, and update the hosted copy. The same command rebuilds `backend/deck.json`, the wording the backend's admin page shows. Its "shares wording" hint only catches repeated phrases, not repeated ideas.
 
 ### 7. Review the tags, openers and goated picks
 - **Tags (`CARD_TAGS`):** a wrongly loose audience tag puts a couple's card in front of a first date. Judgement calls worth a second look: `s30` and `d35` assume an age; `s51` assumes a shared city; `s39`, `d6` assume closeness; `d18`, `d23`, `t20` are marked couple-only as too personal or loaded for people who are dating; `s25` says "I" but is marked for anyone; `wyr8` (date or cause of your death) and `d8` (a private fear) are deep and marked for anyone, so they can come up on a first date.
@@ -112,7 +136,7 @@ The prompt says "a couple has loved these", and AI questions are treated as coup
 - **Time together:** the end-of-sitting summary and the lifetime total can disagree when one card was up for more than 20 minutes. Backup import with a session in progress was not tested.
 - **Undo after a batch has landed:** undoing the 10th love and loving it again still generates another batch.
 - **A reload on a sitting's end screen** drops the sitting without its `sitting:close`, so the Keep-driven AI catch-up waits for the next sitting. Untested.
-- **Who answers first:** still assumes one person reads all evening; a group rotates through four rules. Watch people use it before changing this.
+- **Who answers first:** speaks to whoever holds the phone; a group rotates through four rules. Watch people use it before changing this.
 - **Icons:** still auto-generated from the SVG.
 - **Fonts flash:** the page now draws before the fonts arrive, so plain fonts may show for a moment, possibly even when the fonts are cached.
 
@@ -127,5 +151,6 @@ The prompt says "a couple has loved these", and AI questions are treated as coup
 - Syntax: extract the `<script>` body and run `node --check` on it; run `node --check sw.js`.
 - Browser: serve the project folder with `python3 -m http.server 8888` and open `http://localhost:8888`. The service worker caches the page, so use a private window or a fresh browser profile when testing page changes.
 - Existing data: any change to what is stored in localStorage must keep `migrate()` and backup import working. Test by loading the app with old-format data already in storage.
-- A new sitting opens with the "Phones down" invitation; a test that taps the sitting screen must dismiss it first (`#presenceReadyBtn`) or start with `dv_prefs` set to `{"presence.ritual":false}`.
+- Next, Finish, Done and Keep going ignore taps for a moment after the screen changes (`tonightLock`, up to 0.6 seconds), so a test must wait before tapping.
+- Backend: `node --check backend/server.js`, then run it as `backend/README.md` describes and point a copy of the app at it by setting `COMMUNITY_API` to `http://localhost:3000`. After the deck changes, run `node tools/review-refresh.js`: it also rebuilds `backend/deck.json`.
 - Adding a feature: give it its own `▼ name:` blocks and talk to the app through `on()` / `emit()` and `getPref()` / `setPref()` (see "How features plug in" in `PROJECT_STATE.md`).

@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deck review</title>
+<meta name="claude:search" content="A review list for a deck of conversation cards. Each question can be kept, kicked or given a note to amend it, and its depth and audience can be corrected. The list filters and sorts by status, depth, audience, category and set, and flags cards that read alike. A card editor, question bank triage, content review queue.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a summary band, a sticky bar of filters, then one row per card
+   with the question set in the app's own card face and three decisions beside it. */
+:root {
+  --bg: #f3eeeb;
+  --panel: #fcfaf8;
+  --ink: #2a1614;
+  --muted: #76615c;
+  --line: #e0d4ce;
+  --accent: #8a4b1f;
+  --keep: #2c7a52;
+  --kick: #b3372e;
+  --amend: #5450b0;
+  --flag: #8f6200;
+  --display: 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif;
+  --body: 'Jost', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f0909;
+    --panel: #1a0f0f;
+    --ink: #f0e4d6;
+    --muted: #a8928a;
+    --line: #36221f;
+    --accent: #e8b882;
+    --keep: #62c391;
+    --kick: #f27d71;
+    --amend: #aaa6f7;
+    --flag: #e2b354;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f0909;
+  --panel: #1a0f0f;
+  --ink: #f0e4d6;
+  --muted: #a8928a;
+  --line: #36221f;
+  --accent: #e8b882;
+  --keep: #62c391;
+  --kick: #f27d71;
+  --amend: #aaa6f7;
+  --flag: #e2b354;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-text-size-adjust: 100%;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.wrap { max-width: 1060px; margin: 0 auto; padding: 0 20px; }
+
+/* Summary band */
+.top { padding: 28px 0 18px; display: flex; flex-direction: column; gap: 16px; }
+.top-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
+h1 { font-family: var(--display); font-weight: 600; font-size: 2.1rem; line-height: 1.1; margin: 0; text-wrap: balance; }
+.sync { color: var(--muted); font-size: .87rem; }
+.sync[data-tone="warn"] { color: var(--flag); }
+.summary { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.panel h2 { font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 500; color: var(--muted); margin: 0; }
+.big { font-size: 1.05rem; }
+.big b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--line); }
+.bar span { display: block; height: 100%; }
+.bar .keep { background: var(--keep); }
+.bar .amend { background: var(--amend); }
+.bar .kick { background: var(--kick); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .87rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; }
+.legend .keep i { background: var(--keep); }
+.legend .amend i { background: var(--amend); }
+.legend .kick i { background: var(--kick); }
+.legend .todo i { background: var(--line); }
+table.balance { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: .93rem; }
+table.balance th { font-weight: 400; color: var(--muted); text-align: right; padding: 2px 0 2px 12px; font-size: .84rem; }
+table.balance th:first-child, table.balance td:first-child { text-align: left; padding-left: 0; }
+table.balance td { text-align: right; padding: 3px 0 3px 12px; border-top: 1px solid var(--line); }
+.fine { color: var(--muted); font-size: .82rem; margin: 0; }
+
+/* Filters */
+.tools { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); padding: 10px 0; }
+.tools-in { display: flex; flex-direction: column; gap: 8px; }
+.tool-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.seg { display: flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--panel); }
+.seg button { border: 0; background: transparent; padding: 7px 12px; cursor: pointer; font-size: .9rem; color: var(--muted); border-right: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.seg button small { font-size: .8rem; opacity: .75; margin-left: 4px; }
+input[type="search"], select {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font-size: .9rem; min-width: 0;
+}
+input[type="search"] { flex: 1 1 180px; }
+select { flex: 0 1 auto; max-width: 100%; cursor: pointer; }
+.btn { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 7px 12px; cursor: pointer; font-size: .9rem; }
+.btn:hover { border-color: var(--muted); }
+.showing { color: var(--muted); font-size: .87rem; margin-left: auto; font-variant-numeric: tabular-nums; }
+.keys { color: var(--muted); font-size: .82rem; }
+kbd { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .78rem; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: var(--panel); color: var(--ink); }
+@media (hover: none) { .keys { display: none; } }
+
+/* Cards */
+.list { display: flex; flex-direction: column; gap: 10px; padding: 16px 0 80px; }
+.row {
+  background: var(--panel); border: 1px solid var(--line); border-left: 5px solid var(--line); border-radius: 10px;
+  padding: 14px 16px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 18px; align-items: start;
+  scroll-margin: 190px 0 120px;
+}
+.row[data-state="keep"] { border-left-color: var(--keep); }
+.row[data-state="amend"] { border-left-color: var(--amend); }
+.row[data-state="kick"] { border-left-color: var(--kick); }
+.row[data-state="kick"] .q { text-decoration: line-through; text-decoration-thickness: 1px; color: var(--muted); }
+.row.cur { border-top-color: var(--accent); border-right-color: var(--accent); border-bottom-color: var(--accent); }
+.row:focus-visible { outline-offset: 1px; }
+.body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .8rem; }
+.id { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .76rem; color: var(--muted); min-width: 3.2em; }
+.chip { border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; color: var(--muted); background: transparent; white-space: nowrap; }
+button.chip { cursor: pointer; color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, transparent); }
+button.chip:hover { border-color: var(--muted); }
+button.chip.changed { border-color: var(--amend); color: var(--amend); }
+.chip.fav { border-color: var(--accent); color: var(--accent); }
+.dots { letter-spacing: 1px; margin-right: 4px; font-size: .7rem; }
+.q { font-family: var(--display); font-weight: 500; font-size: 1.42rem; line-height: 1.28; margin: 0; overflow-wrap: anywhere; max-width: 34em; }
+.hint { font-size: .87rem; margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+.hint.flag { color: var(--flag); }
+.hint b { font-weight: 500; }
+.note { display: flex; flex-direction: column; gap: 4px; }
+.note[hidden] { display: none; }
+.note label { font-size: .8rem; color: var(--muted); }
+.note textarea { width: 100%; min-height: 58px; resize: vertical; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; line-height: 1.4; }
+.acts { display: flex; gap: 6px; }
+.act { border: 1px solid var(--line); background: transparent; border-radius: 8px; padding: 8px 14px; cursor: pointer; font-size: .9rem; font-weight: 500; min-width: 64px; }
+.act:hover { border-color: var(--muted); }
+.act[data-act="keep"][aria-pressed="true"] { background: var(--keep); border-color: var(--keep); color: var(--panel); }
+.act[data-act="kick"][aria-pressed="true"] { background: var(--kick); border-color: var(--kick); color: var(--panel); }
+.act[data-act="note"][aria-pressed="true"] { background: var(--amend); border-color: var(--amend); color: var(--panel); }
+.empty { padding: 40px 0; color: var(--muted); display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+
+/* Copy fallback */
+.copybox { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin: 14px 0 0; display: flex; flex-direction: column; gap: 8px; }
+.copybox[hidden] { display: none; }
+.copybox textarea { width: 100%; height: 160px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .78rem; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+
+@media (max-width: 760px) {
+  .summary { grid-template-columns: minmax(0, 1fr); }
+  .tools { position: static; }
+  .row { grid-template-columns: minmax(0, 1fr); scroll-margin: 12px 0; }
+  .acts .act { flex: 1; padding: 11px 8px; }
+  .q { font-size: 1.3rem; }
+  .showing { margin-left: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .act, .chip, .btn { transition: background-color .12s, border-color .12s, color .12s; }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div class="top-line">
+      <h1>Deck review</h1>
+      <span class="sync" id="sync" role="status"></span>
+    </div>
+    <div class="summary">
+      <section class="panel" aria-label="Progress">
+        <h2>Progress</h2>
+        <div class="big" id="progressText"></div>
+        <div class="bar" id="progressBar" aria-hidden="true"></div>
+        <div class="legend" id="progressLegend"></div>
+      </section>
+      <section class="panel" aria-label="The deck after your kicks">
+        <h2>The deck after your kicks</h2>
+        <table class="balance" id="balance"></table>
+        <p class="fine">Counts use your depth and audience corrections. The fixed 15 questions are left out.</p>
+      </section>
+    </div>
+  </header>
+</div>
+
+<div class="tools">
+  <div class="wrap tools-in">
+    <div class="tool-row">
+      <div class="seg" id="statusSeg" role="group" aria-label="Show by decision"></div>
+      <input type="search" id="f-search" placeholder="Search the wording or an id" aria-label="Search the wording or an id">
+      <button class="btn" id="copyBtn" type="button">Copy decisions</button>
+    </div>
+    <div class="tool-row">
+      <select id="f-depth" aria-label="Depth"></select>
+      <select id="f-aud" aria-label="Audience"></select>
+      <select id="f-cat" aria-label="Category"></select>
+      <select id="f-set" aria-label="Written for"></select>
+      <select id="f-mode" aria-label="Shows up for"></select>
+      <select id="f-look" aria-label="Second look"></select>
+      <select id="f-sort" aria-label="Sort"></select>
+      <button class="btn" id="reshuffleBtn" type="button" hidden>Reshuffle</button>
+      <span class="showing" id="showing"></span>
+    </div>
+    <div class="keys">
+      <kbd>J</kbd> <kbd>K</kbd> move &nbsp; <kbd>A</kbd> keep &nbsp; <kbd>X</kbd> kick &nbsp; <kbd>N</kbd> note &nbsp; <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> depth &nbsp; <kbd>C</kbd> audience &nbsp; <kbd>U</kbd> clear &nbsp; <kbd>Esc</kbd> leave a note
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="copybox" id="copyBox" hidden>
+    <label for="copyText">Copying was blocked. Select all of this and copy it.</label>
+    <textarea id="copyText" readonly></textarea>
+    <div><button class="btn" id="copyClose" type="button">Close</button></div>
+  </div>
+  <main class="list" id="list"></main>
+</div>
+
+<!-- The deck, written by tools/review-refresh.js from index.html. Do not edit by hand. -->
+<script id="deck" type="application/json">{"cards":[
+{"id":"s1","cat":"surface","set":"base","depth":1,"aud":"c","q":"What's a meal from early in our relationship you still think about?","open":["couple"],"goat":false,"modes":["couple"]},
+{"id":"s2","cat":"surface","set":"base","depth":1,"aud":"c","q":"If we could spend one weekend anywhere with no obligations, where right now?","open":["couple"],"goat":false,"modes":["couple"]},
+{"id":"s3","cat":"surface","set":"base","depth":1,"aud":"c","q":"What's something I do that still makes you laugh after {after}?","open":["couple"],"goat":false,"modes":["couple"]},
+{"id":"s4","cat":"surface","set":"base","depth":1,"aud":"a","q":"What's the best $20 you've spent recently?","open":["date","unsure"],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"s5","cat":"surface","set":"base","depth":1,"aud":"a","q":"What skill have you always wanted to learn but never started?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"s6","cat":"surface","set":"base","depth":1,"aud":"a","q":"If you had to rename yourself, what would you pick?","open":["group"],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"s7","cat":"surface","set":"base","depth":1,"aud":"a","q":"What era of your life had the best music taste?","open":["friends"],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"s8","cat":"surface","set":"base","depth":1,"aud":"a","q":"What would your perfect Saturday look like 10 years from now?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"s9","cat":"surface","set":"base","depth":2,"aud":"c","q":"Is there a trip we haven't taken that you think about more than you let on?","open":[],"goat":false,"modes":["couple"]},
+{"id":"s10","cat":"surface","set":"base","depth":1,"aud":"c","q":"What's a hobby you had before us that you sometimes miss?","open":[],"goat":false,"modes":["couple"]},
+{"id":"s11","cat":"surface","set":"base","depth":1,"aud":"c","q":"What's the most underrated city we've visited together?","open":[],"goat":false,"modes":["couple"]},
+{"id":"s12","cat":"surface","set":"base","depth":2,"aud":"a","q":"What's something you've changed your mind about in the last year?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"s13","cat":"surface","set":"base","depth":1,"aud":"c","q":"What would a documentary about us be called?","open":["couple"],"goat":false,"modes":["couple"]},
+{"id":"s14","cat":"surface","set":"base","depth":1,"aud":"c","q":"If we could swap careers for a month, what would you try?","open":[],"goat":false,"modes":["couple"]},
+{"id":"s15","cat":"surface","set":"base","depth":1,"aud":"a","q":"What's the best compliment a stranger has ever given you?","open":["friends"],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"s16","cat":"surface","set":"base","depth":2,"aud":"c","q":"What version of us in a parallel universe do you find most fascinating?","open":[],"goat":false,"modes":["couple"]},
+{"id":"s17","cat":"surface","set":"base","depth":1,"aud":"a","q":"What TV show or film would you most want to live inside for a week?","open":["date","unsure"],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"s18","cat":"surface","set":"base","depth":2,"aud":"a","q":"What's something you're quietly looking forward to that you haven't mentioned?","open":[],"goat":true,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"s19","cat":"surface","set":"base","depth":1,"aud":"a","q":"Describe your dream home in specific, embarrassing detail.","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"s20","cat":"surface","set":"base","depth":1,"aud":"a","q":"What's a smell that takes you somewhere specific instantly?","open":["date","unsure"],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"s21","cat":"surface","set":"base","depth":1,"aud":"c","q":"What's the most fun we've had with under $100?","open":["couple"],"goat":false,"modes":["couple"]},
+{"id":"s22","cat":"surface","set":"base","depth":1,"aud":"c","q":"What's a restaurant meal you wish we could replay exactly?","open":["couple"],"goat":false,"modes":["couple"]},
+{"id":"s23","cat":"surface","set":"base","depth":1,"aud":"a","q":"What's your most irrational food opinion?","open":["date","group","unsure"],"goat":true,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"s24","cat":"surface","set":"base","depth":1,"aud":"a","q":"What's the last book that actually stayed with you?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"s25","cat":"surface","set":"base","depth":1,"aud":"a","q":"What's something I don't know you're good at?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"s26","cat":"surface","set":"base","depth":1,"aud":"a","q":"What's a word in another language you wish existed in English?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"s27","cat":"surface","set":"base","depth":1,"aud":"a","q":"What movie have you seen most times and never get tired of?","open":["unsure"],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"s28","cat":"surface","set":"base","depth":1,"aud":"a","q":"What's an animal you'd be and why — be specific?","open":["group"],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"s29","cat":"surface","set":"base","depth":1,"aud":"a","q":"What's a decade you'd time-travel to just to experience the food and music?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"s30","cat":"surface","set":"base","depth":1,"aud":"c","q":"What's something about being in your 30s/40s that surprised you?","open":[],"goat":false,"modes":["couple"]},
+{"id":"s31","cat":"surface","set":"base","depth":1,"aud":"a","q":"What small, everyday thing do you appreciate more than you ever expected to?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"s32","cat":"surface","set":"base","depth":1,"aud":"c","q":"What's an inside joke between us that will never not be funny?","open":["couple"],"goat":false,"modes":["couple"]},
+{"id":"s33","cat":"surface","set":"base","depth":2,"aud":"a","q":"What's something you want more of in your life that costs nothing?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"s34","cat":"surface","set":"base","depth":1,"aud":"c","q":"What's a decision we made together that you're unexpectedly proud of?","open":[],"goat":false,"modes":["couple"]},
+{"id":"s35","cat":"surface","set":"base","depth":1,"aud":"c","q":"If we had to live somewhere totally different for a year, where would you choose?","open":[],"goat":false,"modes":["couple"]},
+{"id":"s36","cat":"surface","set":"base","depth":1,"aud":"c","q":"What's a concert or show you wish we'd seen together that's no longer possible?","open":[],"goat":false,"modes":["couple"]},
+{"id":"s37","cat":"surface","set":"base","depth":1,"aud":"a","q":"What's a trend you hate that you're slightly embarrassed to admit you secretly like?","open":["friends","group"],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"s38","cat":"surface","set":"base","depth":1,"aud":"a","q":"What was the last thing that made you genuinely, unexpectedly happy?","open":["friends"],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"s39","cat":"surface","set":"base","depth":1,"aud":"c","q":"What's something from your childhood you'd love to show me?","open":[],"goat":false,"modes":["couple"]},
+{"id":"s40","cat":"surface","set":"base","depth":1,"aud":"c","q":"What game — board, card, sport, video — do you think we'd be unstoppable at if we trained?","open":["couple"],"goat":false,"modes":["couple"]},
+{"id":"s41","cat":"surface","set":"base","depth":2,"aud":"a","q":"What's a compliment you've always wanted someone to give you but nobody has yet?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"s42","cat":"surface","set":"base","depth":1,"aud":"c","q":"What three things would you grab if the house was on fire and we were safe?","open":[],"goat":false,"modes":["couple"]},
+{"id":"s43","cat":"surface","set":"base","depth":1,"aud":"a","q":"If money were no object, what would tomorrow look like?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"s44","cat":"surface","set":"base","depth":2,"aud":"a","q":"What's something on your bucket list that feels more achievable now than five years ago?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"s45","cat":"surface","set":"base","depth":2,"aud":"a","q":"What's an opinion you hold that most people at dinner parties wouldn't?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"s46","cat":"surface","set":"base","depth":1,"aud":"a","q":"What's one thing you do alone that you think I'd enjoy if I tried it?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"s47","cat":"surface","set":"base","depth":1,"aud":"a","q":"What do you think is the single most beautiful place you've ever stood?","open":["date"],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"s48","cat":"surface","set":"base","depth":1,"aud":"c","q":"What's a colour that feels like us?","open":[],"goat":false,"modes":["couple"]},
+{"id":"s49","cat":"surface","set":"base","depth":1,"aud":"a","q":"What's something you've bought that was overpriced but you'd buy again instantly?","open":["unsure"],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"s50","cat":"surface","set":"base","depth":1,"aud":"a","q":"What animal that isn't a dog or cat would make the best pet?","open":["group"],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"s51","cat":"surface","set":"base","depth":1,"aud":"c","q":"What's the most honest review you'd give of the city we live in?","open":[],"goat":false,"modes":["couple"]},
+{"id":"s52","cat":"surface","set":"base","depth":1,"aud":"a","q":"What's a sport or activity you'd try if you knew you wouldn't be embarrassed?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"s53","cat":"surface","set":"base","depth":1,"aud":"c","q":"What's something we haven't done in years that we should bring back?","open":["couple"],"goat":false,"modes":["couple"]},
+{"id":"s54","cat":"surface","set":"base","depth":1,"aud":"a","q":"If you could have dinner with any three people from history, who are they and why?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"s55","cat":"surface","set":"base","depth":1,"aud":"a","q":"What's a risk you took that turned out better than expected?","open":["friends"],"goat":true,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"s56","cat":"surface","set":"base","depth":1,"aud":"c","q":"What would the tracklist of the soundtrack to our relationship be?","open":[],"goat":false,"modes":["couple"]},
+{"id":"s57","cat":"surface","set":"base","depth":1,"aud":"a","q":"What's a piece of clothing you own that you'd be embarrassed to explain?","open":["friends","group"],"goat":true,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"s58","cat":"surface","set":"base","depth":2,"aud":"a","q":"What do you think is the most underrated human experience?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"s59","cat":"surface","set":"base","depth":1,"aud":"c","q":"If our relationship had a genre, what would it be?","open":["couple"],"goat":false,"modes":["couple"]},
+{"id":"s60","cat":"surface","set":"base","depth":1,"aud":"a","q":"What's something small you do every day that's actually a form of self-care?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"d1","cat":"deep","set":"base","depth":2,"aud":"a","q":"What's something about yourself you're still genuinely figuring out?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"d2","cat":"deep","set":"base","depth":3,"aud":"c","q":"Is there a version of the life we didn't choose that you still quietly mourn?","open":[],"goat":false,"modes":["couple"]},
+{"id":"d3","cat":"deep","set":"base","depth":2,"aud":"a","q":"When do you feel most like yourself lately?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"d4","cat":"deep","set":"base","depth":3,"aud":"c","q":"What do you think I misunderstand about how you experience stress?","open":[],"goat":false,"modes":["couple"]},
+{"id":"d5","cat":"deep","set":"base","depth":2,"aud":"a","q":"Has the way you think about success changed significantly in the last five years?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"d6","cat":"deep","set":"base","depth":2,"aud":"c","q":"What's something you wish I asked you more about?","open":[],"goat":false,"modes":["couple"]},
+{"id":"d7","cat":"deep","set":"base","depth":2,"aud":"a","q":"What does 'home' mean to you right now — place, feeling, or person?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"d8","cat":"deep","set":"base","depth":3,"aud":"a","q":"What's a fear you've mostly kept to yourself?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"d9","cat":"deep","set":"base","depth":3,"aud":"a","q":"What's the hardest thing you've forgiven — yourself or someone else?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"d10","cat":"deep","set":"base","depth":2,"aud":"c","q":"What part of us feels strongest right now? What's worth nurturing?","open":[],"goat":false,"modes":["couple"]},
+{"id":"d11","cat":"deep","set":"base","depth":2,"aud":"a","q":"What would you want your life to have stood for, if you had to sum it up?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"d12","cat":"deep","set":"base","depth":3,"aud":"c","q":"What's something you gave up for us that you haven't fully processed?","open":[],"goat":false,"modes":["couple"]},
+{"id":"d13","cat":"deep","set":"base","depth":2,"aud":"a","q":"When was the last time you felt genuinely proud of yourself?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"d14","cat":"deep","set":"base","depth":3,"aud":"a","q":"Is there a relationship in your life you wish you'd handled differently?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"d15","cat":"deep","set":"base","depth":3,"aud":"c","q":"What's something you think we avoid talking about that we probably should?","open":[],"goat":false,"modes":["couple"]},
+{"id":"d16","cat":"deep","set":"base","depth":3,"aud":"c","q":"What do you need more of from me that you find hard to ask for?","open":[],"goat":false,"modes":["couple"]},
+{"id":"d17","cat":"deep","set":"base","depth":3,"aud":"a","q":"What does a good death look like to you?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"d18","cat":"deep","set":"base","depth":3,"aud":"c","q":"How has your relationship with your own body changed over the years?","open":[],"goat":false,"modes":["couple"]},
+{"id":"d19","cat":"deep","set":"base","depth":2,"aud":"a","q":"What belief did you grow up with that you've completely dismantled?","open":[],"goat":true,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"d20","cat":"deep","set":"base","depth":3,"aud":"c","q":"When do you feel closest to me? Is it different from what you'd have said 10 years ago?","open":[],"goat":false,"modes":["couple"]},
+{"id":"d21","cat":"deep","set":"base","depth":3,"aud":"a","q":"Is there a part of yourself you feel like you've lost since you were younger? Do you miss it?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"d22","cat":"deep","set":"base","depth":2,"aud":"a","q":"What's a dream — not a goal, a literal dream — that still lingers?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"d23","cat":"deep","set":"base","depth":3,"aud":"c","q":"What does loneliness feel like to you, even inside a relationship?","open":[],"goat":false,"modes":["couple"]},
+{"id":"d24","cat":"deep","set":"base","depth":3,"aud":"a","q":"Is there something you're tolerating in your life that you've stopped even naming?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"d25","cat":"deep","set":"base","depth":2,"aud":"a","q":"What do you think is your blind spot — the thing everyone else sees that you struggle to?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"d26","cat":"deep","set":"base","depth":3,"aud":"c","q":"What's a moment in our relationship that quietly changed you?","open":[],"goat":true,"modes":["couple"]},
+{"id":"d27","cat":"deep","set":"base","depth":2,"aud":"a","q":"What do you want the next five years to feel like — not look like, feel like?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"d28","cat":"deep","set":"base","depth":3,"aud":"a","q":"Is there a version of yourself you abandoned that you sometimes wish you hadn't?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"d29","cat":"deep","set":"base","depth":2,"aud":"c","q":"What's a compliment I've given you that you've held onto?","open":[],"goat":false,"modes":["couple"]},
+{"id":"d30","cat":"deep","set":"base","depth":3,"aud":"c","q":"What do you think I still misunderstand about what you went through growing up?","open":[],"goat":false,"modes":["couple"]},
+{"id":"d31","cat":"deep","set":"base","depth":2,"aud":"c","q":"How has your idea of a good friendship changed since we met?","open":[],"goat":false,"modes":["couple"]},
+{"id":"d32","cat":"deep","set":"base","depth":2,"aud":"a","q":"What's something you do out of obligation that you wish you could just stop?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"d33","cat":"deep","set":"base","depth":3,"aud":"a","q":"Is there someone in your life you've quietly outgrown but haven't admitted it to yourself?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"d34","cat":"deep","set":"base","depth":3,"aud":"a","q":"What's something you've accepted about yourself that used to make you ashamed?","open":[],"goat":true,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"d35","cat":"deep","set":"base","depth":2,"aud":"c","q":"What does ambition look like for you now versus when you were 25?","open":[],"goat":false,"modes":["couple"]},
+{"id":"d36","cat":"deep","set":"base","depth":3,"aud":"c","q":"What emotion are you least comfortable expressing to me, and why?","open":[],"goat":false,"modes":["couple"]},
+{"id":"d37","cat":"deep","set":"base","depth":3,"aud":"c","q":"What's a decision we made that you supported at the time but still wonder about?","open":[],"goat":false,"modes":["couple"]},
+{"id":"d38","cat":"deep","set":"base","depth":3,"aud":"c","q":"What is something you've never told me because the moment never felt right?","open":[],"goat":false,"modes":["couple"]},
+{"id":"d39","cat":"deep","set":"base","depth":2,"aud":"a","q":"What part of your younger self would be most surprised by who you became?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"d40","cat":"deep","set":"base","depth":3,"aud":"c","q":"What do you think we both need to let go of to be happier?","open":[],"goat":false,"modes":["couple"]},
+{"id":"d41","cat":"deep","set":"base","depth":3,"aud":"a","q":"Is there something you're currently grieving that you haven't named out loud?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"d42","cat":"deep","set":"base","depth":2,"aud":"a","q":"What's a story you tell about yourself that might not be entirely true anymore?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"d43","cat":"deep","set":"base","depth":2,"aud":"c","q":"What's something small I do that makes you feel genuinely loved?","open":[],"goat":true,"modes":["couple"]},
+{"id":"d44","cat":"deep","set":"base","depth":3,"aud":"c","q":"What do you wish someone had told you before we got together?","open":[],"goat":false,"modes":["couple"]},
+{"id":"d45","cat":"deep","set":"base","depth":2,"aud":"c","q":"What part of how we've grown together feels most surprising to you?","open":[],"goat":false,"modes":["couple"]},
+{"id":"d46","cat":"deep","set":"base","depth":2,"aud":"a","q":"What does rest actually look like for you — not sleep, but actual restoration?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"d47","cat":"deep","set":"base","depth":3,"aud":"a","q":"Is there something you've been meaning to do that you keep postponing because it scares you?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"d48","cat":"deep","set":"base","depth":3,"aud":"a","q":"What would you say to the version of yourself that was most lost?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"d49","cat":"deep","set":"base","depth":2,"aud":"c","q":"What's a limit I've pushed that you're glad I pushed?","open":[],"goat":false,"modes":["couple"]},
+{"id":"d50","cat":"deep","set":"base","depth":3,"aud":"a","q":"What would your relationship with yourself look like if it were a good one?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"d51","cat":"deep","set":"base","depth":2,"aud":"c","q":"What's something about us that you think has quietly made you a better person?","open":[],"goat":false,"modes":["couple"]},
+{"id":"d52","cat":"deep","set":"base","depth":2,"aud":"c","q":"What would you want someone reading our story to understand about who we are?","open":[],"goat":false,"modes":["couple"]},
+{"id":"d53","cat":"deep","set":"base","depth":3,"aud":"a","q":"What's something you're afraid you'll regret if you don't do it in the next decade?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"d54","cat":"deep","set":"base","depth":3,"aud":"a","q":"What do you think you deserve that you don't let yourself have?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"d55","cat":"deep","set":"base","depth":3,"aud":"a","q":"What does your inner critic sound like — whose voice is it really?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"d56","cat":"deep","set":"base","depth":3,"aud":"c","q":"What do you think I love about you that you struggle to see in yourself?","open":[],"goat":false,"modes":["couple"]},
+{"id":"d57","cat":"deep","set":"base","depth":3,"aud":"a","q":"What would you change about how you were raised — or wouldn't change?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"d58","cat":"deep","set":"base","depth":2,"aud":"a","q":"When did you last feel genuinely at peace, with no underlying noise?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"d59","cat":"deep","set":"base","depth":2,"aud":"c","q":"What do you want our relationship to look like when we're 70?","open":[],"goat":false,"modes":["couple"]},
+{"id":"d60","cat":"deep","set":"base","depth":3,"aud":"a","q":"What part of your life right now has no language yet — something you're living but can't fully articulate?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t1","cat":"thought","set":"base","depth":2,"aud":"a","q":"Is there a moral position you hold that most of your social circle would find uncomfortable?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t2","cat":"thought","set":"base","depth":2,"aud":"a","q":"Do you think free will is real in any meaningful sense?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t3","cat":"thought","set":"base","depth":2,"aud":"a","q":"What institution will we look back on with the most shame?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t4","cat":"thought","set":"base","depth":2,"aud":"a","q":"At what point does personal freedom become a moral failure toward others?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t5","cat":"thought","set":"base","depth":2,"aud":"a","q":"If you could guarantee one policy change in your lifetime, what would it be?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t6","cat":"thought","set":"base","depth":2,"aud":"a","q":"Do you think the internet made people more or less capable of genuine connection?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t7","cat":"thought","set":"base","depth":2,"aud":"c","q":"Is there a form of privilege we have that you think we still don't fully account for?","open":[],"goat":false,"modes":["couple"]},
+{"id":"t8","cat":"thought","set":"base","depth":2,"aud":"a","q":"What's the most dangerous idea that's currently mainstream?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t9","cat":"thought","set":"base","depth":2,"aud":"a","q":"If consciousness can be replicated, does the original version of you still matter?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t10","cat":"thought","set":"base","depth":2,"aud":"a","q":"Is radical honesty in relationships actually desirable, or is selective omission a form of care?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t11","cat":"thought","set":"base","depth":2,"aud":"a","q":"Do you think humans are fundamentally good, neutral, or something more complicated?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t12","cat":"thought","set":"base","depth":2,"aud":"a","q":"What does justice actually mean to you — punishment, restoration, or deterrence?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t13","cat":"thought","set":"base","depth":2,"aud":"a","q":"If you had to raise a child in a different country, where would you choose and why?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t14","cat":"thought","set":"base","depth":3,"aud":"a","q":"What do you think happens after we die — your gut answer, not the diplomatic one?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t15","cat":"thought","set":"base","depth":2,"aud":"a","q":"What's a hill you've decided isn't worth dying on that probably should be?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t16","cat":"thought","set":"base","depth":2,"aud":"a","q":"What does the left get consistently wrong? What does the right occasionally get right?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t17","cat":"thought","set":"base","depth":2,"aud":"a","q":"Will AI fundamentally change what it means to be human within our lifetime?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t18","cat":"thought","set":"base","depth":2,"aud":"a","q":"If you could redesign education from scratch, what would you actually keep?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t19","cat":"thought","set":"base","depth":2,"aud":"a","q":"What's a commonly accepted ethical norm you quietly question?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t20","cat":"thought","set":"base","depth":2,"aud":"c","q":"Is monogamy a natural human state, a cultural construct, or does the distinction even matter?","open":[],"goat":false,"modes":["couple"]},
+{"id":"t21","cat":"thought","set":"base","depth":2,"aud":"a","q":"What's the most intellectually dishonest thing your own political side does?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t22","cat":"thought","set":"base","depth":2,"aud":"a","q":"What piece of art — book, film, song — genuinely shifted how you see the world?","open":[],"goat":true,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t23","cat":"thought","set":"base","depth":2,"aud":"a","q":"Is it possible to truly know another person, or do we only know versions they project?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t24","cat":"thought","set":"base","depth":2,"aud":"a","q":"What's a conspiracy theory that, while probably wrong, asks a genuinely interesting question?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t25","cat":"thought","set":"base","depth":2,"aud":"a","q":"Is there a way to be deeply religious and intellectually honest simultaneously?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t26","cat":"thought","set":"base","depth":2,"aud":"a","q":"Should we be optimistic or pessimistic about the next 50 years? Make the actual case.","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t27","cat":"thought","set":"base","depth":2,"aud":"a","q":"What's the strongest argument for a political position you strongly oppose?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t28","cat":"thought","set":"base","depth":2,"aud":"a","q":"Is there a crime you think should be legal? A legal thing that should be a crime?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t29","cat":"thought","set":"base","depth":2,"aud":"a","q":"What would a truly just economic system actually look like?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t30","cat":"thought","set":"base","depth":2,"aud":"a","q":"Do you think suffering has intrinsic meaning or do we construct it retroactively?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t31","cat":"thought","set":"base","depth":2,"aud":"a","q":"What's the most under-discussed threat to democracy right now?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t32","cat":"thought","set":"base","depth":2,"aud":"a","q":"What does it mean to live a good life — your actual working definition, not the aspirational one?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t33","cat":"thought","set":"base","depth":2,"aud":"a","q":"Is there a universal morality or is it always contextual? And does it matter which is true?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t34","cat":"thought","set":"base","depth":2,"aud":"a","q":"What would you do differently about climate if you had actual political power tomorrow?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t35","cat":"thought","set":"base","depth":2,"aud":"a","q":"Is the nuclear family the best structure for raising children, or just the most convenient?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t36","cat":"thought","set":"base","depth":3,"aud":"a","q":"Do you think grief has a correct amount of time to last?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t37","cat":"thought","set":"base","depth":2,"aud":"a","q":"What's something you think smart people systematically get wrong?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t38","cat":"thought","set":"base","depth":2,"aud":"a","q":"Should humans try to extend lifespans indefinitely? What's the argument against it you find hardest to dismiss?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t39","cat":"thought","set":"base","depth":2,"aud":"a","q":"Is cancel culture a real phenomenon, a moral panic, or something more nuanced?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t40","cat":"thought","set":"base","depth":2,"aud":"a","q":"What's the most important thing the generation before us got right that we're at risk of losing?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t41","cat":"thought","set":"base","depth":2,"aud":"a","q":"Is there a version of nationalism or patriotism that isn't corrosive?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t42","cat":"thought","set":"base","depth":2,"aud":"a","q":"What do you think is the relationship between intelligence and happiness?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t43","cat":"thought","set":"base","depth":2,"aud":"a","q":"If you could only pass one value to the next generation, what would it be?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t44","cat":"thought","set":"base","depth":2,"aud":"a","q":"Is there a point at which it's ethical to lie — and where is that line for you?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t45","cat":"thought","set":"base","depth":2,"aud":"a","q":"Do you think social media is making empathy better or worse in practice?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t46","cat":"thought","set":"base","depth":2,"aud":"a","q":"What's something the current generation is getting genuinely right that older generations resist?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t47","cat":"thought","set":"base","depth":2,"aud":"a","q":"What's a form of violence that we've so normalized we no longer see it as violence?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t48","cat":"thought","set":"base","depth":2,"aud":"a","q":"Is there a point where wealth becomes actively immoral? What's the number?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t49","cat":"thought","set":"base","depth":2,"aud":"a","q":"What's the strongest case for religion even if you're not religious?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t50","cat":"thought","set":"base","depth":2,"aud":"a","q":"What aspect of modern life do you think future historians will find most baffling?","open":[],"goat":true,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t51","cat":"thought","set":"base","depth":2,"aud":"a","q":"Do you think beauty is objective in any sense, or entirely constructed?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t52","cat":"thought","set":"base","depth":2,"aud":"a","q":"What's the most interesting philosophical question you've encountered that you can't fully answer?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t53","cat":"thought","set":"base","depth":1,"aud":"a","q":"Is there a technology you think we should have never invented?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t54","cat":"thought","set":"base","depth":2,"aud":"a","q":"What does 'progress' actually mean when you strip away the politics?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t55","cat":"thought","set":"base","depth":2,"aud":"a","q":"Is there something about human nature that makes you genuinely pessimistic — not sad, just honest?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t56","cat":"thought","set":"base","depth":2,"aud":"a","q":"What would you want an alien civilization to know about humans if they asked you directly?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t57","cat":"thought","set":"base","depth":2,"aud":"a","q":"Is forgiveness always morally required, or are there limits?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t58","cat":"thought","set":"base","depth":2,"aud":"a","q":"What's the best argument against something you'd normally defend instinctively?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t59","cat":"thought","set":"base","depth":2,"aud":"a","q":"Do you think animals have a form of consciousness we systematically underestimate?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"t60","cat":"thought","set":"base","depth":1,"aud":"a","q":"What era of history would you genuinely not want to live through and why?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"sp1","cat":"spicy","set":"base","depth":2,"aud":"c","q":"What's something I did early in our relationship that you found mildly alarming but grew to love?","open":[],"goat":false,"modes":["couple"]},
+{"id":"sp2","cat":"spicy","set":"base","depth":3,"aud":"c","q":"What's a fantasy — travel, experience, anything — you've never fully admitted to me?","open":[],"goat":false,"modes":["couple"]},
+{"id":"sp3","cat":"spicy","set":"base","depth":3,"aud":"c","q":"What's the most attracted to me you've felt recently, and what triggered it?","open":[],"goat":false,"modes":["couple"]},
+{"id":"sp4","cat":"spicy","set":"base","depth":3,"aud":"c","q":"Is there something you've wanted to try together that you've held back from bringing up?","open":[],"goat":false,"modes":["couple"]},
+{"id":"sp5","cat":"spicy","set":"base","depth":3,"aud":"c","q":"When was the last time you wanted to be reckless with me and didn't?","open":[],"goat":false,"modes":["couple"]},
+{"id":"sp6","cat":"spicy","set":"base","depth":3,"aud":"c","q":"What's the most honest thing you've wanted to say to me but talked yourself out of?","open":[],"goat":false,"modes":["couple"]},
+{"id":"sp7","cat":"spicy","set":"base","depth":2,"aud":"c","q":"What's a physical or emotional detail about me that you notice but have never mentioned?","open":[],"goat":false,"modes":["couple"]},
+{"id":"sp8","cat":"spicy","set":"base","depth":3,"aud":"c","q":"If we had one night with zero consequences and zero responsibilities, what would you actually want to do?","open":[],"goat":false,"modes":["couple"]},
+{"id":"sp9","cat":"spicy","set":"base","depth":3,"aud":"c","q":"What do you think I secretly judge you for, and do you think you're right?","open":[],"goat":false,"modes":["couple"]},
+{"id":"sp10","cat":"spicy","set":"base","depth":3,"aud":"c","q":"Has your definition of intimacy changed since we first got together?","open":[],"goat":false,"modes":["couple"]},
+{"id":"sp11","cat":"spicy","set":"base","depth":2,"aud":"c","q":"What's something I could do this week that would make you feel deeply seen?","open":[],"goat":false,"modes":["couple"]},
+{"id":"sp12","cat":"spicy","set":"base","depth":2,"aud":"c","q":"What part of our relationship do you think outsiders misread most?","open":[],"goat":false,"modes":["couple"]},
+{"id":"sp13","cat":"spicy","set":"base","depth":2,"aud":"c","q":"What's an argument we had early on that you think about more than I'd expect?","open":[],"goat":false,"modes":["couple"]},
+{"id":"sp14","cat":"spicy","set":"base","depth":2,"aud":"c","q":"What's something you think we've gotten better at than most couples you know?","open":[],"goat":false,"modes":["couple"]},
+{"id":"sp15","cat":"spicy","set":"base","depth":2,"aud":"c","q":"Is there anything about how we met or got together that you've romanticized in a way that might not be accurate?","open":[],"goat":false,"modes":["couple"]},
+{"id":"sp16","cat":"spicy","set":"base","depth":2,"aud":"c","q":"What's a version of us in our 60s that genuinely excites you?","open":[],"goat":false,"modes":["couple"]},
+{"id":"sp17","cat":"spicy","set":"base","depth":2,"aud":"c","q":"What do you think is the sexiest non-physical thing about me right now?","open":[],"goat":false,"modes":["couple"]},
+{"id":"sp18","cat":"spicy","set":"base","depth":3,"aud":"c","q":"What's something you've always wanted to ask me but felt was off-limits?","open":[],"goat":false,"modes":["couple"]},
+{"id":"sp19","cat":"spicy","set":"base","depth":3,"aud":"c","q":"When do you feel most like partners? When do you feel most like strangers?","open":[],"goat":false,"modes":["couple"]},
+{"id":"sp20","cat":"spicy","set":"base","depth":2,"aud":"c","q":"What's a way I've changed that has surprised you — and is it mostly a good surprise?","open":[],"goat":false,"modes":["couple"]},
+{"id":"sp21","cat":"spicy","set":"base","depth":2,"aud":"c","q":"What's something you find privately hilarious about me that you'd never say?","open":[],"goat":false,"modes":["couple"]},
+{"id":"sp22","cat":"spicy","set":"base","depth":2,"aud":"c","q":"What would you want to revisit from earlier in our relationship — not to fix, just to feel again?","open":[],"goat":false,"modes":["couple"]},
+{"id":"sp23","cat":"spicy","set":"base","depth":2,"aud":"c","q":"Is there something we've grown into together that you never would have predicted?","open":[],"goat":false,"modes":["couple"]},
+{"id":"sp24","cat":"spicy","set":"base","depth":3,"aud":"c","q":"What's a thing I do that you find quietly, irrationally, annoying — the real answer?","open":[],"goat":false,"modes":["couple"]},
+{"id":"sp25","cat":"spicy","set":"base","depth":3,"aud":"c","q":"What makes you feel most desired — and are you getting enough of it?","open":[],"goat":false,"modes":["couple"]},
+{"id":"sp26","cat":"spicy","set":"base","depth":3,"aud":"c","q":"What's a secret ambition you've never told me because it felt too vulnerable?","open":[],"goat":false,"modes":["couple"]},
+{"id":"sp27","cat":"spicy","set":"base","depth":3,"aud":"c","q":"What's something you'd want our relationship to be that it isn't quite yet?","open":[],"goat":false,"modes":["couple"]},
+{"id":"sp28","cat":"spicy","set":"base","depth":2,"aud":"c","q":"When do you feel most alive with me?","open":[],"goat":false,"modes":["couple"]},
+{"id":"sp29","cat":"spicy","set":"base","depth":3,"aud":"c","q":"What would you want to change about how we fight — not less, just differently?","open":[],"goat":false,"modes":["couple"]},
+{"id":"sp30","cat":"spicy","set":"base","depth":3,"aud":"c","q":"What's the most courageous thing you've done for this relationship?","open":[],"goat":false,"modes":["couple"]},
+{"id":"sp31","cat":"spicy","set":"base","depth":3,"aud":"c","q":"What do you think I still don't fully appreciate about what you bring to this?","open":[],"goat":false,"modes":["couple"]},
+{"id":"sp32","cat":"spicy","set":"base","depth":2,"aud":"c","q":"What's the most romantic thing I've ever done that I've probably forgotten about?","open":[],"goat":true,"modes":["couple"]},
+{"id":"sp33","cat":"spicy","set":"base","depth":3,"aud":"c","q":"Is there something we haven't said out loud in a long time that we should say more?","open":[],"goat":false,"modes":["couple"]},
+{"id":"sp34","cat":"spicy","set":"base","depth":2,"aud":"c","q":"What fantasy — life, location, lifestyle — do we share but rarely talk about?","open":[],"goat":false,"modes":["couple"]},
+{"id":"sp35","cat":"spicy","set":"base","depth":2,"aud":"c","q":"What would you want the next chapter of us to feel like?","open":[],"goat":false,"modes":["couple"]},
+{"id":"sp36","cat":"spicy","set":"base","depth":2,"aud":"c","q":"What's something that still gives you butterflies about me, even after {after}?","open":[],"goat":false,"modes":["couple"]},
+{"id":"sp37","cat":"spicy","set":"base","depth":2,"aud":"c","q":"What do you think we need more adventure in — and what would that even look like?","open":[],"goat":false,"modes":["couple"]},
+{"id":"sp38","cat":"spicy","set":"base","depth":3,"aud":"c","q":"Is there a dynamic between us that you've noticed shifting, and how do you feel about it?","open":[],"goat":false,"modes":["couple"]},
+{"id":"sp39","cat":"spicy","set":"base","depth":3,"aud":"c","q":"What's a boundary you have that you've never fully explained to me?","open":[],"goat":false,"modes":["couple"]},
+{"id":"sp40","cat":"spicy","set":"base","depth":3,"aud":"c","q":"What's something you want more of that you're not sure how to ask for?","open":[],"goat":false,"modes":["couple"]},
+{"id":"w1","cat":"wild","set":"base","depth":1,"aud":"a","q":"If you woke up tomorrow as a different gender for a week, what's the first thing you'd do?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"w2","cat":"wild","set":"base","depth":1,"aud":"a","q":"What law would you break immediately if you knew you'd never be caught?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"w3","cat":"wild","set":"base","depth":1,"aud":"a","q":"If you had to pick one person from history to have as a living roommate, who and why?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"w4","cat":"wild","set":"base","depth":2,"aud":"a","q":"What would you confess if you had total immunity for 24 hours?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"w5","cat":"wild","set":"base","depth":2,"aud":"a","q":"What's something you've never told anyone, not because it's dark, but because it's embarrassing?","open":[],"goat":true,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"w6","cat":"wild","set":"base","depth":2,"aud":"a","q":"If you could give one memory to a stranger, which one would you choose?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"w7","cat":"wild","set":"base","depth":1,"aud":"a","q":"What's the most chaotic thing you could do tomorrow that you've genuinely considered?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"w8","cat":"wild","set":"base","depth":2,"aud":"a","q":"If you could erase one invention from history, what would cause the most interesting chaos?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"w9","cat":"wild","set":"base","depth":1,"aud":"a","q":"What's a conspiracy theory you've caught yourself almost believing for a second?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"w10","cat":"wild","set":"base","depth":2,"aud":"c","q":"If the world ended in a week and it was just us, how would you spend the last three days?","open":[],"goat":false,"modes":["couple"]},
+{"id":"w11","cat":"wild","set":"base","depth":1,"aud":"a","q":"What's the most out-of-character thing you've ever done that you secretly loved?","open":["friends"],"goat":true,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"w12","cat":"wild","set":"base","depth":2,"aud":"a","q":"If you could know one unknowable truth — the afterlife, someone's real thoughts, the meaning of life — which one?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"w13","cat":"wild","set":"base","depth":1,"aud":"a","q":"What would you do with a completely anonymous identity for one month?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"w14","cat":"wild","set":"base","depth":2,"aud":"c","q":"If our relationship were a country, what would its biggest scandal have been?","open":[],"goat":false,"modes":["couple"]},
+{"id":"w15","cat":"wild","set":"base","depth":1,"aud":"a","q":"What's the most expensive thing you've considered buying that you haven't admitted to?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"w16","cat":"wild","set":"base","depth":2,"aud":"a","q":"If you could live someone else's life for a year — not a famous person, just someone very different — who and why?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"w17","cat":"wild","set":"base","depth":2,"aud":"c","q":"What would you do differently about your 20s if you could redo them but had to stay together?","open":[],"goat":false,"modes":["couple"]},
+{"id":"w18","cat":"wild","set":"base","depth":3,"aud":"c","q":"What's the most unexpected thing that's ever turned you on — completely out of nowhere?","open":[],"goat":false,"modes":["couple"]},
+{"id":"w19","cat":"wild","set":"base","depth":1,"aud":"c","q":"If you had to describe us to an alien in three sentences, what would they be?","open":[],"goat":false,"modes":["couple"]},
+{"id":"w20","cat":"wild","set":"base","depth":3,"aud":"c","q":"What would you do if you woke up tomorrow and I had completely forgotten {last}?","open":[],"goat":false,"modes":["couple"]},
+{"id":"w21","cat":"wild","set":"base","depth":1,"aud":"c","q":"What would our relationship look like if we'd met in a completely different century?","open":[],"goat":false,"modes":["couple"]},
+{"id":"w22","cat":"wild","set":"base","depth":1,"aud":"a","q":"If you could give yourself one completely unfair advantage in life, what would it be?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"w23","cat":"wild","set":"base","depth":2,"aud":"a","q":"What's something that would scandalize your parents that you don't actually find scandalous?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"w24","cat":"wild","set":"base","depth":1,"aud":"a","q":"What's the wildest thing you'd do with 10 million dollars — the thing after all the responsible stuff?","open":["friends","group"],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"w25","cat":"wild","set":"base","depth":1,"aud":"a","q":"If you had to live in a completely different culture for the rest of your life, which one?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"wyr1","cat":"wyr","set":"base","depth":1,"aud":"a","q":"Would you rather always have to say everything on your mind or never be able to speak again?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"wyr2","cat":"wyr","set":"base","depth":1,"aud":"a","q":"Would you rather live in a treehouse or a houseboat?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"wyr3","cat":"wyr","set":"base","depth":1,"aud":"a","q":"Would you rather be able to fly but only at walking speed, or run but only at flying speed?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"wyr4","cat":"wyr","set":"base","depth":1,"aud":"a","q":"Would you rather relive the same day forever or fast-forward 10 years right now?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"wyr5","cat":"wyr","set":"base","depth":1,"aud":"a","q":"Would you rather have dinner with your 20-year-old self or your 80-year-old self?","open":[],"goat":true,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"wyr6","cat":"wyr","set":"base","depth":1,"aud":"a","q":"Would you rather always be slightly too hot or slightly too cold?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"wyr7","cat":"wyr","set":"base","depth":1,"aud":"a","q":"Would you rather give up your phone or your bed for a month?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"wyr8","cat":"wyr","set":"base","depth":3,"aud":"a","q":"Would you rather know the date of your death or the cause?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"wyr9","cat":"wyr","set":"base","depth":1,"aud":"a","q":"Would you rather have free first-class flights forever or free restaurant meals forever?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"wyr10","cat":"wyr","set":"base","depth":1,"aud":"a","q":"Would you rather be famous for something embarrassing or unknown for something brilliant?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"wyr11","cat":"wyr","set":"base","depth":1,"aud":"a","q":"Would you rather lose all your photos or all your music?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"wyr12","cat":"wyr","set":"base","depth":1,"aud":"a","q":"Would you rather have a rewind button or a pause button for your life?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"wyr13","cat":"wyr","set":"base","depth":1,"aud":"a","q":"Would you rather live without the internet or without air conditioning and heating?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"wyr14","cat":"wyr","set":"base","depth":1,"aud":"a","q":"Would you rather be able to talk to animals or speak every human language?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"wyr15","cat":"wyr","set":"base","depth":1,"aud":"a","q":"Would you rather always get the closest parking spot or never hit a red light again?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"wyr16","cat":"wyr","set":"base","depth":1,"aud":"a","q":"Would you rather have to sing everything you say or dance everywhere you go?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"wyr17","cat":"wyr","set":"base","depth":1,"aud":"a","q":"Would you rather be locked in a library for a weekend or a kitchen?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"wyr18","cat":"wyr","set":"base","depth":1,"aud":"a","q":"Would you rather live in a world with no mirrors or no cameras?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"wyr19","cat":"wyr","set":"base","depth":1,"aud":"a","q":"Would you rather have the ability to read minds but not turn it off, or be invisible but not turn it off?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"wyr20","cat":"wyr","set":"base","depth":1,"aud":"a","q":"Would you rather give up cheese or bread for the rest of your life?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"wyr21","cat":"wyr","set":"base","depth":1,"aud":"a","q":"Would you rather only be able to whisper or only be able to shout?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"wyr22","cat":"wyr","set":"base","depth":1,"aud":"a","q":"Would you rather never be stuck in traffic again or never have a slow internet connection again?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"wyr23","cat":"wyr","set":"base","depth":1,"aud":"a","q":"Would you rather have a personal chef or a personal masseuse?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"wyr24","cat":"wyr","set":"base","depth":1,"aud":"a","q":"Would you rather be the funniest person in every room or the smartest?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"wyr25","cat":"wyr","set":"base","depth":1,"aud":"a","q":"Would you rather your life had a soundtrack only you could hear, or subtitles only you could see?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"wyr26","cat":"wyr","set":"base","depth":1,"aud":"a","q":"Would you rather never have to clean again or never have to cook again?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"wyr27","cat":"wyr","set":"base","depth":1,"aud":"a","q":"Would you rather live in the mountains with fast internet or on the beach with no internet?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"wyr28","cat":"wyr","set":"base","depth":1,"aud":"c","q":"Would you rather swap lives with each other for a week or with a stranger?","open":[],"goat":false,"modes":["couple"]},
+{"id":"wyr29","cat":"wyr","set":"base","depth":1,"aud":"a","q":"Would you rather always know when someone is lying or always get away with lying?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"wyr30","cat":"wyr","set":"base","depth":1,"aud":"a","q":"Would you rather have one wish granted now or three wishes granted in 10 years?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"fv1","cat":"faves","set":"base","depth":1,"aud":"a","q":"What's your favourite smell and what memory does it unlock?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"fv2","cat":"faves","set":"base","depth":1,"aud":"a","q":"What's your all-time favourite meal — the one you'd request as your last?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"fv3","cat":"faves","set":"base","depth":1,"aud":"a","q":"What's your favourite time of day and what makes it yours?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"fv4","cat":"faves","set":"base","depth":1,"aud":"a","q":"What's your favourite sound in the world?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"fv5","cat":"faves","set":"base","depth":1,"aud":"a","q":"What's your favourite word? In any language.","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"fv6","cat":"faves","set":"base","depth":1,"aud":"a","q":"What's your favourite item of clothing you've ever owned?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"fv7","cat":"faves","set":"base","depth":1,"aud":"c","q":"What's your favourite thing about the place we live right now?","open":[],"goat":false,"modes":["couple"]},
+{"id":"fv8","cat":"faves","set":"base","depth":1,"aud":"a","q":"What's the best gift you've ever received?","open":["friends"],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"fv9","cat":"faves","set":"base","depth":1,"aud":"a","q":"What's your favourite way to waste an afternoon?","open":["date","unsure"],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"fv10","cat":"faves","set":"base","depth":1,"aud":"a","q":"What's the best thing you've ever eaten on holiday?","open":["date"],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"fv11","cat":"faves","set":"base","depth":1,"aud":"a","q":"What's your favourite song to drive to?","open":["date","group","unsure"],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"fv12","cat":"faves","set":"base","depth":1,"aud":"a","q":"What's your favourite texture — fabric, food, anything?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"fv13","cat":"faves","set":"base","depth":1,"aud":"a","q":"What's the best view you've ever had from a window?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"fv14","cat":"faves","set":"base","depth":2,"aud":"a","q":"What's your favourite thing about yourself that took you years to appreciate?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"fv15","cat":"faves","set":"base","depth":2,"aud":"a","q":"What's the best conversation you've ever had?","open":[],"goat":true,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"fv16","cat":"faves","set":"base","depth":1,"aud":"a","q":"What's your favourite comfort meal from childhood?","open":["date","friends","group","unsure"],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"fv17","cat":"faves","set":"base","depth":1,"aud":"a","q":"What's the best piece of advice anyone ever gave you?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"fv18","cat":"faves","set":"base","depth":1,"aud":"a","q":"What's your favourite season and what would you lose without it?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"fv19","cat":"faves","set":"base","depth":1,"aud":"a","q":"What's the best city you've ever walked around aimlessly?","open":["date","unsure"],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"fv20","cat":"faves","set":"base","depth":1,"aud":"c","q":"What's your favourite thing we do together that costs nothing?","open":["couple"],"goat":false,"modes":["couple"]},
+{"id":"fv21","cat":"faves","set":"base","depth":1,"aud":"a","q":"What's the best thing about being the age you are right now?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"fv22","cat":"faves","set":"base","depth":1,"aud":"a","q":"What's your favourite drink — the one that makes everything feel a bit better?","open":["unsure"],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"fv23","cat":"faves","set":"base","depth":1,"aud":"a","q":"What's the most beautiful building you've ever been inside?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"fv24","cat":"faves","set":"base","depth":1,"aud":"c","q":"What's your favourite photo of us and why?","open":["couple"],"goat":false,"modes":["couple"]},
+{"id":"fv25","cat":"faves","set":"base","depth":1,"aud":"a","q":"What's the best first line of any book or film?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"fv26","cat":"faves","set":"base","depth":1,"aud":"a","q":"What's your favourite random act of kindness you've witnessed?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"fv27","cat":"faves","set":"base","depth":1,"aud":"c","q":"What's your favourite tradition we've accidentally created?","open":["couple"],"goat":false,"modes":["couple"]},
+{"id":"fv28","cat":"faves","set":"base","depth":1,"aud":"a","q":"What's the best compliment you've ever gotten from a kid?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"fv29","cat":"faves","set":"base","depth":1,"aud":"c","q":"What's your favourite thing about our home that visitors probably don't notice?","open":["couple"],"goat":false,"modes":["couple"]},
+{"id":"fv30","cat":"faves","set":"base","depth":1,"aud":"a","q":"What's the most underrated pleasure in life?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"hy1","cat":"hypo","set":"base","depth":1,"aud":"a","q":"If you had to eat only one cuisine for the rest of your life, what would it be and how would you keep it interesting?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"hy2","cat":"hypo","set":"base","depth":1,"aud":"a","q":"If you could master one instrument overnight, which one and what's the first thing you'd play?","open":["date"],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"hy3","cat":"hypo","set":"base","depth":1,"aud":"c","q":"If you had to live in one room of our house for a year, which room and how would you set it up?","open":[],"goat":false,"modes":["couple"]},
+{"id":"hy4","cat":"hypo","set":"base","depth":1,"aud":"a","q":"If you could only listen to one album forever, what would it be?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"hy5","cat":"hypo","set":"base","depth":1,"aud":"a","q":"If you had to teach a university course on anything, what would the subject be?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"hy6","cat":"hypo","set":"base","depth":1,"aud":"a","q":"If you could only wear one outfit for the rest of your life, what would it be?","open":["group"],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"hy7","cat":"hypo","set":"base","depth":1,"aud":"a","q":"If you had to open a small business tomorrow, what would it be?","open":["friends","group"],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"hy8","cat":"hypo","set":"base","depth":1,"aud":"a","q":"If you could live inside any TV show's world, which one and what character would you be?","open":["friends","group"],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"hy9","cat":"hypo","set":"base","depth":1,"aud":"a","q":"If you had to move to a country where you don't speak the language, which one?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"hy10","cat":"hypo","set":"base","depth":1,"aud":"a","q":"If you could have any animal's ability, what would you pick and what would you use it for?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"hy11","cat":"hypo","set":"base","depth":1,"aud":"a","q":"If you had to give a TED talk next week, what would you talk about?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"hy12","cat":"hypo","set":"base","depth":1,"aud":"a","q":"If you could only keep three apps on your phone, which ones?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"hy13","cat":"hypo","set":"base","depth":1,"aud":"a","q":"If you had unlimited money but could only spend it in one category, what would you choose?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"hy14","cat":"hypo","set":"base","depth":1,"aud":"a","q":"If you had to pick a different career and start tomorrow, what would it be?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"hy15","cat":"hypo","set":"base","depth":1,"aud":"a","q":"If you could make one rule that everyone on earth had to follow, what would it be?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"hy16","cat":"hypo","set":"base","depth":2,"aud":"c","q":"If we had to raise our kids in a completely different way than we were raised, what would you change?","open":[],"goat":false,"modes":["couple"]},
+{"id":"hy17","cat":"hypo","set":"base","depth":1,"aud":"a","q":"If you could have a conversation with any fictional character, who and what would you ask?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"hy18","cat":"hypo","set":"base","depth":1,"aud":"a","q":"If you could only celebrate one holiday for the rest of your life, which one?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"hy19","cat":"hypo","set":"base","depth":1,"aud":"a","q":"If you had to write a book, what would it be about and what would the title be?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"hy20","cat":"hypo","set":"base","depth":1,"aud":"c","q":"If we could design our perfect day from scratch — minute by minute — what would it look like?","open":[],"goat":false,"modes":["couple"]},
+{"id":"hy21","cat":"hypo","set":"base","depth":1,"aud":"c","q":"If you could add one room to our house that doesn't exist, what would it be?","open":[],"goat":false,"modes":["couple"]},
+{"id":"hy22","cat":"hypo","set":"base","depth":1,"aud":"a","q":"If you had to spend a year alone in a cabin, what five things would you bring?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"hy23","cat":"hypo","set":"base","depth":2,"aud":"a","q":"If you could relive one year of your life just to experience it again, which year?","open":[],"goat":true,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"hy24","cat":"hypo","set":"base","depth":1,"aud":"a","q":"If you had to pick one hobby to do every single day, what would it be?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"hy25","cat":"hypo","set":"base","depth":1,"aud":"a","q":"If you could instantly become an expert in something you know nothing about, what would it be?","open":["date","unsure"],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"hy26","cat":"hypo","set":"base","depth":1,"aud":"a","q":"If you could redesign the human body, what one thing would you change?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"hy27","cat":"hypo","set":"base","depth":1,"aud":"c","q":"If we had to road-trip across one country with no plan, which country?","open":[],"goat":false,"modes":["couple"]},
+{"id":"hy28","cat":"hypo","set":"base","depth":2,"aud":"c","q":"If you could guarantee one thing about our future, what would it be?","open":[],"goat":false,"modes":["couple"]},
+{"id":"hy29","cat":"hypo","set":"base","depth":1,"aud":"a","q":"If you had to describe your ideal retirement in three sentences, what would they be?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"hy30","cat":"hypo","set":"base","depth":1,"aud":"a","q":"If you could swap senses — see music, hear colours — which swap would you try?","open":[],"goat":false,"modes":["couple","date","friends","group","unsure","surprise"]},
+{"id":"fd1","cat":"surface","set":"date","depth":1,"aud":"a","q":"What's a small thing that happened recently that you've already told more than one person about?","open":["date","unsure"],"goat":false,"modes":["date","unsure"]},
+{"id":"fd2","cat":"hypo","set":"date","depth":1,"aud":"a","q":"If you had a free day in a city where nobody knew you, how would you spend the first few hours?","open":["date","unsure"],"goat":false,"modes":["date","unsure"]},
+{"id":"fd3","cat":"faves","set":"date","depth":1,"aud":"a","q":"What's your favourite spot near where you live, and how did you come across it?","open":["date","unsure"],"goat":false,"modes":["date","unsure"]},
+{"id":"fd4","cat":"surface","set":"date","depth":1,"aud":"a","q":"What were you completely obsessed with as a child?","open":["date","unsure"],"goat":false,"modes":["date","unsure"]},
+{"id":"fd5","cat":"wild","set":"date","depth":1,"aud":"a","q":"What's the most ridiculous way you've ever hurt yourself?","open":["date","unsure"],"goat":false,"modes":["date","unsure"]},
+{"id":"fd6","cat":"wyr","set":"date","depth":1,"aud":"a","q":"Would you rather plan every detail of a holiday or be handed a ticket the night before you leave?","open":["date","unsure"],"goat":false,"modes":["date","unsure"]},
+{"id":"fd7","cat":"surface","set":"date","depth":1,"aud":"a","q":"What's your most useless talent, and how did you discover it?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fd8","cat":"wild","set":"date","depth":1,"aud":"a","q":"What's the strangest favour you've ever said yes to?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fd9","cat":"faves","set":"date","depth":1,"aud":"a","q":"Which snack would you defend with completely unreasonable passion?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fd10","cat":"hypo","set":"date","depth":1,"aud":"a","q":"If there were a shop that only sold things you love, what would be in the window?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fd11","cat":"surface","set":"date","depth":1,"aud":"a","q":"What story do your family or friends insist on telling about you?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fd12","cat":"wyr","set":"date","depth":1,"aud":"a","q":"Would you rather be brilliant at karaoke or impossible to beat at a pub quiz?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fd13","cat":"wild","set":"date","depth":1,"aud":"a","q":"What rule do you live by that makes no sense to anyone else?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fd14","cat":"faves","set":"date","depth":1,"aud":"a","q":"What's your favourite terrible film or programme, and how would you argue for it?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fd15","cat":"hypo","set":"date","depth":1,"aud":"a","q":"If you could be instantly good at one party trick, which would you choose?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fd16","cat":"surface","set":"date","depth":1,"aud":"a","q":"What's the best thing you've ever found, won or been given by pure luck?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fd17","cat":"surface","set":"date","depth":2,"aud":"a","q":"What could you talk about for an hour with no preparation at all?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fd18","cat":"deep","set":"date","depth":2,"aud":"a","q":"What absorbs you so completely that you forget to look at your phone?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fd19","cat":"deep","set":"date","depth":2,"aud":"a","q":"Who had a big hand in how you turned out, and what did they do?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fd20","cat":"thought","set":"date","depth":2,"aud":"a","q":"What do you think more people should care about?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fd21","cat":"surface","set":"date","depth":2,"aud":"a","q":"What does a really good ordinary week look like for you?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fd22","cat":"faves","set":"date","depth":2,"aud":"a","q":"What's your favourite quality in the people you choose to keep close?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fd23","cat":"deep","set":"date","depth":2,"aud":"a","q":"Which place has shaped you most, and what did it teach you?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fd24","cat":"thought","set":"date","depth":2,"aud":"a","q":"What quality do you admire in people that rarely gets any credit?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fd25","cat":"deep","set":"date","depth":2,"aud":"a","q":"What did you want to be when you were younger, and how much of that is still in you?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fd26","cat":"hypo","set":"date","depth":2,"aud":"a","q":"If one problem where you live could be fixed by tomorrow, which would you pick?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fd27","cat":"thought","set":"date","depth":2,"aud":"a","q":"What do you think people tend to get wrong about how you earn or fill your days?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fd28","cat":"surface","set":"date","depth":2,"aud":"a","q":"What part of your week do you guard most fiercely?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fd29","cat":"deep","set":"date","depth":2,"aud":"a","q":"What turn has your life taken that you didn't plan, and where did it lead?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fd30","cat":"faves","set":"date","depth":2,"aud":"a","q":"What's the most enjoyable work you've done, paid or unpaid, and what made it good?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fd31","cat":"deep","set":"date","depth":3,"aud":"a","q":"What have you done that you're proud of, even if it wouldn't impress anyone else?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fd32","cat":"deep","set":"date","depth":3,"aud":"a","q":"What are you slowly getting better at as a person?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fd33","cat":"deep","set":"date","depth":3,"aud":"a","q":"What do you hope feels different about your life a year from now?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fd34","cat":"thought","set":"date","depth":3,"aud":"a","q":"What do you think makes someone easy to be yourself around?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fd35","cat":"surface","set":"date","depth":3,"aud":"a","q":"What did someone do for you that they've probably forgotten and you never will?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fd36","cat":"hypo","set":"date","depth":3,"aud":"a","q":"If your life in ten years has gone quietly right, what's one detail you hope to find in it?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fd37","cat":"thought","set":"date","depth":3,"aud":"a","q":"What does courage look like in an ordinary life, as you've seen it?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fd38","cat":"deep","set":"date","depth":3,"aud":"a","q":"Which of your values has been properly tested, and how did it hold up?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fd39","cat":"surface","set":"date","depth":3,"aud":"a","q":"What are you still working out about the kind of life you want?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fd40","cat":"wyr","set":"date","depth":3,"aud":"a","q":"Would you rather be remembered as someone who was kind or someone who was brave, and why?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fd41","cat":"thought","set":"date","depth":3,"aud":"a","q":"What's something you only understood once you had lived through it yourself?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fd42","cat":"hypo","set":"date","depth":3,"aud":"a","q":"If you could feel completely at ease about one thing, what would you choose?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"so1","cat":"surface","set":"social","depth":1,"aud":"a","q":"What's the last thing that made you laugh until it hurt?","open":["friends","group","surprise"],"goat":false,"modes":["friends","group","surprise"]},
+{"id":"so2","cat":"wild","set":"social","depth":1,"aud":"a","q":"What's the worst haircut or outfit you ever wore with total confidence?","open":["friends","group","surprise"],"goat":false,"modes":["friends","group","surprise"]},
+{"id":"so3","cat":"hypo","set":"social","depth":1,"aud":"a","q":"If you could bring back one shop, sweet or place from your childhood, what would it be?","open":["friends","group","surprise"],"goat":false,"modes":["friends","group","surprise"]},
+{"id":"so4","cat":"faves","set":"social","depth":1,"aud":"a","q":"What's your favourite story to tell when a conversation goes quiet?","open":["friends","group","surprise"],"goat":false,"modes":["friends","group","surprise"]},
+{"id":"so5","cat":"surface","set":"social","depth":1,"aud":"a","q":"What tiny thing annoys you far more than it should?","open":["friends","group","surprise"],"goat":false,"modes":["friends","group","surprise"]},
+{"id":"so6","cat":"wyr","set":"social","depth":1,"aud":"a","q":"Would you rather eat only breakfast foods or never eat breakfast foods again?","open":["friends","group","surprise"],"goat":false,"modes":["friends","group","surprise"]},
+{"id":"so7","cat":"wild","set":"social","depth":1,"aud":"a","q":"When did you get into the most trouble for the least amount of fun?","open":[],"goat":false,"modes":["friends","group","surprise"]},
+{"id":"so8","cat":"hypo","set":"social","depth":1,"aud":"a","q":"If an everyday chore became an Olympic sport, which one would you win a medal in?","open":[],"goat":false,"modes":["friends","group","surprise"]},
+{"id":"so9","cat":"faves","set":"social","depth":1,"aud":"a","q":"What's the best meal you've ever made out of almost nothing?","open":[],"goat":false,"modes":["friends","group","surprise"]},
+{"id":"so10","cat":"surface","set":"social","depth":1,"aud":"a","q":"What did you carry on doing long after you were too old for it?","open":[],"goat":false,"modes":["friends","group","surprise"]},
+{"id":"so11","cat":"wyr","set":"social","depth":1,"aud":"a","q":"Would you rather always arrive an hour early or always think of the perfect reply an hour late?","open":[],"goat":false,"modes":["friends","group","surprise"]},
+{"id":"so12","cat":"hypo","set":"social","depth":1,"aud":"a","q":"If you could invent a public holiday, what would everyone have to do on it?","open":[],"goat":false,"modes":["friends","group","surprise"]},
+{"id":"so13","cat":"wild","set":"social","depth":1,"aud":"a","q":"What's the most elaborate thing you've done to avoid an awkward conversation?","open":[],"goat":false,"modes":["friends","group","surprise"]},
+{"id":"so14","cat":"surface","set":"social","depth":1,"aud":"a","q":"What nickname have you had, and how did you earn it?","open":[],"goat":false,"modes":["friends","group","surprise"]},
+{"id":"so15","cat":"faves","set":"social","depth":1,"aud":"a","q":"What's your favourite thing you own that cost next to nothing?","open":[],"goat":false,"modes":["friends","group","surprise"]},
+{"id":"so16","cat":"thought","set":"social","depth":1,"aud":"a","q":"Which everyday custom would you abolish first, and what's your case against it?","open":[],"goat":false,"modes":["friends","group","surprise"]},
+{"id":"so17","cat":"deep","set":"social","depth":2,"aud":"a","q":"What do you do to cheer yourself up when you don't want to ask anyone?","open":[],"goat":false,"modes":["friends","group","surprise"]},
+{"id":"so18","cat":"surface","set":"social","depth":2,"aud":"a","q":"What has taken over your spare time lately, and what do you get from it?","open":[],"goat":false,"modes":["friends","group","surprise"]},
+{"id":"so19","cat":"thought","set":"social","depth":2,"aud":"a","q":"What do you think helps a friendship survive distance?","open":[],"goat":false,"modes":["friends","group","surprise"]},
+{"id":"so20","cat":"faves","set":"social","depth":2,"aud":"a","q":"What's your favourite memory of doing something you were terrible at?","open":[],"goat":false,"modes":["friends","group","surprise"]},
+{"id":"so21","cat":"hypo","set":"social","depth":2,"aud":"a","q":"If you could drop one responsibility for a month with no consequences, which would go first?","open":[],"goat":false,"modes":["friends","group","surprise"]},
+{"id":"so22","cat":"surface","set":"social","depth":2,"aud":"a","q":"What did an early job teach you that has stuck ever since?","open":[],"goat":false,"modes":["friends","group","surprise"]},
+{"id":"so23","cat":"thought","set":"social","depth":2,"aud":"a","q":"What do you think most adults are only pretending to understand?","open":[],"goat":false,"modes":["friends","group","surprise"]},
+{"id":"so24","cat":"surface","set":"social","depth":2,"aud":"a","q":"What advice do you give often and rarely follow?","open":[],"goat":false,"modes":["friends","group","surprise"]},
+{"id":"so25","cat":"deep","set":"social","depth":2,"aud":"a","q":"Who outside your family has changed the way you see things, and how?","open":[],"goat":false,"modes":["friends","group","surprise"]},
+{"id":"so26","cat":"wild","set":"social","depth":2,"aud":"a","q":"What completely different life do you sometimes picture yourself living?","open":[],"goat":false,"modes":["friends","group","surprise"]},
+{"id":"so27","cat":"thought","set":"social","depth":2,"aud":"a","q":"What do you think people your age are quietly worried about?","open":[],"goat":false,"modes":["friends","group","surprise"]},
+{"id":"so28","cat":"hypo","set":"social","depth":2,"aud":"a","q":"If you moved somewhere you knew nobody, how would you go about making friends?","open":[],"goat":false,"modes":["friends","group","surprise"]},
+{"id":"so29","cat":"wyr","set":"social","depth":2,"aud":"a","q":"Would you rather have friends who tell you the blunt truth or friends who always take your side?","open":[],"goat":false,"modes":["friends","group","surprise"]},
+{"id":"so30","cat":"faves","set":"social","depth":2,"aud":"a","q":"What's the best thing a friend has ever done for you without being asked?","open":[],"goat":false,"modes":["friends","group","surprise"]},
+{"id":"so31","cat":"deep","set":"social","depth":3,"aud":"a","q":"What do you find harder now than you did a few years ago?","open":[],"goat":false,"modes":["friends","group","surprise"]},
+{"id":"so32","cat":"deep","set":"social","depth":3,"aud":"a","q":"What do you wish you were better at as a friend?","open":[],"goat":false,"modes":["friends","group","surprise"]},
+{"id":"so33","cat":"thought","set":"social","depth":3,"aud":"a","q":"What do you think people rarely admit about making friends as an adult?","open":[],"goat":false,"modes":["friends","group","surprise"]},
+{"id":"so34","cat":"surface","set":"social","depth":3,"aud":"a","q":"What do you value in friendship now that you used to take for granted?","open":[],"goat":false,"modes":["friends","group","surprise"]},
+{"id":"so35","cat":"deep","set":"social","depth":3,"aud":"a","q":"When things are hard, what do you actually want from the people around you?","open":[],"goat":false,"modes":["friends","group","surprise"]},
+{"id":"so36","cat":"hypo","set":"social","depth":3,"aud":"a","q":"If you could replay one conversation and be more honest in it, which would you choose?","open":[],"goat":false,"modes":["friends","group","surprise"]},
+{"id":"so37","cat":"surface","set":"social","depth":3,"aud":"a","q":"How have you changed in ways that someone who knew you years ago wouldn't expect?","open":[],"goat":false,"modes":["friends","group","surprise"]},
+{"id":"so38","cat":"deep","set":"social","depth":3,"aud":"a","q":"What do you say you're fine about more often than you really are?","open":[],"goat":false,"modes":["friends","group","surprise"]},
+{"id":"so39","cat":"wyr","set":"social","depth":3,"aud":"a","q":"Would you rather be liked for who you are now or for who you're trying to become?","open":[],"goat":false,"modes":["friends","group","surprise"]},
+{"id":"so40","cat":"hypo","set":"social","depth":3,"aud":"a","q":"If you could tell your friends one thing with no chance of it getting awkward, what would it be?","open":[],"goat":false,"modes":["friends","group","surprise"]},
+{"id":"so41","cat":"faves","set":"social","depth":3,"aud":"a","q":"Which friendship are you most glad of that began in an unlikely way?","open":[],"goat":false,"modes":["friends","group","surprise"]},
+{"id":"so42","cat":"thought","set":"social","depth":3,"aud":"a","q":"What have you given up in order to fit in, and how much do you miss it?","open":[],"goat":false,"modes":["friends","group","surprise"]},
+{"id":"k1","cat":"surface","set":"know15","depth":1,"aud":"a","q":"What have you done in the past week that you'd happily do again?","open":[],"goat":false,"modes":["know15"],"n":1},
+{"id":"k2","cat":"surface","set":"know15","depth":1,"aud":"a","q":"What were you like when you were ten?","open":[],"goat":false,"modes":["know15"],"n":2},
+{"id":"k3","cat":"faves","set":"know15","depth":1,"aud":"a","q":"What do you love that most people around you don't quite get?","open":[],"goat":false,"modes":["know15"],"n":3},
+{"id":"k4","cat":"hypo","set":"know15","depth":1,"aud":"a","q":"If a week appeared with nothing booked in it, what would you do with it?","open":[],"goat":false,"modes":["know15"],"n":4},
+{"id":"k5","cat":"surface","set":"know15","depth":1,"aud":"a","q":"Who can reliably make you laugh, and how do they do it?","open":[],"goat":false,"modes":["know15"],"n":5},
+{"id":"k6","cat":"deep","set":"know15","depth":2,"aud":"a","q":"What did you have to learn earlier than most people?","open":[],"goat":false,"modes":["know15"],"n":6},
+{"id":"k7","cat":"thought","set":"know15","depth":2,"aud":"a","q":"What do people tend to assume about you that isn't quite right?","open":[],"goat":false,"modes":["know15"],"n":7},
+{"id":"k8","cat":"surface","set":"know15","depth":2,"aud":"a","q":"What matters to you now that barely registered five years ago?","open":[],"goat":false,"modes":["know15"],"n":8},
+{"id":"k9","cat":"deep","set":"know15","depth":2,"aud":"a","q":"What kind of help do you find hardest to accept, and why?","open":[],"goat":false,"modes":["know15"],"n":9},
+{"id":"k10","cat":"thought","set":"know15","depth":2,"aud":"a","q":"What have you held on to through every change in your life, and why has it lasted?","open":[],"goat":false,"modes":["know15"],"n":10},
+{"id":"k11","cat":"deep","set":"know15","depth":3,"aud":"a","q":"What are you afraid people would think if they saw how much you sometimes struggle?","open":[],"goat":false,"modes":["know15"],"n":11},
+{"id":"k12","cat":"deep","set":"know15","depth":3,"aud":"a","q":"When have you felt most alone, and what got you through it?","open":[],"goat":false,"modes":["know15"],"n":12},
+{"id":"k13","cat":"thought","set":"know15","depth":3,"aud":"a","q":"What are you trying hard at that you wish someone would notice?","open":[],"goat":false,"modes":["know15"],"n":13},
+{"id":"k14","cat":"deep","set":"know15","depth":3,"aud":"a","q":"What do you most need to hear at the moment, and why is it hard to believe?","open":[],"goat":false,"modes":["know15"],"n":14},
+{"id":"k15","cat":"surface","set":"know15","depth":3,"aud":"a","q":"What have you noticed about the person opposite during these questions that you want them to know?","open":[],"goat":false,"modes":["know15"],"n":15}
+],
+"modes":{"couple":"Together","date":"Dating","friends":"Friends","group":"A few of us","unsure":"Not sure yet","know15":"15 questions","surprise":"Surprise"},
+"cats":{"surface":"Surface","deep":"Deep","thought":"Thought","spicy":"Spicy","wild":"Wild","wyr":"Would You Rather","faves":"Faves","hypo":"Hypothetical"}}</script>
+
+<script>
+// ───────────── The deck ─────────────
+const DATA = JSON.parse(document.getElementById('deck').textContent);
+const CARDS = DATA.cards;
+CARDS.forEach((c, i) => { c.i = i; });
+const byId = new Map(CARDS.map(c => [c.id, c]));
+const DEPTH = { 1: 'Light', 2: 'Middle', 3: 'Deep' };
+const AUD = { a: 'Anyone', c: 'Couples only' };
+const SETS = { base: 'Base deck', date: 'First dates', social: 'Friends and groups', know15: '15 questions' };
+
+// Judgement calls from docs/NEXT_STEPS.md, shown on the card they are about
+const COUPLE_CALL = 'Marked couples only as too personal or loaded for people who are dating. Check that call.';
+const CLOSE_CALL = 'Deliberately close for any two people. Check it is not too much.';
+const ROW_CALL = 'Politics or climate. Could start a row at a table.';
+const FLAGS = {
+  s30: 'Assumes an age.', d35: 'Assumes an age.',
+  s51: 'Assumes you share a city.',
+  s39: 'Assumes closeness.', d6: 'Assumes closeness.',
+  d18: COUPLE_CALL, d23: COUPLE_CALL, t20: COUPLE_CALL,
+  s25: 'Says “I” but is marked for anyone.',
+  wyr8: 'Deep, and marked for anyone, so it can come up on a first date.',
+  d8: 'A private fear, marked for anyone, so it can come up on a first date.',
+  t16: ROW_CALL, t21: ROW_CALL, t34: ROW_CALL,
+  w18: 'Sits in Wild but reads as Spicy.',
+  w20: 'Sits in Wild but reads as Deep.',
+  w17: 'Clunky wording.',
+  k11: CLOSE_CALL, k12: CLOSE_CALL, k14: CLOSE_CALL, fd35: CLOSE_CALL, fd38: CLOSE_CALL
+};
+const PAIRS = [['s17', 'hy8'], ['w9', 't24'], ['s20', 'fv1']];
+const pairMate = {};
+PAIRS.forEach(([a, b]) => { pairMate[a] = b; pairMate[b] = a; });
+
+// Cards that share wording. Rare words count for more than common ones, so two
+// cards about a smell pair up and two that both say "look like" do not. It finds
+// a repeated phrase, not a repeated idea: PAIRS above are the ones a reader caught.
+const STOP = new Set(('a an the of to in on at for and or but is are was were be been do does did you your yours we our us ' +
+  'i me my it its that this what whats which who how when where why would could should if with about from have has had ' +
+  'ever most one something thing things than then so as by not no any more can will just really still youd youve rather').split(' '));
+const words = s => new Set(s.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/)
+  .filter(w => w.length > 2 && !STOP.has(w)).map(w => w.replace(/ies$/, 'y').replace(/s$/, '')));
+const SIM_MIN = 0.4;
+const sim = {};
+(function findAlike() {
+  const sets = CARDS.map(c => words(c.q));
+  const seenIn = {};
+  sets.forEach(set => set.forEach(w => { seenIn[w] = (seenIn[w] || 0) + 1; }));
+  const weight = w => Math.log(CARDS.length / seenIn[w]);
+  for (let i = 0; i < CARDS.length; i++) {
+    for (let j = i + 1; j < CARDS.length; j++) {
+      const a = sets[i], b = sets[j];
+      let shared = 0, all = 0;
+      a.forEach(w => { if (b.has(w)) shared += weight(w); all += weight(w); });
+      b.forEach(w => { if (!a.has(w)) all += weight(w); });
+      const score = all ? shared / all : 0;
+      if (score < SIM_MIN) continue;
+      [[i, j], [j, i]].forEach(([x, y]) => {
+        const id = CARDS[x].id;
+        if (!sim[id] || sim[id].score < score) sim[id] = { mate: CARDS[y].id, score };
+      });
+    }
+  }
+})();
+
+// ───────────── Decisions ─────────────
+// id -> { status: 'keep' | 'kick' | '', note, depth: 0 or the corrected depth, aud: '' or the corrected audience,
+//         q: the wording that was reviewed, at: when }
+let decisions = {};
+const pending = new Set();   // changed here and not yet confirmed as saved
+const ver = {};
+const openNotes = new Set();
+const LS = 'deck-review:v1';
+const LS_VIEW = 'deck-review:view';
+
+function clean(d) {
+  if (!d || typeof d !== 'object') return null;
+  const out = {
+    status: d.status === 'keep' || d.status === 'kick' ? d.status : '',
+    note: typeof d.note === 'string' ? d.note.slice(0, 4000) : '',
+    depth: [1, 2, 3].includes(d.depth) ? d.depth : 0,
+    aud: d.aud === 'a' || d.aud === 'c' ? d.aud : '',
+    q: typeof d.q === 'string' ? d.q.slice(0, 1000) : '',
+    at: typeof d.at === 'string' ? d.at.slice(0, 40) : ''
+  };
+  return isEmpty(out) ? null : out;
+}
+function isEmpty(d) { return !d.status && !d.note.trim() && !d.depth && !d.aud; }
+const blank = () => ({ status: '', note: '', depth: 0, aud: '', q: '', at: '' });
+const decisionOf = id => decisions[id] || blank();
+function stateOf(id) {
+  const d = decisions[id];
+  if (!d) return '';
+  if (d.status === 'kick') return 'kick';
+  if (d.note.trim() || d.depth || d.aud) return 'amend';
+  return d.status === 'keep' ? 'keep' : '';
+}
+const depthNow = c => decisionOf(c.id).depth || c.depth;
+const audNow = c => decisionOf(c.id).aud || c.aud;
+
+function loadLocal() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(LS) || 'null');
+    if (!saved) return;
+    Object.entries(saved.decisions || {}).forEach(([id, d]) => { const c = clean(d); if (c) decisions[id] = c; });
+    (saved.pending || []).forEach(id => pending.add(id));
+  } catch (e) { /* nothing saved on this device, or storage is off */ }
+}
+function saveLocal() {
+  try { localStorage.setItem(LS, JSON.stringify({ decisions, pending: [...pending] })); } catch (e) { /* storage is off */ }
+}
+
+function change(id, patch, delay = 0) {
+  const card = byId.get(id);
+  if (!card) return;
+  const d = { ...decisionOf(id), ...patch, q: card.q, at: new Date().toISOString() };
+  if (d.depth === card.depth) d.depth = 0;
+  if (d.aud === card.aud) d.aud = '';
+  if (isEmpty(d)) delete decisions[id]; else decisions[id] = d;
+  ver[id] = (ver[id] || 0) + 1;
+  pending.add(id);
+  saveLocal();
+  patchRow(id);
+  renderSummary();
+  scheduleWrite(id, delay);
+}
+
+// ───────────── Saving ─────────────
+let db = null;
+let dbState = 'starting';   // starting, stalled, live, local, readonly
+let saveFailed = false;
+const timers = {};
+const inflight = {};
+
+function scheduleWrite(id, delay) {
+  clearTimeout(timers[id]);
+  timers[id] = setTimeout(() => { delete timers[id]; flush(id); }, delay);
+  renderSync();
+}
+async function flush(id, retried) {
+  if (!db || dbState === 'readonly') return;
+  if (inflight[id]) { inflight[id] = 2; return; }
+  inflight[id] = 1;
+  const v = ver[id] || 0;
+  const d = decisions[id];
+  const ref = db.doc('reviews/' + id);
+  try {
+    await (d ? ref.set({ ...d }) : ref.delete());
+    saveFailed = false;
+    if ((ver[id] || 0) === v) { pending.delete(id); saveLocal(); }
+  } catch (e) {
+    const code = e && e.code;
+    if (code === 'unavailable' && !retried) {
+      inflight[id] = 0;
+      setTimeout(() => flush(id, true), 600 + Math.random() * 900);
+      return;
+    }
+    if (code === 'invalid_argument' || code === 'not_granted' || code === 'revoked') dbState = 'readonly';
+    else saveFailed = true;
+  }
+  const again = inflight[id] === 2;
+  inflight[id] = 0;
+  if (again) flush(id);
+  renderSync();
+}
+function flushAll() {
+  Object.keys(timers).forEach(id => { clearTimeout(timers[id]); delete timers[id]; flush(id); });
+}
+
+async function connect() {
+  if (!(window.claude && window.claude.use)) { dbState = 'local'; renderSync(); return; }
+  renderSync();
+  const slow = setTimeout(() => { if (dbState === 'starting') { dbState = 'stalled'; renderSync(); } }, 10000);
+  let store = null;
+  try { store = await window.claude.use('db'); } catch (e) { store = null; }
+  if (!store) { clearTimeout(slow); dbState = 'local'; renderSync(); return; }
+  db = store;
+  db.collection('reviews').limit(1000).onSnapshot(snap => {
+    const confirmed = !snap.metadata.fromCache;
+    const seen = new Set();
+    const touched = [];
+    snap.docs.forEach(doc => {
+      seen.add(doc.id);
+      if (pending.has(doc.id)) return;
+      const d = clean(doc.data());
+      if (!d) return;
+      if (JSON.stringify(decisions[doc.id]) !== JSON.stringify(d)) { decisions[doc.id] = d; touched.push(doc.id); }
+    });
+    if (confirmed) {
+      Object.keys(decisions).forEach(id => {
+        if (!seen.has(id) && !pending.has(id)) { delete decisions[id]; touched.push(id); }
+      });
+      clearTimeout(slow);
+      const first = dbState !== 'live';
+      if (dbState !== 'readonly') dbState = 'live';
+      // Anything reviewed while this page could not save goes up now
+      if (first) [...pending].forEach(id => { if (!timers[id]) scheduleWrite(id, 0); });
+    }
+    if (touched.length) { saveLocal(); touched.forEach(patchRow); renderSummary(); }
+    renderSync();
+  }, () => {
+    clearTimeout(slow);
+    db = null;
+    dbState = 'local';
+    renderSync();
+  });
+}
+
+function renderSync() {
+  const el = document.getElementById('sync');
+  let text = '', tone = '';
+  const waiting = pending.size;
+  if (dbState === 'starting') text = 'Loading saved reviews…';
+  else if (dbState === 'stalled') { text = 'Can’t reach saved reviews yet. Showing what this device has.'; tone = 'warn'; }
+  else if (dbState === 'local') { text = 'Saved on this device only. Use Copy decisions to hand them over.'; tone = 'warn'; }
+  else if (dbState === 'readonly') { text = 'You can’t save to this page. Your reviews are kept on this device only.'; tone = 'warn'; }
+  else if (saveFailed) { text = 'Couldn’t save just now. Your reviews are kept on this device and will be sent again.'; tone = 'warn'; }
+  else text = waiting ? 'Saving…' : 'All reviews saved';
+  el.textContent = text;
+  el.dataset.tone = tone;
+}
+
+// ───────────── View: filters and sort ─────────────
+const view = { q: '', status: 'all', depth: '', aud: '', cat: '', set: '', mode: '', look: '', sort: 'deck', seed: 1 };
+let cur = null;
+function loadView() {
+  try { Object.assign(view, JSON.parse(localStorage.getItem(LS_VIEW) || '{}')); } catch (e) { /* defaults */ }
+}
+function saveView() {
+  try { localStorage.setItem(LS_VIEW, JSON.stringify(view)); } catch (e) { /* storage is off */ }
+}
+
+const flagged = c => !!(FLAGS[c.id] || pairMate[c.id]);
+const reworded = c => { const d = decisions[c.id]; return !!(d && d.q && d.q !== c.q); };
+
+function matches(c) {
+  if (view.q) {
+    const needle = view.q.toLowerCase();
+    if (!c.q.toLowerCase().includes(needle) && c.id.toLowerCase() !== needle) return false;
+  }
+  const st = stateOf(c.id);
+  if (view.status === 'todo' && st) return false;
+  if (['keep', 'amend', 'kick'].includes(view.status) && st !== view.status) return false;
+  if (view.depth && depthNow(c) !== Number(view.depth)) return false;
+  if (view.aud && audNow(c) !== view.aud) return false;
+  if (view.cat && c.cat !== view.cat) return false;
+  if (view.set && c.set !== view.set) return false;
+  if (view.mode && !c.modes.includes(view.mode)) return false;
+  if (view.look === 'flag' && !flagged(c)) return false;
+  if (view.look === 'alike' && !sim[c.id] && !pairMate[c.id]) return false;
+  if (view.look === 'reworded' && !reworded(c)) return false;
+  return true;
+}
+
+function shuffledRank(seed) {
+  let s = seed >>> 0;
+  const rand = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const order = CARDS.map((_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  const rank = {};
+  order.forEach((cardIndex, pos) => { rank[cardIndex] = pos; });
+  return rank;
+}
+function sorted(list) {
+  const by = (...keys) => (a, b) => { for (const k of keys) { const x = k(a), y = k(b); if (x < y) return -1; if (x > y) return 1; } return 0; };
+  const deck = c => c.i;
+  if (view.sort === 'shuffle') { const rank = shuffledRank(view.seed); return list.sort(by(c => rank[c.i])); }
+  if (view.sort === 'light') return list.sort(by(depthNow, deck));
+  if (view.sort === 'deep') return list.sort(by(c => -depthNow(c), deck));
+  if (view.sort === 'cat') return list.sort(by(c => DATA.cats[c.cat] || c.cat, depthNow, deck));
+  if (view.sort === 'short') return list.sort(by(c => c.q.length, deck));
+  if (view.sort === 'long') return list.sort(by(c => -c.q.length, deck));
+  if (view.sort === 'todo') return list.sort(by(c => stateOf(c.id) ? 1 : 0, deck));
+  if (view.sort === 'recent') return list.sort(by(c => decisions[c.id] ? 0 : 1, c => decisions[c.id] ? -Date.parse(decisions[c.id].at || 0) || 0 : 0, deck));
+  if (view.sort === 'alike') {
+    // Pairs sit together, the closest pairs first
+    const mateOf = c => pairMate[c.id] || (sim[c.id] && sim[c.id].mate);
+    const score = c => pairMate[c.id] ? 1 : (sim[c.id] ? sim[c.id].score : 0);
+    const pairKey = c => { const m = mateOf(c); return m ? [c.id, m].sort().join('|') : '~'; };
+    return list.sort(by(c => -score(c), pairKey, deck));
+  }
+  return list.sort(by(deck));
+}
+
+// ───────────── Drawing ─────────────
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  Object.entries(attrs || {}).forEach(([k, v]) => {
+    if (v === false || v == null) return;
+    if (k === 'class') el.className = v;
+    else if (k === 'text') el.textContent = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  });
+  kids.forEach(k => { if (k != null) el.append(k); });
+  return el;
+}
+const dots = n => '●'.repeat(n) + '○'.repeat(3 - n);
+// The app fills in a couple's number of years; here the plain wording stands in
+const shown = q => q.replace('{after}', 'all these years').replace('{last}', 'all our years together');
+const quote = id => { const c = byId.get(id); return c ? `“${shown(c.q)}”` : ''; };
+
+function makeRow(c) {
+  const row = h('article', { class: 'row', 'data-id': c.id, tabindex: '0', 'aria-label': 'Card ' + c.id });
+  const meta = h('div', { class: 'meta' },
+    h('span', { class: 'id', text: c.id }),
+    h('span', { class: 'chip', text: DATA.cats[c.cat] || c.cat }),
+    h('button', { class: 'chip', type: 'button', 'data-act': 'depth', title: 'Change the depth' }),
+    h('button', { class: 'chip', type: 'button', 'data-act': 'aud', title: 'Change who it suits' }),
+    c.set !== 'base' ? h('span', { class: 'chip', text: SETS[c.set] + (c.n ? ' · no. ' + c.n : '') }) : null,
+    c.open.length ? h('span', { class: 'chip', title: 'Can open a sitting for: ' + c.open.map(m => DATA.modes[m] || m).join(', '), text: 'Opener' }) : null,
+    c.goat ? h('span', { class: 'chip fav', text: 'Favourite' }) : null
+  );
+  const body = h('div', { class: 'body' }, meta, h('p', { class: 'q', text: shown(c.q) }));
+  if (FLAGS[c.id]) body.append(h('p', { class: 'hint flag', text: FLAGS[c.id] }));
+  if (pairMate[c.id]) body.append(h('p', { class: 'hint flag' }, h('b', { text: 'Flagged as a near-duplicate of ' + pairMate[c.id] + ': ' }), quote(pairMate[c.id])));
+  else if (sim[c.id]) body.append(h('p', { class: 'hint' }, h('b', { text: 'Shares wording with ' + sim[c.id].mate + ': ' }), quote(sim[c.id].mate)));
+  body.append(h('p', { class: 'hint flag', 'data-part': 'reworded', hidden: true, text: 'The wording has changed since you reviewed this card.' }));
+  body.append(h('div', { class: 'note', 'data-part': 'note', hidden: true },
+    h('label', { for: 'note-' + c.id, text: 'Note: what should change, or why it goes' }),
+    h('textarea', { id: 'note-' + c.id, rows: '2' })
+  ));
+  const acts = h('div', { class: 'acts' },
+    h('button', { class: 'act', type: 'button', 'data-act': 'keep', 'aria-pressed': 'false', text: 'Keep' }),
+    h('button', { class: 'act', type: 'button', 'data-act': 'kick', 'aria-pressed': 'false', text: 'Kick' }),
+    h('button', { class: 'act', type: 'button', 'data-act': 'note', 'aria-pressed': 'false', text: 'Note' })
+  );
+  row.append(body, acts);
+  fillRow(row, c);
+  return row;
+}
+function fillRow(row, c) {
+  const d = decisionOf(c.id);
+  const state = stateOf(c.id);
+  row.dataset.state = state;
+  row.classList.toggle('cur', cur === c.id);
+  const depthBtn = row.querySelector('[data-act="depth"]');
+  depthBtn.replaceChildren(h('span', { class: 'dots', text: dots(d.depth || c.depth) }),
+    d.depth ? `${DEPTH[c.depth]} → ${DEPTH[d.depth]}` : DEPTH[c.depth]);
+  depthBtn.classList.toggle('changed', !!d.depth);
+  const audBtn = row.querySelector('[data-act="aud"]');
+  audBtn.textContent = d.aud ? `${AUD[c.aud]} → ${AUD[d.aud]}` : AUD[c.aud];
+  audBtn.classList.toggle('changed', !!d.aud);
+  row.querySelector('[data-act="keep"]').setAttribute('aria-pressed', String(d.status === 'keep'));
+  row.querySelector('[data-act="kick"]').setAttribute('aria-pressed', String(d.status === 'kick'));
+  const hasNote = !!d.note.trim();
+  row.querySelector('[data-act="note"]').setAttribute('aria-pressed', String(hasNote));
+  const noteBox = row.querySelector('[data-part="note"]');
+  const area = noteBox.querySelector('textarea');
+  noteBox.hidden = !(hasNote || openNotes.has(c.id) || document.activeElement === area);
+  if (document.activeElement !== area && area.value !== d.note) area.value = d.note;
+  row.querySelector('[data-part="reworded"]').hidden = !reworded(c);
+}
+const rowOf = id => document.querySelector(`.row[data-id="${CSS.escape(id)}"]`);
+function patchRow(id) {
+  const row = rowOf(id), c = byId.get(id);
+  if (row && c) fillRow(row, c);
+}
+
+let shownIds = [];
+function renderList() {
+  const list = sorted(CARDS.filter(matches));
+  shownIds = list.map(c => c.id);
+  const box = document.getElementById('list');
+  if (!list.length) {
+    box.replaceChildren(h('div', { class: 'empty' },
+      h('span', { text: 'No cards match these filters.' }),
+      h('button', { class: 'btn', type: 'button', id: 'clearFilters', text: 'Clear the filters' })));
+  } else {
+    if (!shownIds.includes(cur)) cur = null;
+    box.replaceChildren(...list.map(makeRow));
+  }
+  document.getElementById('showing').textContent = `Showing ${list.length} of ${CARDS.length}`;
+  document.getElementById('reshuffleBtn').hidden = view.sort !== 'shuffle';
+}
+
+function renderSummary() {
+  const n = { keep: 0, amend: 0, kick: 0 };
+  CARDS.forEach(c => { const s = stateOf(c.id); if (s) n[s]++; });
+  const done = n.keep + n.amend + n.kick, total = CARDS.length, todo = total - done;
+  document.getElementById('progressText').replaceChildren(
+    h('b', { text: String(done) }), ` of ${total} reviewed`, todo ? ` · ${todo} to go` : ' · all done');
+  const pct = x => (total ? (x / total * 100) : 0) + '%';
+  document.getElementById('progressBar').replaceChildren(...['keep', 'amend', 'kick'].map(k => h('span', { class: k, style: 'width:' + pct(n[k]) })));
+  const names = { keep: 'Keep as is', amend: 'Keep and amend', kick: 'Kick', todo: 'To review' };
+  const all = { ...n, todo };
+  document.getElementById('progressLegend').replaceChildren(...Object.keys(names).map(k =>
+    h('span', { class: k }, h('i'), `${names[k]} ${all[k]}`)));
+
+  // What would be left, by depth and audience
+  const left = { a: [0, 0, 0], c: [0, 0, 0] };
+  CARDS.forEach(c => { if (c.set === 'know15' || stateOf(c.id) === 'kick') return; left[audNow(c)][depthNow(c) - 1]++; });
+  const line = (label, arr) => h('tr', null, h('td', { text: label }), ...arr.map(v => h('td', { text: String(v) })), h('td', { text: String(arr.reduce((a, b) => a + b, 0)) }));
+  document.getElementById('balance').replaceChildren(
+    h('tr', null, h('th'), h('th', { text: 'Light' }), h('th', { text: 'Middle' }), h('th', { text: 'Deep' }), h('th', { text: 'All' })),
+    line('Anyone', left.a), line('Couples only', left.c));
+
+  const counts = { all: total, todo, keep: n.keep, amend: n.amend, kick: n.kick };
+  document.querySelectorAll('#statusSeg button').forEach(b => {
+    b.setAttribute('aria-pressed', String(b.dataset.status === view.status));
+    b.querySelector('small').textContent = counts[b.dataset.status];
+  });
+}
+
+function buildControls() {
+  const seg = document.getElementById('statusSeg');
+  [['all', 'All'], ['todo', 'To review'], ['keep', 'Keep'], ['amend', 'Amend'], ['kick', 'Kick']].forEach(([id, label]) => {
+    seg.append(h('button', { type: 'button', 'data-status': id, 'aria-pressed': 'false' }, label, h('small')));
+  });
+  const count = test => CARDS.filter(test).length;
+  const fill = (id, first, options) => {
+    const sel = document.getElementById(id);
+    sel.replaceChildren(h('option', { value: '', text: first }), ...options.map(([value, label]) => h('option', { value, text: label })));
+  };
+  fill('f-depth', 'Any depth', [1, 2, 3].map(d => [String(d), `${DEPTH[d]} (${count(c => c.depth === d)})`]));
+  fill('f-aud', 'Any audience', ['a', 'c'].map(a => [a, `${AUD[a]} (${count(c => c.aud === a)})`]));
+  fill('f-cat', 'Any category', Object.entries(DATA.cats).map(([id, label]) => [id, `${label} (${count(c => c.cat === id)})`]));
+  fill('f-set', 'Written for: any', Object.keys(SETS).map(s => [s, `${SETS[s]} (${count(c => c.set === s)})`]));
+  fill('f-mode', 'Shows up for: any', Object.entries(DATA.modes).map(([id, label]) => [id, `${label} (${count(c => c.modes.includes(id))})`]));
+  fill('f-look', 'Second look: off', [
+    ['flag', `Flagged in the notes (${count(flagged)})`],
+    ['alike', `Share wording (${count(c => sim[c.id] || pairMate[c.id])})`],
+    ['reworded', 'Reworded since review']
+  ]);
+  const sort = document.getElementById('f-sort');
+  sort.replaceChildren(...[
+    ['deck', 'Sort: deck order'], ['shuffle', 'Sort: shuffled'], ['todo', 'Sort: to review first'], ['recent', 'Sort: latest reviewed first'],
+    ['light', 'Sort: light first'], ['deep', 'Sort: deep first'], ['cat', 'Sort: by category'],
+    ['alike', 'Sort: shared wording together'], ['short', 'Sort: shortest first'], ['long', 'Sort: longest first']
+  ].map(([value, label]) => h('option', { value, text: label })));
+  syncControls();
+}
+const FIELDS = { 'f-search': 'q', 'f-depth': 'depth', 'f-aud': 'aud', 'f-cat': 'cat', 'f-set': 'set', 'f-mode': 'mode', 'f-look': 'look', 'f-sort': 'sort' };
+function syncControls() {
+  Object.entries(FIELDS).forEach(([id, key]) => {
+    const el = document.getElementById(id);
+    el.value = view[key];
+    if (el.tagName === 'SELECT' && el.selectedIndex < 0) { el.selectedIndex = 0; view[key] = el.value; }
+  });
+}
+
+// ───────────── Acting on a card ─────────────
+function setCur(id, focus) {
+  if (cur === id && !focus) return;
+  const before = cur && rowOf(cur);
+  cur = id;
+  if (before) before.classList.remove('cur');
+  const row = id && rowOf(id);
+  if (!row) return;
+  row.classList.add('cur');
+  if (focus) {
+    row.focus({ preventScroll: true });
+    row.scrollIntoView({ block: 'nearest' });
+  }
+}
+function step(by) {
+  if (!shownIds.length) return;
+  const at = shownIds.indexOf(cur);
+  const next = at < 0 ? 0 : Math.max(0, Math.min(shownIds.length - 1, at + by));
+  setCur(shownIds[next], true);
+}
+function act(id, what, fromKeys) {
+  const c = byId.get(id), d = decisionOf(id);
+  if (!c) return;
+  if (what === 'keep' || what === 'kick') {
+    change(id, { status: d.status === what ? '' : what });
+    if (fromKeys && decisionOf(id).status === what) step(1);
+  } else if (what === 'note') {
+    openNotes.add(id);
+    patchRow(id);
+    const area = document.getElementById('note-' + id);
+    if (area) area.focus();
+  } else if (what === 'depth') {
+    change(id, { depth: ((d.depth || c.depth) % 3) + 1 });
+  } else if (what === 'aud') {
+    change(id, { aud: (d.aud || c.aud) === 'a' ? 'c' : 'a' });
+  } else if (what === 'clear') {
+    openNotes.delete(id);
+    const area = document.getElementById('note-' + id);
+    if (area) area.value = '';
+    change(id, { status: '', note: '', depth: 0, aud: '' });
+  }
+}
+
+function wire() {
+  const list = document.getElementById('list');
+  list.addEventListener('click', e => {
+    if (e.target.id === 'clearFilters') { clearFilters(); return; }
+    const row = e.target.closest('.row');
+    if (!row) return;
+    setCur(row.dataset.id);
+    const btn = e.target.closest('[data-act]');
+    if (btn) act(row.dataset.id, btn.dataset.act, false);
+  });
+  list.addEventListener('focusin', e => { const row = e.target.closest('.row'); if (row) setCur(row.dataset.id); });
+  list.addEventListener('input', e => {
+    if (e.target.tagName !== 'TEXTAREA') return;
+    const row = e.target.closest('.row');
+    change(row.dataset.id, { note: e.target.value }, 900);
+  });
+  list.addEventListener('focusout', e => {
+    if (e.target.tagName !== 'TEXTAREA') return;
+    const id = e.target.closest('.row').dataset.id;
+    if (!e.target.value.trim()) openNotes.delete(id);
+    if (timers[id]) scheduleWrite(id, 0);
+    setTimeout(() => patchRow(id), 0);
+  });
+
+  document.addEventListener('keydown', e => {
+    const t = e.target;
+    const typing = t.tagName === 'TEXTAREA' || t.tagName === 'INPUT' || t.tagName === 'SELECT';
+    if (typing) {
+      if (e.key === 'Escape') {
+        const row = t.closest('.row');
+        if (row) row.focus({ preventScroll: true }); else t.blur();
+      }
+      return;
+    }
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const key = e.key.toLowerCase();
+    if (key === 'j' || key === 'arrowdown') { e.preventDefault(); step(1); return; }
+    if (key === 'k' || key === 'arrowup') { e.preventDefault(); step(-1); return; }
+    if (!cur || !rowOf(cur)) return;
+    if (key === 'a') act(cur, 'keep', true);
+    else if (key === 'x') act(cur, 'kick', true);
+    else if (key === 'n') { e.preventDefault(); act(cur, 'note', true); }
+    else if (key === 'c') act(cur, 'aud', true);
+    else if (key === 'u') act(cur, 'clear', true);
+    else if (key === '1' || key === '2' || key === '3') change(cur, { depth: Number(key) });
+  });
+
+  document.getElementById('statusSeg').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    view.status = b.dataset.status;
+    refresh();
+  });
+  Object.entries(FIELDS).forEach(([id, key]) => {
+    const el = document.getElementById(id);
+    el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => { view[key] = el.value; refresh(); });
+  });
+  document.getElementById('reshuffleBtn').addEventListener('click', () => { view.seed = (Math.random() * 1e9) | 0; refresh(); });
+  document.getElementById('copyBtn').addEventListener('click', copyDecisions);
+  document.getElementById('copyClose').addEventListener('click', () => { document.getElementById('copyBox').hidden = true; });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) flushAll(); });
+}
+function refresh() {
+  saveView();
+  renderList();
+  renderSummary();
+}
+function clearFilters() {
+  Object.assign(view, { q: '', status: 'all', depth: '', aud: '', cat: '', set: '', mode: '', look: '' });
+  syncControls();
+  refresh();
+}
+
+function copyDecisions() {
+  const out = {
+    exported: new Date().toISOString(),
+    cards: CARDS.length,
+    decisions: CARDS.filter(c => decisions[c.id]).map(c => ({ id: c.id, state: stateOf(c.id), ...decisions[c.id] }))
+  };
+  const text = JSON.stringify(out, null, 1);
+  const btn = document.getElementById('copyBtn');
+  const fallback = () => {
+    const box = document.getElementById('copyBox');
+    box.hidden = false;
+    const area = document.getElementById('copyText');
+    area.value = text;
+    area.focus();
+    area.select();
+  };
+  const done = () => { btn.textContent = `Copied ${out.decisions.length} decisions`; setTimeout(() => { btn.textContent = 'Copy decisions'; }, 2200); };
+  try { navigator.clipboard.writeText(text).then(done, fallback); } catch (e) { fallback(); }
+}
+
+// ───────────── Start ─────────────
+// A new version of this page reloads it. Unsaved reviews and the filters ride across.
+function start(carried) {
+  loadLocal();
+  loadView();
+  const kept = carried || {};
+  Object.entries(kept.decisions || {}).forEach(([id, d]) => {
+    const c = clean(d);
+    if (c) decisions[id] = c; else delete decisions[id];
+    pending.add(id);
+  });
+  if (kept.view) Object.assign(view, kept.view);
+  buildControls();
+  wire();
+  renderList();
+  renderSummary();
+  renderSync();
+  connect();
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) {
+  hot.snapshot(() => ({
+    decisions: Object.fromEntries([...pending].map(id => [id, decisions[id] || null])),
+    view: { ...view }
+  }));
+}
+if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+</script>
+</body>
+</html>
