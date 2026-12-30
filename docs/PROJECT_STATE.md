@@ -282,7 +282,7 @@ Details, context and suggested fixes for each open item are in `docs/NEXT_STEPS.
 - [ ] Drive has never been tried in a car, or with a real headset or lock screen
 - [ ] The sounds have never been listened to
 - [ ] Card tags, openers, the goated list and the 191 cards added since the original deck were made in one pass and need a person's review
-- [ ] The backend for loves and suggestions is hosted, and was tested from headless Chrome only, never from a phone. Until a card has 5 loves, "Goated" is still only the hand-picked list
+- [ ] The backend for loves and suggestions is hosted, and has received loves from two phones. Suggesting a question and approving it has not been tried from a phone. Until a card has 5 loves, "Goated" is still only the hand-picked list
 - [ ] The live AI call has not been run end to end with a real key since the request was rewritten
 - [ ] AI generation for dates, friends and groups has only been run against a stubbed reply, like the rest of the AI call
 - [ ] Couples do not see the new first-date and friends cards

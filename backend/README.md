@@ -7,7 +7,7 @@ A small server that the app can talk to. It does two things:
 
 The app works without it. Until `COMMUNITY_API` in `index.html` holds this server's address, the app sends nothing anywhere.
 
-**Status (30 December 2026): hosted on Railway and checked there.** Not yet used from a phone.
+**Status (30 December 2026): hosted on Railway, deployed from GitHub, and receiving loves from two phones.** Nobody has yet suggested a question from a phone.
 
 ## Files
 
@@ -61,14 +61,25 @@ To try the app against it, set `COMMUNITY_API` in `index.html` to `http://localh
 
 Runs on Railway as the `web` service in the `us-app` project, at https://web-production-51084338.up.railway.app, with a volume named `web-volume` mounted at `/data`. Deployed on 30 December 2026. `/health` answers `{"ok":true,"durable":true}`; if it ever shows `"durable":false`, the volume has come off and the next deploy would wipe the data.
 
-The repository is not connected to Railway, so pushing to GitHub never deploys the backend. To deploy a change, run this from the project folder:
+**Pushing to GitHub deploys it.** Since 30 December 2026 the `web` service is connected to this repository in Railway (service > Settings > Source), with these settings:
+
+| Setting | Value | Why |
+|---|---|---|
+| Branch | `main` | the same branch that deploys the app |
+| Root Directory | `/backend` | Railway builds only this folder. Without it the build fails: the top of the repository has no server |
+| Watch Paths | `/backend/**` | only a push that changes something in `backend/` redeploys. A push that touches only the app or the notes leaves the server alone |
+| Wait for CI | leave off (not checked from the command line) | switched on, a failed website deploy would hold the backend back |
+
+So after the deck changes, run `node tools/review-refresh.js`, commit `backend/deck.json` with the rest and push: the admin page then shows the new wording by itself. Skipped pushes are listed in Railway under the service's Deployments, behind "Show Skipped". To stop automatic deploys, use Disable in the same Source settings; Disconnect removes the repository altogether.
+
+The service restarts for about half a minute on each deploy. The data stays: it was checked by deploying twice with a test love in place, and again when the repository was connected, when the loves of two phones came through.
+
+To deploy by hand, from the project folder (this worked before the repository was connected and has not been tried since):
 
 ```sh
 cd backend
 railway up --service web --ci
 ```
-
-The service restarts for about half a minute. The data stays: this was checked by deploying twice with a test love in place.
 
 **The admin key** was made at random during set-up and is stored only on Railway. To read it: railway.com > project `us-app` > service `web` > Variables > `ADMIN_KEY`. To change it, choosing your own long password in place of the words in capitals:
 
@@ -77,7 +88,7 @@ cd backend
 railway variable set ADMIN_KEY=A-LONG-PASSWORD-OF-YOUR-OWN --service web
 ```
 
-How it was set up, in case it is ever rebuilt: `railway init --name us-app`, `railway add --service web --variables "TRUST_PROXY=true"`, `railway volume --service <service id> add --mount-path /data` (with the service's name in place of its id, that command crashed), the admin key, `railway up --service web --ci`, then `railway domain --service web`.
+How it was set up, in case it is ever rebuilt: `railway init --name us-app`, `railway add --service web --variables "TRUST_PROXY=true"`, `railway volume --service <service id> add --mount-path /data` (with the service's name in place of its id, that command crashed), the admin key, `railway up --service web --ci`, then `railway domain --service web`. The repository was connected afterwards in the dashboard: Connect Repo, then the root directory and watch path, and only then Deploy.
 
 The service costs a small amount for as long as it runs.
 
