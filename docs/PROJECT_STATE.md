@@ -2,7 +2,7 @@
 
 ## What It Is
 
-A conversation card app (PWA). It began as a couples app and now deals for whoever is here: a couple, a first date, friends, a group, or two people who have not put a name to it. It opens on a short guided **sitting** of six to eight cards that run light to deep; the full deck, with Tinder-style swipe mechanics, is one tap away as **Browse**. Dark luxe aesthetic with gold accents, designed for mobile-first use. Originally prototyped in Claude's mobile app and exported.
+A conversation card app (PWA). It began as a couples app and now deals for whoever is here: a couple, a first date, friends, a group, or two people who have not put a name to it. It opens on a short guided **sitting** of six or eight cards that run light to deep and then a closing card; the full deck, with Tinder-style swipe mechanics, is one tap away as **Browse**. Dark luxe aesthetic with gold accents, designed for mobile-first use. Originally prototyped in Claude's mobile app and exported.
 
 ## Tech Stack
 
@@ -18,7 +18,7 @@ A conversation card app (PWA). It began as a couples app and now deals for whoev
 
 ```
 (project folder)
-├── index.html                  ← entire app (HTML + CSS + JS, ~4600 lines)
+├── index.html                  ← entire app (HTML + CSS + JS, ~4750 lines)
 ├── manifest.json               ← PWA manifest (standalone, portrait, dark theme)
 ├── sw.js                       ← service worker (offline + updates)
 ├── icon.svg                    ← vector app icon (gold "Us" on dark)
@@ -34,30 +34,38 @@ A conversation card app (PWA). It began as a couples app and now deals for whoev
 
 | Category | ID | Count | Colour | Description |
 |---|---|---|---|---|
-| Surface | `surface` | 60 | `#7aaa7a` | Light, fun, easy openers |
-| Deep | `deep` | 60 | `#c87a6a` | Emotional, vulnerable, introspective |
+| Surface | `surface` | 87 | `#7aaa7a` | Light, fun, easy openers |
+| Deep | `deep` | 80 | `#c87a6a` | Emotional, vulnerable, introspective |
 | Thought | `thought` | 60 | `#7a8ec8` | Philosophy, politics, big ideas |
 | Spicy | `spicy` | 40 | `#d06080` | Intimacy, attraction, relationship edges |
 | Wild | `wild` | 25 | `#a870c8` | Chaotic, absurd, no-rules |
-| Would You Rather | `wyr` | 30 | `#e0a040` | Classic either/or dilemmas |
-| Faves | `faves` | 30 | `#50b8b0` | Favourite things, memories, preferences |
-| Hypotheticals | `hypo` | 30 | `#b088d0` | "If you had to..." scenarios |
+| Would You Rather | `wyr` | 31 | `#e0a040` | Classic either/or dilemmas |
+| Faves | `faves` | 38 | `#50b8b0` | Favourite things, memories, preferences |
+| Hypotheticals | `hypo` | 34 | `#b088d0` | "If you had to..." scenarios |
 
-**Total base questions: 335 (`BASE_Q`) + 99 extra cards (`EXTRA_Q`) + AI-generated + the user's own**
+**Total built-in cards: 526** (395 in `BASE_Q`, 131 in `EXTRA_Q`), plus community questions, AI-generated and the user's own
 
 ### Card tags (`CARD_TAGS`)
-Every base card has a two-character tag: depth (1 light, 2 middle, 3 deep) and audience (`a` anyone, `c` couple only). `depthOf(q)` and `audOf(q)` read it; an untagged card falls back to its category (`CAT_DEPTH`; Spicy and AI questions count as couple only). 223 base cards are tagged for anyone, of which 21 are deep. The tags were made in one pass by reading each card and have not been reviewed by a person.
+Every base card has a two-character tag: depth (1 light, 2 middle, 3 deep) and audience (`a` anyone, `c` couple only). `depthOf(q)` and `audOf(q)` read it; an untagged card falls back to its category (`CAT_DEPTH`; Spicy and AI questions count as couple only). 254 base cards are tagged for anyone, of which 29 are deep. The tags were made in one pass by reading each card and have not been reviewed by a person.
 
 ### Extra cards (`EXTRA_Q`)
 Written for a setting, with `set`, `depth`, `aud` and sometimes `open` (a good first card) on the card itself:
 
 | Set | Ids | Count | Used by |
 |---|---|---|---|
-| `date` | `fd1`–`fd42` | 42 (16 light, 14 middle, 12 deep) | Dating, Not sure yet |
-| `social` | `so1`–`so42` | 42 (16 / 14 / 12) | Friends, A few of us, Surprise us |
+| `date` | `fd1`–`fd49` | 49 (21 light, 16 middle, 12 deep) | Dating, Not sure yet |
+| `social` | `so1`–`so49` | 49 (19 / 18 / 12) | Friends, A few of us, Surprise us |
+| `group` | `gr1`–`gr18` | 18 (12 light, 6 middle, no deep), most starting "Go round", "On three" or similar | A few of us only |
 | `know15` | `k1`–`k15` | 15, in a fixed order (`n`) | 15 questions |
 
 A card with a `set` only appears in the modes that list that set. Couples therefore never see these cards, and the `know15` cards never appear in Browse.
+
+### Card fields
+`id`, `cat`, `q` on every card. Extra cards add `set`, `depth`, `aud`, and optionally `open` and `n`. Any card, base or extra, may carry `role: 'close'` (`isCloser(q)`): a card written to end a sitting. 31 do (20 base, of which 5 are older cards promoted; 5 `date`, 1 `social`, 5 `group`), all depth 1 or 2; keep it that way, and never make a card both an opener and a closer. Openers per mode in `OPENERS`: 30 for a couple, 21 or 22 for the others.
+
+- Ids are letters then digits (`s61`, `so43`), unique across `BASE_Q` and `EXTRA_Q`. The backend counts only that shape, and `c` plus digits is kept for approved suggestions (`tools/review-refresh.js` checks both)
+- A base card also needs a `CARD_TAGS` entry (depth and audience, such as `'2a'`); without one it falls back to its category
+- An opener is `open: true` on the card, or its id in `OPENERS[mode]`. Its depth has to be the depth the sitting starts at: 1, or 2 for "Go deep"
 
 ## Key Mechanics
 
@@ -70,33 +78,37 @@ Home asks up to three things, one tap each, and remembers the answers (`renderAs
 
 The first two give the `mode` (pref `mode`; the last two-person answer is kept in `mode.pair` so going to "A few of us" and back restores it). The mode decides which cards fit (`fits(q, modeId)`), what Browse shows, and how a sitting runs. All of it is in the `MODES` table:
 
-| Mode | Answers | Sitting ("A bit of both") | Cards |
+| Mode | Answers | Sitting ("A bit of both", before the closing card) | Cards |
 |---|---|---|---|
-| `couple` | Two of us, Together | 6 cards, depths 1 1 2 2 3 3 (Keep going adds 2 3 3) | every base card, AI questions, own questions |
+| `couple` | Two of us, Together | 6 cards, depths 1 1 2 2 3 3 (Keep going adds 2 3 3) | every base card, AI questions, own and community questions |
 | `date` | Two of us, Dating | 8 cards, 1 1 1 2 2 2 3 3 | the `date` set first, then base cards tagged for anyone; no Spicy |
 | `friends` | Two of us, Friends | 6 cards, 1 1 2 2 3 3 | the `social` set first, then base cards for anyone; no Spicy |
 | `unsure` | Two of us, Not sure yet | 6 cards, 1 1 2 2 2 3 | the `date` set first, then base cards for anyone; no Spicy |
-| `group` | A few of us | 8 cards, 1 1 1 2 2 2 3 3 | as Friends. Who starts rotates through four rules ("You start, then go left"…) |
+| `group` | A few of us | 8 cards, 1 1 1 2 2 2 3 3 | the `group` set first, then `social`, then base cards for anyone; no Spicy. Who starts rotates through four rules ("You start, then go left"…) |
 | `know15` | its own button on Home | the 15 `know15` cards in order | only that set |
 | `surprise` | "Surprise us · six at random" on Home | 6 cards, depths and order at random, never opening on a deep card | the `social` set and base cards for anyone; no Spicy |
 
-The third answer is the **mood** (pref `mood`: `light`, `mix`, `deep`; `MOODS`). It changes the depths of a sitting, not which cards fit: `arcFor(modeId, moodId)` gives 1 1 1 1 2 2 (or 1 1 1 1 1 2 2 2) for light and 2 2 2 3 3 3 (or 2 2 2 2 3 3 3 3) for deep, and `moreFor()` makes Keep going add 1 2 2 or 3 3 3. The Home card's title follows it ("Six cards, kept light"). A sitting remembers the mood it was dealt with. The mood does not apply to 15 questions, Surprise us, Browse or Drive.
+The third answer is the **mood** (pref `mood`: `light`, `mix`, `deep`; `MOODS`). It changes the depths of a sitting, not which cards fit: `arcFor(modeId, moodId)` gives 1 1 1 1 2 2 (or 1 1 1 1 1 2 2 2) for light and 2 2 2 3 3 3 (or 2 2 2 2 3 3 3 3) for deep, and `moreFor()` makes Keep going add 1 2 2 or 3 3 3. The Home card's title follows it ("Seven cards, kept light"), and counts the closing card when there is one. The closing card's own depth is not set by the mood. A sitting remembers the mood it was dealt with. The mood does not apply to 15 questions, Surprise us, Browse or Drive.
 
 - `setMode(id)` changes mode: it clears undo, hides the category buttons the mode leaves out, and rebuilds the Browse deck
 - Surprise us does not change the mode: it deals for nobody in particular, so its cards suit anyone and its turn line does not assume how many people there are
 - Loved, hidden and sitting history are shared across modes
-- AI questions are generated for the couple and only appear in `couple`
+- AI questions are written for whoever is here and carry their own depth and audience, so they appear in the modes they fit. Older ones, which carry neither, appear only in `couple`
 
 ### The sitting ("Tonight")
 - The app opens on the Home screen: **Begin** deals a sitting for the chosen mode and mood; "Browse the whole deck" opens the swipe deck
-- A sitting runs light to deep along the mode's `arc`, then stops. Dealt by `dealTonight(modeId)`; started by `startSitting(modeId)`
-- The first card is one of the mode's openers (`OPENERS[mode]`, or a card with `open: true`) while any are unused. A depth 3 card never comes first
-- Order of preference when dealing: not yet dealt in a sitting, then written for this setting, then not yet met in Browse. Neighbouring cards at a depth come from different categories where possible. Hidden ("Not for us") cards are never dealt
+- A sitting runs light to deep along the mode's `arc`, then stops. Dealt by `dealTonight(modeId, moodId)`; started by `startSitting(modeId)`
+- **The first card** is one of the mode's openers (`OPENERS[mode]`, or a card with `open: true`) at the arc's first depth, while any are unused. Surprise us does not use openers (it only avoids opening on a depth 3 card)
+- **Order of preference** within a depth: not yet dealt in a sitting; then the mode's preferred set or sets, in order (`prefer`); then cards that are not stale. A card is stale if it has been met before (+1), or was passed quickly twice or more (+1 again). A loved card is never stale. Neighbouring cards come from different categories where possible. Hidden ("Not for us") cards are never dealt
+- **Leaning:** from 8 loved cards, the draw among equally placed cards is weighted by category, 1 + 2 × (loved in that category ÷ all loved). It does not change depths
+- **Closing card:** in the five modes Home leads to, one `role: 'close'` card follows the arc (so 7 or 9 cards), chosen by the same preference and not repeated until the others that fit have been used. Closers never fill an ordinary slot; in Browse and Drive they are ordinary cards. With none that fits, the sitting is as before. Not in 15 questions or Surprise us
+- **Come-back card:** at most one in a newly dealt sitting. A card still loved, kept at least 90 days ago and not shown in a sitting for 90 days, takes the place of a card of the same depth (never the first or the closer), with the line "You kept this one in March. Has your answer changed?" (`addComeBack()`, `comeBackLine()`). Not in Keep going, 15 questions or Surprise us
+- **What is remembered** (`dv_log`): for each card, times and last time shown in a sitting, quick passes (Next within 8 seconds of it first appearing in that sitting, without Keep; `QUICK_PASS_MS`), and when and in which mode it was last loved or kept. Finished sittings go to `dv_sittings`; no screen shows them yet. Both stay on the phone
 - Controls: **Next** (**Finish** on the last card), an optional **Keep**, and a small previous-card arrow. Nobody rates a card
 - Each card says who answers first (the mode's `turn` rule) in a gold pill under the question. The line speaks to whoever holds the phone and reads: "They answer first" / "You answer first", swapping every card for two people
 - The pass line under the card is the mode's (`pass`)
 - **Keep** puts the card in Loved (score 1). Switching it off takes it out again. It does not start AI generation during the sitting
-- **Keep going** on the end screen adds three cards to the same sitting, at the mode's `more` depths (2 3 3 for a couple and friends, 2 2 3 for the others; the mood changes them, see above; never a card already in the sitting). The counter, dots, time together and the end screen's list carry on ("card 7 of 9"), it can be used again and again, and the sitting is still counted once. Not offered for 15 questions. `keepGoing()`; dealt by `dealTonight(modeId, after)`
+- **Keep going** on the end screen adds three cards to the same sitting (and a new closing card, if one is left), at the mode's `more` depths (2 3 3 for a couple and friends, 2 2 3 for the others; the mood changes them, see above; never a card already in the sitting). The counter, dots, time together and the end screen's list carry on ("card 7 of 9"), it can be used again and again, and the sitting is still counted once. Not offered for 15 questions. `keepGoing()`; dealt by `dealTonight(modeId, after)`
 - End screen: "Keep one from tonight?" (the cards, tap to keep or let go) and, for modes with `again` (couple, friends), "Same time next week?" (a calendar file, `us-next-week.ics`, for a week after the sitting began, to the nearest quarter hour, 45 minutes long, with a reminder 30 minutes before)
 - Closing with ✕ part-way keeps the sitting: Home then offers "Continue · card X of N" (with the mode's name if it differs from the answers chosen) and a button to deal a new one. It survives a reload, and is dropped after 12 hours
 - Home's subtitle counts finished sittings ("3 sittings so far")
@@ -110,7 +122,7 @@ Each feature keeps its styles, markup and script between `▼ name:` and `▲ na
 
 **Presence** (`presence`): time together, and going offline. A *session* starts when a card first comes up (sitting or Browse) and ends after 20 minutes with no new card or 5 minutes in the background; time between cards counts, capped at 20 minutes a card. Milestones at 15, 30, 45, 60, 90, 120 minutes and 10, 20, 30, 50 cards show one toast worded for the mode and emit `presence:milestone`. A new sitting shows one quiet line over its first card ("Other phones can rest, if you like. This one is the deck."); nothing has to be tapped, it goes when the card changes, and it can be switched off. It replaced a full-screen "Phones down" dialog that the owner found too assertive. The sitting holds a wake lock, shows "N min together" after ten minutes, and its end screen sums up minutes, cards and whether the phone stayed in the app. Home shows lifetime time once there is some. Settings: "Time together".
 
-**Goated and own questions** (`goat`): `GOAT` is a hand-picked starter list of 16 base cards standing in for real votes. A goated card gets a gold border, glow and a "★ Goated · an all-time favourite" badge in Browse and sittings, and a star in Loved. "Write your own question" (Home and Settings) opens a screen to add, list and remove the user's own questions (`customQuestions`); they join every mode's deck with a "Yours" mark. "Suggest for everyone" shares the question as text; once `COMMUNITY_API` is set it sends the question to the backend instead.
+**Goated and own questions** (`goat`): `GOAT` is a hand-picked starter list of 16 base cards standing in for real votes. A goated card gets a gold border, glow and a "★ Goated · an all-time favourite" badge in Browse and sittings, and a star in Loved. "Write your own question" (Home and Settings) opens a screen to add, list and remove the user's own questions (`customQuestions`); they join the deck of every mode Home leads to, and Surprise us, with a "Yours" mark (not 15 questions; own Spicy ones are couple-only, so they appear only for "Together"). "Suggest for everyone" shares the question as text; once `COMMUNITY_API` is set it sends the question to the backend instead.
 
 **Community** (`community`): the app's side of the backend, and switched off entirely while `COMMUNITY_API` (in the goat block) is empty. With an address set it does three things. (1) It sends the list of cards this phone loves, a few seconds after the list changes, on leaving the app and at launch: card ids and a random code made on the phone (`community.device`), never wording, and never the user's own or AI questions. Spicy cards are included, at the owner's request. Loves change in many places, so it compares the whole list with the one last sent (`community.sent`) and never relies on catching each change. (2) It fetches `/api/community` at most every six hours and keeps the answer in `dv_community`: cards loved on enough phones go into `GOAT_VOTES` and get the gold treatment with "loved N times" under the badge (a hand-picked card keeps "an all-time favourite"), and approved suggestions become `communityQuestions`, marked "From the community" and dealt in every mode their category and audience fit. A person's own question that was approved stays "Yours" on their phone, and loving it counts for the shared card. (3) It sends a suggestion. Settings: "Everyone's favourites" has the switch "Count our loves", on by default; switching it off removes the phone's loves from the count. The first time a love is counted a one-time toast says so.
 
@@ -132,12 +144,14 @@ Each feature keeps its styles, markup and script between `▼ name:` and `▲ na
 - Keep in a sitting never interrupts it; if Keep took the loved total past a multiple of 10, generation starts when the end screen is dismissed (pref `ai.sittingLoved`)
 - One automatic retry, 5 seconds after a network failure or timeout (`AI_RETRY_MS`). HTTP errors, refusals and unusable replies are not retried
 - A request in flight is cancelled by reset, remove AI questions, remove key, import, and saving a *different* key. Restore hidden and undo let it land (comments at each place say why)
-- Sends 12 random loved questions plus the couple description; asks for 20 new ones
+- **What is sent** (`aiPrompt(who)`), for the mode chosen when generation starts: who is here (`coupleDescription()` for a couple, one line from `AI_PEOPLE` otherwise; years and the free-text description go only in couple mode); up to 12 loved questions, those last loved in this mode first (`dv_log` `km`, a love with none counting as a couple's); up to 6 that did not land (hidden, or passed quickly twice and not loved), when there are any; and the writing rules from `docs/QUESTION_GUIDE.md` (stories over facts, one question each, nothing presupposed, about 8 light, 8 middle and 4 deep, some appreciation, guessing, listener jobs and a next step, no rankings). Outside couple mode, couple-only cards are not quoted and nothing sexual or romantic is asked for. It asks for 20
+- **What comes back:** each question has `cat`, `q`, `depth` (1–3) and `aud` (`a` or `c`). A missing or out-of-range depth or audience is left off, so the old defaults apply (category depth, couple only). Spicy is always couple only. Outside couple mode every card is marked `a` and Spicy ones are dropped. AI cards are never openers or closers
+- A couple-mode card marked `a` can come up for other people. The prompt asks for `c` whenever a card draws on the couple's description, which relies on the model doing so
 - `generateAIQuestions()`: direct `fetch` to `/v1/messages`, model `claude-sonnet-5-6`, effort `low`, structured output (`output_config.format` JSON schema), server-side `fallbacks: 'default'` (with its `anthropic-beta` header)
 - The `anthropic-dangerous-direct-browser-access: true` header is required for browser calls
-- API replies are validated (`validateAIQuestions()`): known category, non-empty, max 300 characters, no duplicates
+- API replies are validated (`validateAIQuestions()`): known category, non-empty, max 300 characters, no duplicates, and the depth and audience rules above
 - New questions join the rest of the current round; failures show a toast (details in the console)
-- The request itself has still never been run against the live API
+- The request itself has still never been run against the live API, including the new prompt and the `depth` / `aud` fields
 
 ### Personal Settings
 - Optional "years together" (1–100) and a description of the couple (max 300 characters)
@@ -149,7 +163,7 @@ Each feature keeps its styles, markup and script between `▼ name:` and `▲ na
 2. **Sitting** (`tonightScreen`) — the sitting, then its end screen
 3. **Browse** (`mainScreen`) — category filters, card stack, undo / skip / love / not for us. ← returns to Home
 4. **Loved** — sorted by score; tap a question to open its card, ✕ to remove it, ⇪ to share the list (share sheet, or copy to clipboard)
-5. **Settings** — stats, about you two, API key (save/remove), restore hidden, backup export/import, reset preferences (keeps AI questions, years, description, key; clears Tonight history), remove AI questions
+5. **Settings** — stats, about you two, API key (save/remove), restore hidden, backup export/import, reset preferences (keeps AI questions, years, description, key; clears Tonight history, `dv_log` and `dv_sittings`), remove AI questions
 
 6. **Drive** (`driveScreen`) and **Write your own** (`writeScreen`) — see Features
 
@@ -163,8 +177,8 @@ Loved and Settings open from Home or Browse, and their back button returns to wh
 
 ### Backup
 - Export: `us-backup-YYYY-MM-DD.json` via the share sheet, or a download. **The API key is never included**
-- Format: `{app: "us", schema: 2, exportedAt, votes, seen, hidden, acted, aiQuestions, aiGenCount, years, about, tonight: {used, count}, custom, prefs}`
-- `tonight`, `custom` (own questions) and `prefs` (mode and feature settings, including time-together totals) are optional, so older backups still import. A sitting in progress is never exported
+- Format: `{app: "us", schema: 2, exportedAt, votes, seen, hidden, acted, aiQuestions, aiGenCount, years, about, tonight: {used, count}, custom, prefs, log, sittings}`
+- `tonight`, `log`, `sittings`, `custom` (own questions) and `prefs` (mode and feature settings, including time-together totals) are optional, so older backups still import. A sitting in progress is never exported
 - `prefs` carries the phone's random code for counting loves (`community.device`), so a phone restored from a backup is counted as the same phone. After a restore the app sends its list of loves again
 - Import checks the file (max 20 MB), asks to confirm, then **replaces** everything except the API key. AI questions are restored as saved (no de-duplication, category filter or truncation); only structurally unusable or absurdly large entries are left out, and scores of 0 or below are dropped
 
@@ -183,16 +197,18 @@ Loved and Settings open from Home or Browse, and their back button returns to wh
 | `dv_seen` | IDs seen **in the current round** |
 | `dv_acted` | IDs ever loved, skipped or hidden ("Questions seen" stat) |
 | `dv_hidden` | IDs marked "Not for us" |
-| `dv_ai_q` | AI question objects `{id, cat, q, ai}` |
+| `dv_ai_q` | AI question objects `{id, cat, q, ai, depth?, aud?}` |
 | `dv_ai_count` | Total AI questions generated |
 | `dv_api_key` | Anthropic API key |
 | `dv_years` | Years together |
 | `dv_about` | Couple description |
-| `dv_tonight` | `{used, count, current}`: IDs dealt in past sittings, sittings finished, and the sitting in progress (`{ids, i, start, done, was, mode, mood, more}`) or `null` |
+| `dv_tonight` | `{used, count, current}`: IDs dealt in past sittings, sittings finished, and the sitting in progress (`{ids, i, start, done, was, mode, mood, more, shown, back}`) or `null` |
+| `dv_log` | `{cardId: {n, t, p, k, km}}`: times shown in a sitting, last time shown, quick passes, last loved or kept, the mode then. Unset fields are left out. The log itself is never sent anywhere; AI generation reads it to choose which card texts to quote |
+| `dv_sittings` | Finished sittings, newest last, at most 200: `{at, mode, mood, ids, kept, secs}`. Never sent anywhere |
 | `dv_custom_q` | The user's own questions `{id, cat, q, mine}` |
 | `dv_community` | `{at, data}`: the backend's last answer (favourites and approved questions) and when it was fetched. Not in backups |
 | `dv_prefs` | One object of small settings: `mode`, `mode.pair`, `mood`, `celebrate.sound`, `celebrate.effects`, `drive.auto`, `drive.rate`, `presence.ritual`, `presence.milestones`, `presence.session`, `presence.sitting`, `presence.totalMs`, `presence.longestMs`, `presence.sessions`, `goat.suggested`, `ai.sittingLoved`, `community.on`, `community.device`, `community.sent`, `community.told` |
-| `<key>_corrupt` | Copy of a damaged `dv_votes`, `dv_seen`, `dv_acted`, `dv_hidden`, `dv_ai_q`, `dv_tonight`, `dv_custom_q`, `dv_community` or `dv_prefs` value |
+| `<key>_corrupt` | Copy of a damaged `dv_votes`, `dv_seen`, `dv_acted`, `dv_hidden`, `dv_ai_q`, `dv_tonight`, `dv_log`, `dv_sittings`, `dv_custom_q`, `dv_community` or `dv_prefs` value |
 
 **One-time migration** (`migrate()`, when `dv_schema` is below 2): fills `dv_acted` from old votes and seen IDs, hides questions scored -4 or lower, and drops scores of 0 or below.
 
@@ -259,10 +275,10 @@ Details, context and suggested fixes for each open item are in `docs/NEXT_STEPS.
 - [ ] Nothing built in the late-December 2026 round has been used by people: modes, new cards, Drive, sound, time together, own questions
 - [ ] Drive has never been tried in a car, or with a real headset or lock screen
 - [ ] The sounds have never been listened to
-- [ ] Card tags, openers, the goated list and the 99 new cards were made in one pass and need a person's review
+- [ ] Card tags, openers, the goated list and the 191 cards added since the original deck were made in one pass and need a person's review
 - [ ] The backend for loves and suggestions is hosted, and was tested from headless Chrome only, never from a phone. Until a card has 5 loves, "Goated" is still only the hand-picked list
 - [ ] The live AI call has not been run end to end with a real key since the request was rewritten
-- [ ] AI questions are written for a couple and only appear in "Two of us"
+- [ ] AI generation for dates, friends and groups has only been run against a stubbed reply, like the rest of the AI call
 - [ ] Couples do not see the new first-date and friends cards
 - [ ] API key lives in the browser — fine for personal use; each person needs their own
 - [ ] App icons are auto-generated — could be replaced with designed ones

@@ -17,9 +17,9 @@ This is a conversation card PWA: it began as a couples app and now also deals fo
 
 - GitHub repo (`origin`) set up; pushing to `main` deploys to GitHub Pages. Uncommitted changes are not live (`git status`)
 - Home asks three one-tap questions: who's here, what two people are to each other, and what kind of night. The first two give the mode (which cards fit), the third the mood (how deep a sitting goes). "Surprise us" deals six at random with nothing asked
-- A **sitting** is 6 or 8 cards, light to deep, with Next / Keep and an end screen that offers **Keep going** (three more, not from the start). "15 questions to really know someone" is a fixed sequence with its own button
+- A **sitting** is 6 or 8 cards, light to deep, plus a closing card, with Next / Keep and an end screen that offers **Keep going** (three more, plus a closer if one is left; not from the start). "15 questions to really know someone" is a fixed sequence with its own button
 - The swipe deck is **Browse**, reached from the Home screen, and shows the cards that fit the mode
-- 335 base questions, all tagged for depth and audience, + 99 cards written for first dates, friends and groups + AI-generated + the user's own
+- 395 base questions, all tagged for depth and audience, + 131 cards written for first dates, friends and groups (and the 15 questions) + AI-generated + the user's own
 - Built in late December 2026 as first versions, tested in headless Chrome only: **Drive** (hands-free, reads aloud, car buttons), **sound and sparkle**, **time together** and a quiet phones-away line on the first card, **goated** cards, **write your own question**
 - A **backend** for counting loves and collecting suggested questions (`backend/`) runs on Railway, and `COMMUNITY_API` in `index.html` holds its address. Pushing to GitHub does not deploy it; `backend/README.md` says how
 - Love / skip for now / not for us, with undo; rounds reset per category

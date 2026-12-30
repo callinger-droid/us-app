@@ -66,6 +66,7 @@ const cards = [...BASE_Q, ...EXTRA_Q].map(q => {
     modes: modeIds.filter(id => fits(q, MODES[id]))
   };
   if (q.n) card.n = q.n;
+  if (q.role === 'close') card.close = true;
   return card;
 });
 

@@ -62,6 +62,19 @@ Each was a default picked to get something working. None is hard to change.
 - **Resume reload:** an app reopened after more than an hour reloads if Home or Browse is showing; from Browse that lands on Home and loses the undo history.
 - **Wording:** the Loved subtitle is now "to come back to"; the shared list is still headed "Questions we love".
 
+### 3a. The dealing and deck changes of 30 December 2026
+Saved named groups ("circles", each with its own history) were considered that day and **deferred by the owner as over-complicated. Do not build them without asking.**
+
+What that build guessed at, each easy to change:
+
+- **A sitting is one card longer** (7 or 9) because of the closing card. The closer ignores "What kind of night?", though none is deeper than 2.
+- **Quick pass:** Next within 8 seconds (`QUICK_PASS_MS`), Finish included. Two of them put a card behind others.
+- **Leaning toward loved categories** starts at 8 loved cards.
+- **Come-back line** after 90 days ("You kept this one in March…"). Earlier loves have no date, so it cannot appear before late March 2027.
+- **The reset confirmation** does not mention that card and sitting history are cleared too.
+- **The follow-up nudge** on the turn line, suggested by the question guide, was not built.
+- **Openers and set cards run out.** Both give way to anything not yet dealt: after many sittings in a row, a sitting often opens on an ordinary card, and group-only cards come round again only when their depth has been used up.
+
 ## Needs a person with a phone, a car or an API key
 
 These cannot be done from a coding session. Give the owner short, copy-paste-free steps and ask what they saw.
@@ -69,10 +82,11 @@ These cannot be done from a coding session. Give the owner short, copy-paste-fre
 The updated deploy workflow (`checkout@v7`, `configure-pages@v6`, `upload-pages-artifact@v5`, `deploy-pages@v5`, a manual "Run workflow" button, the artifact named per attempt) ran cleanly on its first push. The one-off failure seen before it ("No artifacts named github-pages were found") has no known cause; re-running a failed deploy should now be safe.
 
 ### 4. Try AI generation with a real key
-The request in `generateAIQuestions` was rewritten earlier and has never been run against the real API. It matches Anthropic's reference, and the browser preflight accepts its headers, but nothing more is proven. It was deliberately left untouched in this build.
+The request in `generateAIQuestions` has never been run against the real API. It matches Anthropic's reference, and the browser preflight accepts its headers, but nothing more is proven. On 30 December 2026 its prompt (`aiPrompt`), schema (`depth` and `aud` on each question) and checks changed so that it writes for whoever is here; the rest of the request was left alone. That was tested with a stubbed reply only.
 
 - **How to test:** save a key in Settings, love 5 questions, and tap "Generate questions now". Watch for the "new questions added" toast.
 - **If it fails with a 400:** check, in this order, the `anthropic-version` header (`2026-10-21`), the `fallbacks: "default"` field with its `anthropic-beta` header, and the `output_config.format` JSON schema.
+- **Then read what it wrote**, once with "Together" chosen and once with "Friends" or "A few of us": are the cards suited to who is here, is the light / middle / deep mix about 8 / 8 / 4, is anything marked for anyone that mentions the couple?
 - **Also watch:** how long it takes. The call is not streamed, and there is a 150-second timeout. After a network failure or timeout it now tries once more after 5 seconds; a request that timed out may still be billed.
 
 ### 5. Test on a real iPhone
@@ -116,20 +130,22 @@ Someone should edit the deck with the app in hand. Everything here was done in o
 - **Tags (`CARD_TAGS`):** a wrongly loose audience tag puts a couple's card in front of a first date. Judgement calls worth a second look: `s30` and `d35` assume an age; `s51` assumes a shared city; `s39`, `d6` assume closeness; `d18`, `d23`, `t20` are marked couple-only as too personal or loaded for people who are dating; `s25` says "I" but is marked for anyone; `wyr8` (date or cause of your death) and `d8` (a private fear) are deep and marked for anyone, so they can come up on a first date.
 - **Cards that may not belong in a mixed setting:** `t16`, `t21`, `t34` (politics and climate, likely to start a row at a table). `w18` (turn-ons) and `w20` (a partner forgetting everything) sit in Wild but read as Spicy and Deep. `w17` is clunky.
 - **Near-duplicates:** `s17` / `hy8`, `w9` / `t24`, `s20` / `fv1`.
-- **Deep cards for anyone are thin:** 21 in the base deck. The `date` and `social` sets add 12 each. Write more if sittings start repeating.
-- **Openers (`OPENERS`):** 14 for a couple, 12 each for the other modes, all first guesses.
+- **Deep cards for anyone are thin:** 29 in the base deck (8 added on 30 December 2026). The `date` and `social` sets add 12 each; the `group` set has none. Write more if sittings start repeating.
+- **Openers (`OPENERS`):** 30 for a couple, 21 or 22 for the other modes, all first guesses.
 - **Goated (`GOAT`):** 16 picks; three are couple-only (`d26`, `d43`, `sp32`).
 
 ### 8. Read the new cards aloud
-The 99 cards in `EXTRA_Q` have never been read to a person. The deepest are deliberately close for "any two people": `k11`, `k12`, `k14` (struggle, loneliness, what you need to hear) in the 15 questions, and `fd35`, `fd38` among the first-date cards. A first-date sitting uses 3, 3 and 2 cards by depth, so the set lasts about four sittings before base cards fill in.
+The first 99 cards in `EXTRA_Q` have never been read to a person. The deepest are deliberately close for "any two people": `k11`, `k12`, `k14` (struggle, loneliness, what you need to hear) in the 15 questions, and `fd35`, `fd38` among the first-date cards. A first-date sitting uses 3, 3 and 2 cards by depth, so the set lasts about four sittings before base cards fill in.
+
+**92 more were added on 30 December 2026** (closing cards, guess-then-reveal, listener jobs, group-only `gr` cards and others, plus 5 older cards made closers and 8 made openers for "Go deep"). None has been reviewed by a person or read aloud. The review page's cards were rebuilt (closers and the group set are labelled), so **the hosted copy of the review page needs updating**, and `backend/deck.json` changed with it.
 
 ## Code changes, most useful first
 
 ### 9. Couples never see the new card sets
 A card with a `set` only appears in the modes that list it, and `couple` lists none. Many of the `social` and `date` cards would suit a couple. Decide whether to add them to `MODES.couple.sets`, or tag the ones that fit.
 
-### 10. AI generation only knows about couples
-The prompt says "a couple has loved these", and AI questions are treated as couple-only, so they never appear in the other modes. If generation should work for friends or groups, the prompt needs the mode, and each generated question needs an audience.
+### 10. AI generation beyond couples
+Done on 30 December 2026 but never run against the real API: see item 4.
 
 ### 11. Small things left from the build
 - **Own questions** can be added and removed, not edited.

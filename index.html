@@ -136,6 +136,8 @@ button:focus-visible{outline:2px solid var(--gold-light);outline-offset:2px;}
 .card.tn-card,.card.tn-card:active{cursor:default;}
 .tn-turn{margin-top:22px;padding:8px 18px;border:1px solid rgba(200,146,90,.55);border-radius:999px;background:rgba(200,146,90,.13);font-size:.88rem;line-height:1.25;letter-spacing:.02em;color:var(--gold-light);position:relative;z-index:1;max-width:100%;flex-shrink:0;}
 .card.tight .tn-turn{margin-top:8px;padding:5px 14px;}
+.tn-kept{margin-top:14px;font-size:.7rem;line-height:1.5;color:var(--muted);position:relative;z-index:1;flex-shrink:0;}
+.card.tight .tn-kept{margin-top:6px;}
 .tn-actions{padding:10px 20px 20px;display:flex;align-items:center;justify-content:center;gap:12px;}
 .pill-btn{height:54px;padding:0 22px;border-radius:27px;border:1.5px solid var(--border);background:var(--surface);color:var(--cream);font-family:'Jost',sans-serif;font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;cursor:pointer;transition:all .2s;}
 .pill-btn:active{transform:scale(.96);}
@@ -425,6 +427,7 @@ textarea.api-input{resize:vertical;min-height:84px;line-height:1.4;}
       <div class="card front tn-card" id="tnCard" aria-live="polite" aria-atomic="true">
         <span class="card-cat" id="tnCat"></span>
         <div class="card-q" id="tnQ"></div>
+        <div class="tn-kept" id="tnKept" hidden></div>
         <div class="tn-turn" id="tnTurn"></div>
       </div>
     </div>
@@ -837,7 +840,7 @@ const BASE_Q = [
 {id:'s15',cat:'surface',q:"What's the best compliment a stranger has ever given you?"},
 {id:'s16',cat:'surface',q:"What version of us in a parallel universe do you find most fascinating?"},
 {id:'s17',cat:'surface',q:"What TV show or film would you most want to live inside for a week?"},
-{id:'s18',cat:'surface',q:"What's something you're quietly looking forward to that you haven't mentioned?"},
+{id:'s18',cat:'surface',role:'close',q:"What's something you're quietly looking forward to that you haven't mentioned?"},
 {id:'s19',cat:'surface',q:"Describe your dream home in specific, embarrassing detail."},
 {id:'s20',cat:'surface',q:"What's a smell that takes you somewhere specific instantly?"},
 {id:'s21',cat:'surface',q:"What's the most fun we've had with under $100?"},
@@ -880,6 +883,33 @@ const BASE_Q = [
 {id:'s58',cat:'surface',q:"What do you think is the most underrated human experience?"},
 {id:'s59',cat:'surface',q:"If our relationship had a genre, what would it be?"},
 {id:'s60',cat:'surface',q:"What's something small you do every day that's actually a form of self-care?"},
+{id:'s61',cat:'surface',role:'close',q:"What do you know now that you didn't before the first card, and are glad to?"},
+{id:'s62',cat:'surface',role:'close',q:"What did you hear just now that you'd happily get the longer version of another time?"},
+{id:'s63',cat:'surface',role:'close',q:"Tell someone here one thing you liked about the way they answered."},
+{id:'s64',cat:'surface',role:'close',q:"Finish this about someone here, kindly: \"I didn't have you down as someone who…\""},
+{id:'s65',cat:'surface',role:'close',q:"What small, pleasant thing are you going to do once the cards are put away?"},
+{id:'s66',cat:'surface',role:'close',q:"What did I get enthusiastic about just now that you enjoyed watching?"},
+{id:'s67',cat:'surface',role:'close',q:"What did I say during these cards that you liked hearing?"},
+{id:'s68',cat:'surface',role:'close',q:"Finish this one for me: \"I like that you're someone who…\""},
+{id:'s69',cat:'surface',role:'close',q:"What did I do this week that you'd like to thank me for properly?"},
+{id:'s70',cat:'surface',role:'close',q:"What should I ask you about tomorrow, so it doesn't get lost?"},
+{id:'s71',cat:'surface',role:'close',q:"What about the way we are at the moment would you leave exactly as it is?"},
+{id:'s72',cat:'surface',role:'close',q:"What small thing would make the rest of today a nice one for us?"},
+{id:'s73',cat:'surface',q:"Where does your mind drift while you're waiting for the kettle these days?"},
+{id:'s74',cat:'surface',q:"What turned out far less awful than you'd braced for?"},
+{id:'s75',cat:'surface',q:"What good thing has happened lately that you haven't had a chance to show off about?"},
+{id:'s76',cat:'surface',q:"What happened recently that you wanted to tell me the moment it did?"},
+{id:'s77',cat:'surface',q:"What do I take care of that you're very glad isn't your job?"},
+{id:'s78',cat:'surface',q:"What did I handle well recently that I probably didn't give myself credit for?"},
+{id:'s79',cat:'surface',q:"Which habit of mine would you miss surprisingly quickly if I stopped?"},
+{id:'s80',cat:'surface',q:"Where have you noticed me being patient with you lately?"},
+{id:'s81',cat:'surface',q:"What do I do around other people that makes you glad you're with me?"},
+{id:'s82',cat:'surface',q:"What have I got the knack of doing for you that other people haven't?"},
+{id:'s83',cat:'surface',q:"Guess what I'm quietly proudest of this month, before I say."},
+{id:'s84',cat:'surface',q:"Guess which small thing you did lately went down best with me. Then I'll tell you."},
+{id:'s85',cat:'surface',q:"Guess which part of next week I'm keenest on. Then I'll set you straight."},
+{id:'s86',cat:'surface',q:"What have you started doing differently lately? Listener: find out what tipped it."},
+{id:'s87',cat:'surface',q:"What have you been enjoying that I might have missed? Listener: ask when it started."},
 
 // DEEP
 {id:'d1',cat:'deep',q:"What's something about yourself you're still genuinely figuring out?"},
@@ -924,7 +954,7 @@ const BASE_Q = [
 {id:'d40',cat:'deep',q:"What do you think we both need to let go of to be happier?"},
 {id:'d41',cat:'deep',q:"Is there something you're currently grieving that you haven't named out loud?"},
 {id:'d42',cat:'deep',q:"What's a story you tell about yourself that might not be entirely true anymore?"},
-{id:'d43',cat:'deep',q:"What's something small I do that makes you feel genuinely loved?"},
+{id:'d43',cat:'deep',role:'close',q:"What's something small I do that makes you feel genuinely loved?"},
 {id:'d44',cat:'deep',q:"What do you wish someone had told you before we got together?"},
 {id:'d45',cat:'deep',q:"What part of how we've grown together feels most surprising to you?"},
 {id:'d46',cat:'deep',q:"What does rest actually look like for you — not sleep, but actual restoration?"},
@@ -932,7 +962,7 @@ const BASE_Q = [
 {id:'d48',cat:'deep',q:"What would you say to the version of yourself that was most lost?"},
 {id:'d49',cat:'deep',q:"What's a limit I've pushed that you're glad I pushed?"},
 {id:'d50',cat:'deep',q:"What would your relationship with yourself look like if it were a good one?"},
-{id:'d51',cat:'deep',q:"What's something about us that you think has quietly made you a better person?"},
+{id:'d51',cat:'deep',role:'close',q:"What's something about us that you think has quietly made you a better person?"},
 {id:'d52',cat:'deep',q:"What would you want someone reading our story to understand about who we are?"},
 {id:'d53',cat:'deep',q:"What's something you're afraid you'll regret if you don't do it in the next decade?"},
 {id:'d54',cat:'deep',q:"What do you think you deserve that you don't let yourself have?"},
@@ -942,6 +972,26 @@ const BASE_Q = [
 {id:'d58',cat:'deep',q:"When did you last feel genuinely at peace, with no underlying noise?"},
 {id:'d59',cat:'deep',q:"What do you want our relationship to look like when we're 70?"},
 {id:'d60',cat:'deep',q:"What part of your life right now has no language yet — something you're living but can't fully articulate?"},
+{id:'d61',cat:'deep',q:"What are you far more relaxed about than you used to be?"},
+{id:'d62',cat:'deep',q:"What part of your life is better than it probably looks from outside?"},
+{id:'d63',cat:'deep',q:"What side of you only comes out in certain company?"},
+{id:'d64',cat:'deep',q:"What do you do now because you once watched someone else do it well?"},
+{id:'d65',cat:'deep',q:"When does time seem to move at exactly the speed you'd like?"},
+{id:'d66',cat:'deep',q:"What's been on your mind lately that hasn't had a proper airing between us?"},
+{id:'d67',cat:'deep',q:"What have you liked about yourself lately?"},
+{id:'d68',cat:'deep',q:"What do you enjoy more because you're doing it with me?"},
+{id:'d69',cat:'deep',q:"What did you stick at until it finally worked? Listener: ask what nearly stopped them."},
+{id:'d70',cat:'deep',q:"What are you weighing up at the moment? Listener: ask which way they're leaning, and no advice yet."},
+{id:'d71',cat:'deep',q:"What was the trickiest bit of your week, big or small? Listener: say it back before anything else."},
+{id:'d72',cat:'deep',q:"Where could you do with some backup? Listener: ask what would help, then give them time."},
+{id:'d73',cat:'deep',q:"What hope do you keep fairly quiet about, in case it sounds soft?"},
+{id:'d74',cat:'deep',q:"When did you find you were far more capable than you'd assumed?"},
+{id:'d75',cat:'deep',q:"What do you care about so much that you sometimes play it down?"},
+{id:'d76',cat:'deep',q:"Who believed you could do something before you did, and how did they show it?"},
+{id:'d77',cat:'deep',q:"What part of yourself are you happier to let people see than you once were?"},
+{id:'d78',cat:'deep',q:"What restores your faith in people, and when did you last see it happen?"},
+{id:'d79',cat:'deep',q:"What are you slowly building, in yourself or around you, that you'd love to see finished?"},
+{id:'d80',cat:'deep',q:"What have you been brave about lately that looked completely ordinary from outside?"},
 
 // THOUGHT
 {id:'t1',cat:'thought',q:"Is there a moral position you hold that most of your social circle would find uncomfortable?"},
@@ -1105,6 +1155,7 @@ const BASE_Q = [
 {id:'wyr28',cat:'wyr',q:"Would you rather swap lives with each other for a week or with a stranger?"},
 {id:'wyr29',cat:'wyr',q:"Would you rather always know when someone is lying or always get away with lying?"},
 {id:'wyr30',cat:'wyr',q:"Would you rather have one wish granted now or three wishes granted in 10 years?"},
+{id:'wyr31',cat:'wyr',q:"Guess whether I'd take the window seat or the aisle. Then I'll defend my choice."},
 
 // FAVES
 {id:'fv1',cat:'faves',q:"What's your favourite smell and what memory does it unlock?"},
@@ -1132,11 +1183,19 @@ const BASE_Q = [
 {id:'fv23',cat:'faves',q:"What's the most beautiful building you've ever been inside?"},
 {id:'fv24',cat:'faves',q:"What's your favourite photo of us and why?"},
 {id:'fv25',cat:'faves',q:"What's the best first line of any book or film?"},
-{id:'fv26',cat:'faves',q:"What's your favourite random act of kindness you've witnessed?"},
-{id:'fv27',cat:'faves',q:"What's your favourite tradition we've accidentally created?"},
+{id:'fv26',cat:'faves',role:'close',q:"What's your favourite random act of kindness you've witnessed?"},
+{id:'fv27',cat:'faves',role:'close',q:"What's your favourite tradition we've accidentally created?"},
 {id:'fv28',cat:'faves',q:"What's the best compliment you've ever gotten from a kid?"},
 {id:'fv29',cat:'faves',q:"What's your favourite thing about our home that visitors probably don't notice?"},
 {id:'fv30',cat:'faves',q:"What's the most underrated pleasure in life?"},
+{id:'fv31',cat:'faves',role:'close',q:"Which moment from the last few cards would you happily have again?"},
+{id:'fv32',cat:'faves',role:'close',q:"What was the nicest surprise in anything said here?"},
+{id:'fv33',cat:'faves',q:"What do you reckon cheers me up fastest? Guess first, then I'll add what you missed."},
+{id:'fv34',cat:'faves',q:"Guess a food I couldn't stand for years and have since come round to. Then I'll reveal it."},
+{id:'fv35',cat:'faves',q:"Guess which I'd give up for a week more easily, sweet things or salty ones. Then I'll own up."},
+{id:'fv36',cat:'faves',q:"Guess what I'd head for first at a buffet. Then I'll tell you the truth."},
+{id:'fv37',cat:'faves',q:"Describe somewhere you like being. Listener: ask what it sounds like there."},
+{id:'fv38',cat:'faves',q:"Which kind of quiet night in should we have again? Pick the day and who's on snacks."},
 
 // HYPOTHETICALS
 {id:'hy1',cat:'hypo',q:"If you had to eat only one cuisine for the rest of your life, what would it be and how would you keep it interesting?"},
@@ -1169,6 +1228,10 @@ const BASE_Q = [
 {id:'hy28',cat:'hypo',q:"If you could guarantee one thing about our future, what would it be?"},
 {id:'hy29',cat:'hypo',q:"If you had to describe your ideal retirement in three sentences, what would they be?"},
 {id:'hy30',cat:'hypo',q:"If you could swap senses — see music, hear colours — which swap would you try?"},
+{id:'hy31',cat:'hypo',role:'close',q:"What ordinary thing are you looking forward to doing with me next?"},
+{id:'hy32',cat:'hypo',q:"If I could tag along unseen for one hour of your week, which hour should I pick?"},
+{id:'hy33',cat:'hypo',q:"Guess what I'd be delighted to see cancelled this week. Then I'll tell you."},
+{id:'hy34',cat:'hypo',q:"Guess what I wished I was doing at about three o'clock today. Then I'll confess."},
 ];
 
 // ─────────────────────────────────────────────
@@ -1188,6 +1251,9 @@ const CARD_TAGS = {
   s31: '1a', s32: '1c', s33: '2a', s34: '1c', s35: '1c', s36: '1c', s37: '1a', s38: '1a', s39: '1c', s40: '1c',
   s41: '2a', s42: '1c', s43: '1a', s44: '2a', s45: '2a', s46: '1a', s47: '1a', s48: '1c', s49: '1a', s50: '1a',
   s51: '1c', s52: '1a', s53: '1c', s54: '1a', s55: '1a', s56: '1c', s57: '1a', s58: '2a', s59: '1c', s60: '1a',
+  s61: '1a', s62: '1a', s63: '2a', s64: '2a', s65: '1a', s66: '1c', s67: '2c', s68: '2c', s69: '2c', s70: '1c',
+  s71: '2c', s72: '1c', s73: '2a', s74: '1a', s75: '1a', s76: '1c', s77: '1c', s78: '2c', s79: '1c', s80: '2c',
+  s81: '2c', s82: '2c', s83: '2c', s84: '2c', s85: '1c', s86: '2a', s87: '2c',
   // Deep
   d1: '2a', d2: '3c', d3: '2a', d4: '3c', d5: '2a', d6: '2c', d7: '2a', d8: '3a', d9: '3a', d10: '2c',
   d11: '2a', d12: '3c', d13: '2a', d14: '3a', d15: '3c', d16: '3c', d17: '3a', d18: '3c', d19: '2a', d20: '3c',
@@ -1195,6 +1261,8 @@ const CARD_TAGS = {
   d31: '2c', d32: '2a', d33: '3a', d34: '3a', d35: '2c', d36: '3c', d37: '3c', d38: '3c', d39: '2a', d40: '3c',
   d41: '3a', d42: '2a', d43: '2c', d44: '3c', d45: '2c', d46: '2a', d47: '3a', d48: '3a', d49: '2c', d50: '3a',
   d51: '2c', d52: '2c', d53: '3a', d54: '3a', d55: '3a', d56: '3c', d57: '3a', d58: '2a', d59: '2c', d60: '3a',
+  d61: '2a', d62: '2a', d63: '2a', d64: '2a', d65: '2a', d66: '2c', d67: '2c', d68: '2c', d69: '2a', d70: '2a',
+  d71: '2c', d72: '3c', d73: '3a', d74: '3a', d75: '3a', d76: '3a', d77: '3a', d78: '3a', d79: '3a', d80: '3a',
   // Thought
   t1: '2a', t2: '2a', t3: '2a', t4: '2a', t5: '2a', t6: '2a', t7: '2c', t8: '2a', t9: '2a', t10: '2a',
   t11: '2a', t12: '2a', t13: '2a', t14: '3a', t15: '2a', t16: '2a', t17: '2a', t18: '2a', t19: '2a', t20: '2c',
@@ -1215,22 +1283,31 @@ const CARD_TAGS = {
   wyr1: '1a', wyr2: '1a', wyr3: '1a', wyr4: '1a', wyr5: '1a', wyr6: '1a', wyr7: '1a', wyr8: '3a', wyr9: '1a', wyr10: '1a',
   wyr11: '1a', wyr12: '1a', wyr13: '1a', wyr14: '1a', wyr15: '1a', wyr16: '1a', wyr17: '1a', wyr18: '1a', wyr19: '1a', wyr20: '1a',
   wyr21: '1a', wyr22: '1a', wyr23: '1a', wyr24: '1a', wyr25: '1a', wyr26: '1a', wyr27: '1a', wyr28: '1c', wyr29: '1a', wyr30: '1a',
+  wyr31: '1a',
   // Faves
   fv1: '1a', fv2: '1a', fv3: '1a', fv4: '1a', fv5: '1a', fv6: '1a', fv7: '1c', fv8: '1a', fv9: '1a', fv10: '1a',
   fv11: '1a', fv12: '1a', fv13: '1a', fv14: '2a', fv15: '2a', fv16: '1a', fv17: '1a', fv18: '1a', fv19: '1a', fv20: '1c',
   fv21: '1a', fv22: '1a', fv23: '1a', fv24: '1c', fv25: '1a', fv26: '1a', fv27: '1c', fv28: '1a', fv29: '1c', fv30: '1a',
+  fv31: '1a', fv32: '1a', fv33: '1c', fv34: '1a', fv35: '1a', fv36: '1a', fv37: '1a', fv38: '1c',
   // Hypotheticals
   hy1: '1a', hy2: '1a', hy3: '1c', hy4: '1a', hy5: '1a', hy6: '1a', hy7: '1a', hy8: '1a', hy9: '1a', hy10: '1a',
   hy11: '1a', hy12: '1a', hy13: '1a', hy14: '1a', hy15: '1a', hy16: '2c', hy17: '1a', hy18: '1a', hy19: '1a', hy20: '1c',
-  hy21: '1c', hy22: '1a', hy23: '2a', hy24: '1a', hy25: '1a', hy26: '1a', hy27: '1c', hy28: '2c', hy29: '1a', hy30: '1a'
+  hy21: '1c', hy22: '1a', hy23: '2a', hy24: '1a', hy25: '1a', hy26: '1a', hy27: '1c', hy28: '2c', hy29: '1a', hy30: '1a',
+  hy31: '1c', hy32: '2c', hy33: '1c', hy34: '1c'
 };
-// Warm, easy cards a sitting opens on while any are unused, per mode.
+// Warm cards a sitting opens on while any are unused, per mode: easy ones at
+// depth 1, and depth 2 ones for a sitting that starts there ("Go deep").
 const OPENERS = {
-  couple: ['s1', 's2', 's3', 's13', 's21', 's22', 's32', 's40', 's53', 's59', 'fv20', 'fv24', 'fv27', 'fv29'],
-  date: ['s4', 's17', 's20', 's23', 's47', 'fv9', 'fv10', 'fv11', 'fv16', 'fv19', 'hy2', 'hy25'],
-  friends: ['s7', 's15', 's37', 's38', 's55', 's57', 'w11', 'w24', 'fv8', 'fv16', 'hy7', 'hy8'],
-  group: ['s6', 's23', 's28', 's37', 's50', 's57', 'w24', 'fv11', 'fv16', 'hy6', 'hy7', 'hy8'],
-  unsure: ['s4', 's17', 's20', 's23', 's27', 's49', 'fv9', 'fv11', 'fv16', 'fv19', 'fv22', 'hy25']
+  couple: ['s1', 's2', 's3', 's13', 's21', 's22', 's32', 's40', 's53', 's59', 'fv20', 'fv24', 'fv29',
+    's73', 's74', 's75', 's76', 'hy32', 'd61', 'd62', 'd63', 'd64', 'd65', 'd66', 'd67', 'd68', 'd6', 'd29', 'd3', 'd46'],
+  date: ['s4', 's17', 's20', 's23', 's47', 'fv9', 'fv10', 'fv11', 'fv16', 'fv19', 'hy2', 'hy25',
+    's73', 's74', 's75', 'd61', 'd62', 'd63', 'd64', 'd65', 'd3', 'd46'],
+  friends: ['s7', 's15', 's37', 's38', 's55', 's57', 'w11', 'w24', 'fv8', 'fv16', 'hy7', 'hy8',
+    's73', 's74', 's75', 'd61', 'd62', 'd63', 'd64', 'd65', 'd3', 'd46'],
+  group: ['s6', 's23', 's28', 's37', 's50', 's57', 'w24', 'fv11', 'fv16', 'hy6', 'hy7', 'hy8',
+    's73', 's74', 's75', 'd61', 'd62', 'd63', 'd64', 'd65', 'd3'],
+  unsure: ['s4', 's17', 's20', 's23', 's27', 's49', 'fv9', 'fv11', 'fv16', 'fv19', 'fv22', 'hy25',
+    's73', 's74', 's75', 'd61', 'd62', 'd63', 'd64', 'd65', 'd3', 'd46']
 };
 // ▲ tags: data
 
@@ -1239,6 +1316,8 @@ const OPENERS = {
 //   set:   'date' (first dates), 'social' (friends and groups) or 'know15'
 //   depth: 1, 2 or 3      aud: 'a' or 'c'      open: true for a good first card
 //   n:     position, for the fixed 'know15' sequence only (1 to 15)
+// Any card, here or in BASE_Q, can also carry role: 'close', a card to end a
+// sitting on (see isCloser). A 'group' set is for a table of people only.
 // ─────────────────────────────────────────────
 
 // ▼ content: extra cards
@@ -1260,11 +1339,11 @@ const EXTRA_Q = [
 {id:'fd14',cat:'faves',set:'date',depth:1,aud:'a',q:"What's your favourite terrible film or programme, and how would you argue for it?"},
 {id:'fd15',cat:'hypo',set:'date',depth:1,aud:'a',q:"If you could be instantly good at one party trick, which would you choose?"},
 {id:'fd16',cat:'surface',set:'date',depth:1,aud:'a',q:"What's the best thing you've ever found, won or been given by pure luck?"},
-{id:'fd17',cat:'surface',set:'date',depth:2,aud:'a',q:"What could you talk about for an hour with no preparation at all?"},
+{id:'fd17',cat:'surface',set:'date',depth:2,aud:'a',open:true,q:"What could you talk about for an hour with no preparation at all?"},
 {id:'fd18',cat:'deep',set:'date',depth:2,aud:'a',q:"What absorbs you so completely that you forget to look at your phone?"},
 {id:'fd19',cat:'deep',set:'date',depth:2,aud:'a',q:"Who had a big hand in how you turned out, and what did they do?"},
 {id:'fd20',cat:'thought',set:'date',depth:2,aud:'a',q:"What do you think more people should care about?"},
-{id:'fd21',cat:'surface',set:'date',depth:2,aud:'a',q:"What does a really good ordinary week look like for you?"},
+{id:'fd21',cat:'surface',set:'date',depth:2,aud:'a',open:true,q:"What does a really good ordinary week look like for you?"},
 {id:'fd22',cat:'faves',set:'date',depth:2,aud:'a',q:"What's your favourite quality in the people you choose to keep close?"},
 {id:'fd23',cat:'deep',set:'date',depth:2,aud:'a',q:"Which place has shaped you most, and what did it teach you?"},
 {id:'fd24',cat:'thought',set:'date',depth:2,aud:'a',q:"What quality do you admire in people that rarely gets any credit?"},
@@ -1286,6 +1365,13 @@ const EXTRA_Q = [
 {id:'fd40',cat:'wyr',set:'date',depth:3,aud:'a',q:"Would you rather be remembered as someone who was kind or someone who was brave, and why?"},
 {id:'fd41',cat:'thought',set:'date',depth:3,aud:'a',q:"What's something you only understood once you had lived through it yourself?"},
 {id:'fd42',cat:'hypo',set:'date',depth:3,aud:'a',q:"If you could feel completely at ease about one thing, what would you choose?"},
+{id:'fd43',cat:'surface',set:'date',depth:1,aud:'a',role:'close',q:"Which thing I mentioned do you want the full story of?"},
+{id:'fd44',cat:'surface',set:'date',depth:1,aud:'a',role:'close',q:"If someone asks how this went, which bit will you tell them about?"},
+{id:'fd45',cat:'surface',set:'date',depth:2,aud:'a',role:'close',q:"What did you find out about me that you wouldn't have guessed, in a good way?"},
+{id:'fd46',cat:'surface',set:'date',depth:2,aud:'a',role:'close',q:"What did I seem to light up about, from where you're sitting?"},
+{id:'fd47',cat:'faves',set:'date',depth:1,aud:'a',role:'close',q:"From what you've heard, recommend me one thing to watch, eat or try."},
+{id:'fd48',cat:'surface',set:'date',depth:1,aud:'a',open:true,q:"What's been unexpectedly good about this month so far?"},
+{id:'fd49',cat:'surface',set:'date',depth:1,aud:'a',open:true,q:"What have you finally sorted out, and how smug are you about it?"},
 
 // FRIENDS AND GROUPS
 {id:'so1',cat:'surface',set:'social',depth:1,aud:'a',open:true,q:"What's the last thing that made you laugh until it hurt?"},
@@ -1305,14 +1391,14 @@ const EXTRA_Q = [
 {id:'so15',cat:'faves',set:'social',depth:1,aud:'a',q:"What's your favourite thing you own that cost next to nothing?"},
 {id:'so16',cat:'thought',set:'social',depth:1,aud:'a',q:"Which everyday custom would you abolish first, and what's your case against it?"},
 {id:'so17',cat:'deep',set:'social',depth:2,aud:'a',q:"What do you do to cheer yourself up when you don't want to ask anyone?"},
-{id:'so18',cat:'surface',set:'social',depth:2,aud:'a',q:"What has taken over your spare time lately, and what do you get from it?"},
+{id:'so18',cat:'surface',set:'social',depth:2,aud:'a',open:true,q:"What has taken over your spare time lately, and what do you get from it?"},
 {id:'so19',cat:'thought',set:'social',depth:2,aud:'a',q:"What do you think helps a friendship survive distance?"},
 {id:'so20',cat:'faves',set:'social',depth:2,aud:'a',q:"What's your favourite memory of doing something you were terrible at?"},
 {id:'so21',cat:'hypo',set:'social',depth:2,aud:'a',q:"If you could drop one responsibility for a month with no consequences, which would go first?"},
 {id:'so22',cat:'surface',set:'social',depth:2,aud:'a',q:"What did an early job teach you that has stuck ever since?"},
 {id:'so23',cat:'thought',set:'social',depth:2,aud:'a',q:"What do you think most adults are only pretending to understand?"},
 {id:'so24',cat:'surface',set:'social',depth:2,aud:'a',q:"What advice do you give often and rarely follow?"},
-{id:'so25',cat:'deep',set:'social',depth:2,aud:'a',q:"Who outside your family has changed the way you see things, and how?"},
+{id:'so25',cat:'deep',set:'social',depth:2,aud:'a',open:true,q:"Who outside your family has changed the way you see things, and how?"},
 {id:'so26',cat:'wild',set:'social',depth:2,aud:'a',q:"What completely different life do you sometimes picture yourself living?"},
 {id:'so27',cat:'thought',set:'social',depth:2,aud:'a',q:"What do you think people your age are quietly worried about?"},
 {id:'so28',cat:'hypo',set:'social',depth:2,aud:'a',q:"If you moved somewhere you knew nobody, how would you go about making friends?"},
@@ -1330,6 +1416,33 @@ const EXTRA_Q = [
 {id:'so40',cat:'hypo',set:'social',depth:3,aud:'a',q:"If you could tell your friends one thing with no chance of it getting awkward, what would it be?"},
 {id:'so41',cat:'faves',set:'social',depth:3,aud:'a',q:"Which friendship are you most glad of that began in an unlikely way?"},
 {id:'so42',cat:'thought',set:'social',depth:3,aud:'a',q:"What have you given up in order to fit in, and how much do you miss it?"},
+{id:'so43',cat:'surface',set:'social',depth:2,aud:'a',role:'close',q:"Which answer from the last few cards made you like someone here a bit more?"},
+{id:'so44',cat:'wild',set:'social',depth:1,aud:'a',open:true,q:"What's gone suspiciously well for you lately, however daft?"},
+{id:'so45',cat:'surface',set:'social',depth:2,aud:'a',q:"What have you made, fixed or pulled off recently that deserves a proper reaction?"},
+{id:'so46',cat:'surface',set:'social',depth:2,aud:'a',q:"Tell the person opposite something they're good at that they treat as nothing."},
+{id:'so47',cat:'surface',set:'social',depth:1,aud:'a',q:"What does the person opposite do that you've been tempted to copy?"},
+{id:'so48',cat:'hypo',set:'social',depth:1,aud:'a',q:"Choose something easy to cook, order or bake together another time, and name a day."},
+{id:'so49',cat:'faves',set:'social',depth:2,aud:'a',q:"Which old favourite, a walk, a café or a game, is overdue a return? Put a date on it."},
+
+// GROUPS ONLY: written for a table of people
+{id:'gr1',cat:'surface',set:'group',depth:2,aud:'a',role:'close',q:"Go round: thank the person on your left for one thing they've said or done today."},
+{id:'gr2',cat:'surface',set:'group',depth:1,aud:'a',role:'close',q:"Go round: ask the person opposite for the story you want to hear next time."},
+{id:'gr3',cat:'surface',set:'group',depth:2,aud:'a',role:'close',q:"Go round: one word for how this table has left you feeling, and why."},
+{id:'gr4',cat:'faves',set:'group',depth:1,aud:'a',role:'close',q:"Go round: what's one thing you'd like this lot to do again, however small?"},
+{id:'gr5',cat:'surface',set:'group',depth:2,aud:'a',role:'close',q:"Go round: tell the person on your right something of theirs you'll remember from today."},
+{id:'gr6',cat:'surface',set:'group',depth:1,aud:'a',open:true,q:"Go round: one good thing from the past week, even if it's only a very good sandwich."},
+{id:'gr7',cat:'surface',set:'group',depth:2,aud:'a',q:"What has the person on your left done lately, or just now, that made things nicer?"},
+{id:'gr8',cat:'wild',set:'group',depth:1,aud:'a',q:"On three, point to who you'd want beside you in a power cut. The chosen one explains their plan."},
+{id:'gr9',cat:'wyr',set:'group',depth:1,aud:'a',q:"On three, hold up fingers for how early you turn up for a train, five being absurdly. Explain yourself."},
+{id:'gr10',cat:'wild',set:'group',depth:1,aud:'a',q:"Build a story, one sentence each: the day this table accidentally became famous."},
+{id:'gr11',cat:'hypo',set:'group',depth:1,aud:'a',q:"Go round: one word each to name this group's band. Then agree on the first single."},
+{id:'gr12',cat:'surface',set:'group',depth:1,aud:'a',q:"Pair up and find one odd thing you have in common. Report back to the table."},
+{id:'gr13',cat:'hypo',set:'group',depth:1,aud:'a',q:"Agree one snack for this whole table to be stranded with. Everyone gets a say."},
+{id:'gr14',cat:'surface',set:'group',depth:1,aud:'a',q:"Show of hands: who has a skill left over from an old hobby? Ask one of them to demonstrate."},
+{id:'gr15',cat:'faves',set:'group',depth:2,aud:'a',q:"Someone tell a story about this lot that ends well. Fill in anyone who wasn't there."},
+{id:'gr16',cat:'surface',set:'group',depth:1,aud:'a',q:"Newest person here, ask anything about how this lot know each other. Everyone adds one detail."},
+{id:'gr17',cat:'faves',set:'group',depth:1,aud:'a',q:"Go round: recommend the person next to you one thing, and say why it suits them."},
+{id:'gr18',cat:'hypo',set:'group',depth:2,aud:'a',q:"Settle the next thing this lot should do, cosy or daft, and who's picking the date."},
 
 // 15 QUESTIONS: a fixed climb, played in order
 {id:'k1',cat:'surface',set:'know15',depth:1,aud:'a',n:1,q:"What have you done in the past week that you'd happily do again?"},
@@ -1417,6 +1530,24 @@ const cleanCustom = list => (Array.isArray(list) ? list : [])
   .filter(q => isObject(q) && typeof q.q === 'string' && q.q.trim() && typeof q.id === 'string' && q.id)
   .map(q => ({ id: q.id.slice(0, 200), cat: normaliseCat(q.cat) || 'surface', q: q.q.slice(0, CUSTOM_MAX_LEN), mine: true }));
 let customQuestions = cleanCustom(readJSON('dv_custom_q', [], Array.isArray));
+// What has happened to each card on this phone.
+// { id: { n, t, p, k, km } }: n times shown in a sitting, t when last shown in one,
+// p quick passes, k when last loved or kept, km the mode then. Unset fields are left out.
+// The log itself is never sent; the AI request reads it to choose which questions to quote.
+const cleanLog = d => Object.fromEntries(Object.entries(isObject(d) ? d : {})
+  .filter(([, v]) => isObject(v))
+  .map(([id, v]) => {
+    const entry = Object.fromEntries(['n', 't', 'p', 'k'].filter(f => Number.isFinite(v[f]) && v[f] > 0).map(f => [f, v[f]]));
+    if (typeof v.km === 'string') entry.km = v.km;
+    return [id, entry];
+  }));
+let cardLog = cleanLog(readJSON('dv_log', {}, isObject));
+// Finished sittings, newest last: { at, mode, mood, ids, kept, secs }. Never sent anywhere.
+const SITTINGS_MAX = 200;
+const cleanSittings = list => (Array.isArray(list) ? list : [])
+  .filter(s => isObject(s) && Number.isFinite(s.at) && Array.isArray(s.ids) && Array.isArray(s.kept))
+  .slice(-SITTINGS_MAX);
+let sittingLog = cleanSittings(readJSON('dv_sittings', [], Array.isArray));
 // Questions approved from people's suggestions: { id, cat, q, community: true }.
 // Filled by the community feature; empty when the app has no backend.
 let communityQuestions = [];
@@ -1477,6 +1608,15 @@ function saveState() {
   return ok;
 }
 
+const saveLog = () => store('dv_log', Object.keys(cardLog).length ? JSON.stringify(cardLog) : null);
+const saveSittings = () => store('dv_sittings', sittingLog.length ? JSON.stringify(sittingLog) : null);
+const logOf = id => (Object.hasOwn(cardLog, id) ? cardLog[id] : (cardLog[id] = {}));
+// A love in Browse or a Keep in a sitting
+function logKept(id, modeId) {
+  Object.assign(logOf(id), { k: Date.now(), km: modeId });
+  saveLog();
+}
+
 // Old data: a skip cost a point, and -4 or lower removed a question.
 function migrate() {
   if (Number(localStorage.getItem('dv_schema')) >= SCHEMA_VERSION) return;
@@ -1504,7 +1644,8 @@ function lovedQuestions() {
 // ─────────────────────────────────────────────
 // arc:    the depth of each card of a sitting, in order (for the mood "A bit of both"; see arcFor)
 // couple: true if cards written only for a couple are allowed
-// sets:   extra-card sets that belong in this mode     prefer: the set dealt first
+// sets:   extra-card sets that belong in this mode     prefer: the set or sets dealt first, in order
+// title:  '{n}' is the number of cards in a sitting
 // noCats: categories left out                          fixed: a set played in its own order
 // turn(i, n): who answers card i of n first            again: offer "same time next week"
 // more:   the depths dealt by "Keep going" at the end of a sitting; none means it is not offered
@@ -1512,35 +1653,35 @@ function lovedQuestions() {
 // The turn line speaks to whoever holds the phone and reads the card: "you" is the reader.
 const MODES = {
   couple: {
-    label: 'Together', eyebrow: 'Tonight', title: 'Six cards, light to deep',
+    label: 'Together', eyebrow: 'Tonight', title: '{n} cards, light to deep',
     text: 'Whoever holds the phone reads each card aloud. The card says who answers first.',
     arc: [1, 1, 2, 2, 3, 3], more: [2, 3, 3], couple: true, sets: [], noCats: [], again: true,
     turn: i => i % 2 === 0 ? 'They answer first' : 'You answer first',
     pass: 'either of you can pass · no reason needed', endLead: 'That’s tonight.', fresh: 'Deal a new evening'
   },
   date: {
-    label: 'Dating', eyebrow: 'A date', title: 'Eight cards that warm up slowly',
+    label: 'Dating', eyebrow: 'A date', title: '{n} cards that warm up slowly',
     text: 'Pass the phone back and forth. Whoever holds it reads the card aloud, and the card says who answers first.',
     arc: [1, 1, 1, 2, 2, 2, 3, 3], more: [2, 2, 3], couple: false, sets: ['date'], prefer: 'date', noCats: ['spicy'], again: false,
     turn: i => i % 2 === 0 ? 'They answer first' : 'You answer first',
     pass: 'either of you can pass · no reason needed', endLead: 'That’s the set.', fresh: 'Deal a new set'
   },
   friends: {
-    label: 'Friends', eyebrow: 'Friends', title: 'Six cards for a good catch-up',
+    label: 'Friends', eyebrow: 'Friends', title: '{n} cards for a good catch-up',
     text: 'Whoever holds the phone reads each card aloud. The card says who answers first.',
     arc: [1, 1, 2, 2, 3, 3], more: [2, 3, 3], couple: false, sets: ['social'], prefer: 'social', noCats: ['spicy'], again: true,
     turn: i => i % 2 === 0 ? 'They answer first' : 'You answer first',
     pass: 'either of you can pass · no reason needed', endLead: 'That’s the set.', fresh: 'Deal a new set'
   },
   group: {
-    label: 'A few of us', eyebrow: 'The table', title: 'Eight cards for the whole table',
+    label: 'A few of us', eyebrow: 'The table', title: '{n} cards for the whole table',
     text: 'Whoever holds the phone reads each card aloud. The card says who starts, then everyone gets a turn.',
-    arc: [1, 1, 1, 2, 2, 2, 3, 3], more: [2, 2, 3], couple: false, sets: ['social'], prefer: 'social', noCats: ['spicy'], again: false,
+    arc: [1, 1, 1, 2, 2, 2, 3, 3], more: [2, 2, 3], couple: false, sets: ['group', 'social'], prefer: ['group', 'social'], noCats: ['spicy'], again: false,
     turn: i => ['You start, then go left', 'The person on your right starts', 'Whoever has spoken least starts', 'You pick who starts'][i % 4],
     pass: 'anyone can pass · no reason needed', endLead: 'That’s the round.', fresh: 'Deal a new round'
   },
   unsure: {
-    label: 'Not sure yet', eyebrow: 'No labels', title: 'Six cards, nothing assumed',
+    label: 'Not sure yet', eyebrow: 'No labels', title: '{n} cards, nothing assumed',
     text: 'No card here assumes what you are to each other. Whoever holds the phone reads it aloud.',
     arc: [1, 1, 2, 2, 2, 3], more: [2, 2, 3], couple: false, sets: ['date'], prefer: 'date', noCats: ['spicy'], again: false,
     turn: i => i % 2 === 0 ? 'They answer first' : 'You answer first',
@@ -1608,7 +1749,7 @@ function depthOf(q) {
   if (d >= 1 && d <= 3) return d;
   return Object.hasOwn(CAT_DEPTH, q.cat) ? CAT_DEPTH[q.cat] : 2;
 }
-// 'c' for a card that only suits a couple, else 'a'. AI questions are written for the couple.
+// 'c' for a card that only suits a couple, else 'a'. An AI question that does not say is a couple's.
 function audOf(q) {
   const a = q.aud || tagOf(q)[1];
   if (a === 'a' || a === 'c') return a;
@@ -1623,6 +1764,13 @@ function fits(q, modeId) {
   return m.couple || audOf(q) === 'a';
 }
 const isOpener = (q, modeId) => !!q.open || (OPENERS[modeId] || []).includes(q.id);
+// A card written to end a sitting. Dealt only there; in Browse and Drive it is like any other.
+const isCloser = q => q.role === 'close';
+// The closers a sitting can end on, leaving out the ids in `held`. Only the
+// modes Home leads to end on one.
+const closersFor = (modeId, held = new Set()) => MODE_CHOICES.includes(modeId)
+  ? allQuestions().filter(q => isCloser(q) && fits(q, modeId) && !hiddenSet.has(q.id) && !held.has(q.id))
+  : [];
 
 // "Goated": cards marked as all-time favourites get the gold treatment
 const GOAT = new Set();
@@ -1743,8 +1891,13 @@ const AI_SCHEMA = {
       type: 'array',
       items: {
         type: 'object',
-        properties: { cat: { type: 'string', enum: AI_CATS }, q: { type: 'string' } },
-        required: ['cat', 'q'],
+        properties: {
+          cat: { type: 'string', enum: AI_CATS },
+          q: { type: 'string' },
+          depth: { type: 'integer', enum: [1, 2, 3] },
+          aud: { type: 'string', enum: ['a', 'c'] }
+        },
+        required: ['cat', 'q', 'depth', 'aud'],
         additionalProperties: false
       }
     }
@@ -1808,6 +1961,60 @@ on('sitting:close', () => {
   if (from !== undefined && Math.floor(lovedQuestions().length / 10) > Math.floor(from / 10)) generateAIQuestions();
 });
 
+// Who the request is written for, outside couple mode (see coupleDescription for a couple).
+// Nothing about the couple (years, their own words) is sent for these.
+const AI_PEOPLE = {
+  date: 'These questions are for two people who are dating and still getting to know each other.',
+  friends: 'These questions are for two friends.',
+  group: 'These questions are for a group of a few people sitting together. Every question has to work with all of them taking part.',
+  unsure: 'These questions are for two people who have not defined what they are to each other. Assume nothing about it.'
+};
+const AI_SAMPLE_MAX = 12;
+const AI_MISSED_MAX = 6;
+
+// The text of the request for new questions, for whoever is here (a mode id)
+function aiPrompt(who) {
+  const couple = who === 'couple';
+  // Couple-only cards are not quoted for anyone else (some carry the couple's years)
+  const usable = q => couple || audOf(q) === 'a';
+  const mix = list => shuffle([...list]);
+  const loved = lovedQuestions().filter(usable);
+  // Loved by these people first; a love with no record of who was here counts as a couple's
+  const theirs = q => (cardLog[q.id]?.km || 'couple') === who;
+  const sample = [...mix(loved.filter(theirs)), ...mix(loved.filter(q => !theirs(q)))].slice(0, AI_SAMPLE_MAX);
+  const missed = mix(allQuestions().filter(q => usable(q) && (hiddenSet.has(q.id)
+    || (getScore(q.id) <= 0 && (cardLog[q.id]?.p || 0) >= QUICK_PASS_LIMIT)))).slice(0, AI_MISSED_MAX);
+  const lines = list => list.map(q => `[${q.cat}] ${qText(q)}`).join('\n');
+
+  return [
+    couple ? coupleDescription().trim() : AI_PEOPLE[who],
+    sample.length ? `Conversation starter questions that were loved on this phone:\n\n${lines(sample)}` : '',
+    missed.length ? `These questions did not land. Steer away from their kind:\n\n${lines(missed)}` : '',
+    `Write 20 new conversation starter questions for these people${sample.length ? ', in a spirit similar to the loved ones' : ''}. Do not repeat or lightly reword any question above.`,
+    [
+      'How to write them:',
+      '- Ask for a story, a feeling or a reason, not a fact.',
+      '- Keep each one open and broad, and ask one question at a time.',
+      '- Presuppose nothing about hurt, sacrifice, age, home, children or money.',
+      `- ${who === 'group' ? 'Everyone' : 'Both people'} must be able to answer.`,
+      '- A hard question must still be answerable in a small way.',
+      '- Of the 20, make about 8 light (depth 1), 8 middle (depth 2) and 4 deep (depth 3).',
+      '- Include a few good-news or appreciation questions, a couple where one person guesses the answer before the other tells it (no scoring), a couple that give the listener a short job, and one that starts a plan for something to do away from the phone.',
+      '- No ranking each other, and no claims about how compatible anyone is.',
+      couple ? '' : '- Nothing sexual or romantic.'
+    ].filter(Boolean).join('\n'),
+    [
+      'For each question give:',
+      `- cat: surface, deep, thought, ${couple ? 'spicy, ' : ''}wild, wyr (would you rather), faves (favourites) or hypo (hypotheticals)`,
+      '- depth: 1 light, 2 middle, 3 deep',
+      couple
+        ? '- aud: "a" if it would suit any people at all, "c" if only a couple: it says "us", "our" or "we" about a shared life, is about attraction, or draws on anything said above about this couple'
+        : '- aud: "a"'
+    ].join('\n'),
+    'Return ONLY a JSON object like:\n{"questions":[{"cat":"deep","q":"question here","depth":2,"aud":"a"}]}\n\nNo preamble. No markdown. Pure JSON only.'
+  ].filter(Boolean).join('\n\n');
+}
+
 // isRetry: the second and last try after a network failure
 async function generateAIQuestions(isRetry = false) {
   if (!apiKey || aiInFlight) return;
@@ -1821,8 +2028,8 @@ async function generateAIQuestions(isRetry = false) {
   const from = getPref(AI_SITTING);
   if (from !== undefined) setPref(AI_SITTING, Math.max(from, loved.length));
 
-  const sample = loved.sort(() => Math.random() - .5).slice(0, 12);
-  const sampleText = sample.map(q => `[${q.cat}] ${qText(q)}`).join('\n');
+  // Who is here when the request is made; the reply is checked against the same
+  const who = mode;
 
   const epoch = aiEpoch;
   const cancelled = () => epoch !== aiEpoch;
@@ -1857,10 +2064,7 @@ async function generateAIQuestions(isRetry = false) {
             effort: 'low',
             format: { type: 'json_schema', schema: AI_SCHEMA }
           },
-          messages: [{
-            role: 'user',
-            content: `A couple has loved these conversation starter questions:\n\n${sampleText}\n\nGenerate 20 new conversation starter questions in a similar spirit — same depth, openness, and intimacy level. ${coupleDescription()} Nothing is off-limits. Match the tone and depth of what they've loved. Use categories: surface, deep, thought, spicy, wild, wyr (would you rather), faves (favourites), or hypo (hypotheticals).\n\nReturn ONLY a JSON object like:\n{"questions":[{"cat":"deep","q":"question here"},{"cat":"spicy","q":"question here"}]}\n\nNo preamble. No markdown. Pure JSON only.`
-          }]
+          messages: [{ role: 'user', content: aiPrompt(who) }]
         })
       });
     } catch (e) {
@@ -1896,7 +2100,7 @@ async function generateAIQuestions(isRetry = false) {
 
     // Thinking blocks come first; the JSON is in the last text block
     const text = (data.content || []).filter(c => c.type === 'text').pop()?.text || '';
-    const newQ = validateAIQuestions(parseAIJson(text));
+    const newQ = validateAIQuestions(parseAIJson(text), who);
     if (newQ.length === 0) {
       console.error('AI gen: no usable questions in response:', text);
       showToast('No new questions this time');
@@ -1954,8 +2158,16 @@ function normaliseCat(cat) {
   return Object.hasOwn(aliases, c) ? aliases[c] : null;
 }
 
-// For fresh API responses only; backups are checked by readBackupQuestion
-function validateAIQuestions(parsed) {
+// The depth and audience a question may carry; anything else is left off, so
+// depthOf and audOf fall back to their defaults
+const aiTags = item => ({
+  ...([1, 2, 3].includes(item.depth) && { depth: item.depth }),
+  ...((item.aud === 'a' || item.aud === 'c') && { aud: item.aud })
+});
+
+// For fresh API responses only; backups are checked by readBackupQuestion.
+// who: the mode the questions were asked for.
+function validateAIQuestions(parsed, who = 'couple') {
   const items = Array.isArray(parsed) ? parsed : parsed?.questions;
   if (!Array.isArray(items)) return [];
   const key = text => text.toLowerCase().replace(/\s+/g, ' ').trim();
@@ -1974,7 +2186,15 @@ function validateAIQuestions(parsed) {
     let id = `ai_${stamp}_${i}`;
     while (ids.has(id)) id += '_';
     ids.add(id);
-    out.push({ id, cat, q, ai: true });
+    const card = { id, cat, q, ai: true, ...aiTags(item) };
+    // Spicy is only ever for a couple, and was not asked for outside couple mode
+    if (cat === 'spicy') {
+      if (who !== 'couple') return;
+      card.aud = 'c';
+    } else if (who !== 'couple') {
+      card.aud = 'a';
+    }
+    out.push(card);
   });
   return out;
 }
@@ -2094,6 +2314,7 @@ function vote(type) {
   if (type === 'love') {
     const isNew = getScore(q.id) <= 0;
     votes[q.id] = Math.max(0, getScore(q.id)) + 1;
+    logKept(q.id, mode);
     const count = lovedQuestions().length;
     if (apiKey && isNew && !aiInFlight && count % 10 === 0) entry.timer = scheduleAI();
   } else if (type === 'hide') {
@@ -2333,13 +2554,21 @@ function showSettings() {
 // The cards, their order and the wording come from the sitting's mode (see MODES).
 const TONIGHT_EXPIRES_MS = 12 * 60 * 60 * 1000;   // an unfinished sitting is dropped after this
 const TONIGHT_MINUTES = 45;                       // length of the calendar entry
+const QUICK_PASS_MS = 8000;                       // Next this soon after a card first shows is a pass
+const QUICK_PASS_LIMIT = 2;                       // passes before a card is dealt later than others
+const COMEBACK_AGE_MS = 90 * 86400000;            // a kept card can come back after this long
+const COMEBACK_UNSEEN_MS = 90 * 86400000;         // and only if no sitting has shown it for this long
+const LEAN_FROM_LOVES = 8;                        // loved cards before dealing leans to their categories
+const NUMBER_WORDS = { 6: 'Six', 7: 'Seven', 8: 'Eight', 9: 'Nine' };
 
 // used: ids dealt in past sittings. count: sittings finished.
-// current: the sitting in progress, { ids, i, start, done, was, mode, mood, more }, or null.
+// current: the sitting in progress, { ids, i, start, done, was, mode, mood, more, shown, back }, or null.
 //   i is the card on screen, done means the end screen is showing,
 //   was holds the score a card had before "Keep" was switched off,
-//   mode is who it was dealt for, mood the kind of night chosen then, and
-//   more counts the times "Keep going" added cards to it.
+//   mode is who it was dealt for, mood the kind of night chosen then,
+//   more counts the times "Keep going" added cards to it,
+//   shown is when each card first came up (0 once it cannot count as a quick pass),
+//   back is { id, k } for a kept card brought back, or null.
 function cleanTonight(d) {
   const t = { used: new Set(), count: 0, current: null };
   if (!isObject(d)) return t;
@@ -2351,7 +2580,13 @@ function cleanTonight(d) {
     const was = Object.entries(isObject(c.was) ? c.was : {}).filter(([, v]) => Number.isFinite(v) && v > 0);
     const modeId = Object.hasOwn(MODES, c.mode) ? c.mode : 'couple';
     const more = Number.isInteger(c.more) && c.more > 0 ? c.more : 0;
-    t.current = { ids: c.ids, i: c.i, start: c.start, done: false, was: Object.fromEntries(was), mode: modeId, mood: moodOf(c.mood), more };
+    // A sitting saved before this was recorded: the cards already met are not counted again
+    const shown = isObject(c.shown)
+      ? Object.fromEntries(Object.entries(c.shown).filter(([, v]) => Number.isFinite(v)))
+      : Object.fromEntries(c.ids.slice(0, c.i + 1).map(id => [id, 0]));
+    const b = c.back;
+    const back = isObject(b) && typeof b.id === 'string' && Number.isFinite(b.k) ? { id: b.id, k: b.k } : null;
+    t.current = { ids: c.ids, i: c.i, start: c.start, done: false, was: Object.fromEntries(was), mode: modeId, mood: moodOf(c.mood), more, shown, back };
   }
   return t;
 }
@@ -2396,31 +2631,48 @@ function tidySitting() {
 // Picks the cards for a sitting: light first, deep last, new cards before repeats.
 // The mood sets the depths (arcFor). Given `after`, the cards a sitting already
 // has, it picks the cards "Keep going" adds instead (moreFor): none already in the sitting.
+// A closer, where one fits, goes after them all.
 function dealTonight(modeId = mode, moodId = 'mix', after = null) {
   const m = modeOf(modeId);
-  const pool = allQuestions().filter(q => fits(q, modeId) && !hiddenSet.has(q.id));
+  const fitting = allQuestions().filter(q => fits(q, modeId) && !hiddenSet.has(q.id));
   // A fixed set is played whole, in its own order
-  if (m.fixed) return after ? [] : pool.filter(q => q.set === m.fixed).sort((a, b) => (a.n || 0) - (b.n || 0));
+  if (m.fixed) return after ? [] : fitting.filter(q => q.set === m.fixed).sort((a, b) => (a.n || 0) - (b.n || 0));
+  const pool = fitting.filter(q => !isCloser(q));
   const arc = after ? moreFor(modeId, moodId) : arcFor(modeId, moodId);
   const held = new Set((after || []).map(q => q.id));
   const tierOf = depth => pool.filter(q => depthOf(q) === depth);
-  // A depth with nothing new left starts over
-  [1, 2, 3].forEach(depth => {
-    const tier = tierOf(depth);
+  // A depth with nothing new left starts over, and so do the closers
+  const closers = closersFor(modeId, held);
+  [...[1, 2, 3].map(tierOf), closers].forEach(tier => {
     if (tier.every(q => tonight.used.has(q.id))) tier.forEach(q => tonight.used.delete(q.id));
   });
 
   const picked = [];
-  // Lowest first: not yet in a sitting, then written for this setting, then not yet met while browsing
-  const rank = q => (tonight.used.has(q.id) ? 4 : 0) + (m.prefer && q.set !== m.prefer ? 2 : 0) + (actedSet.has(q.id) ? 1 : 0);
-  const pick = (from, avoidCat) => {
+  const prefer = [].concat(m.prefer || []);
+  const setRank = q => (prefer.includes(q.set) ? prefer.indexOf(q.set) : prefer.length);
+  // Met before, or passed over more than once; neither counts against a loved card
+  const stale = q => getScore(q.id) > 0 ? 0
+    : (actedSet.has(q.id) ? 1 : 0) + ((cardLog[q.id]?.p || 0) >= QUICK_PASS_LIMIT ? 1 : 0);
+  // Lowest first: not yet in a sitting, then written for this setting, then not stale
+  // Weights: stale is at most 2, so a set step of 3 and a used step of 16 keep the three in that order
+  const rank = q => (tonight.used.has(q.id) ? 16 : 0) + 3 * setRank(q) + stale(q);
+  const loved = lovedQuestions();
+  const lovedIn = {};
+  loved.forEach(q => { lovedIn[q.cat] = (lovedIn[q.cat] || 0) + 1; });
+  // Once enough are loved, their categories come up a little more often
+  const draw = (choices, lean) => {
+    if (!lean || loved.length < LEAN_FROM_LOVES) return choices[Math.floor(Math.random() * choices.length)];
+    const weights = choices.map(q => 1 + 2 * (lovedIn[q.cat] || 0) / loved.length);
+    let at = Math.random() * weights.reduce((a, b) => a + b, 0);
+    return choices.find((_, i) => (at -= weights[i]) < 0) || choices[choices.length - 1];
+  };
+  const pick = (from, avoidCat, lean = true) => {
     const free = from.filter(q => !picked.includes(q) && !held.has(q.id));
     if (!free.length) return null;
     const best = Math.min(...free.map(rank));
     const top = free.filter(q => rank(q) === best);
     const varied = top.filter(q => q.cat !== avoidCat);
-    const choices = varied.length ? varied : top;
-    return choices[Math.floor(Math.random() * choices.length)];
+    return draw(varied.length ? varied : top, lean);
   };
 
   arc.forEach((depth, i) => {
@@ -2428,7 +2680,8 @@ function dealTonight(modeId = mode, moodId = 'mix', after = null) {
     const before = picked.length ? picked[picked.length - 1] : after && after[after.length - 1];
     const lastCat = before ? before.cat : null;
     const opener = i === 0 && !after && !m.random ? pick(tier.filter(q => isOpener(q, modeId) && !tonight.used.has(q.id))) : null;
-    const q = opener || pick(tier, lastCat) || pick(pool, lastCat);
+    // When a depth runs short any card will do, and no leaning, so depth is left to chance
+    const q = opener || pick(tier, lastCat) || pick(pool, lastCat, false);
     if (q) picked.push(q);
   });
   if (m.random) {
@@ -2439,7 +2692,39 @@ function dealTonight(modeId = mode, moodId = 'mix', after = null) {
     return picked;
   }
   // Only matters when a depth ran short. The sort is stable, so the opener stays first.
-  return picked.sort((a, b) => depthOf(a) - depthOf(b));
+  picked.sort((a, b) => depthOf(a) - depthOf(b));
+  const closer = picked.length ? pick(closers, picked[picked.length - 1].cat) : null;
+  if (closer) picked.push(closer);
+  return picked;
+}
+
+// Now and then a card kept long ago comes round again. At most one to a new
+// sitting: it takes the place of a card of the same depth, never the first or
+// the closer. Changes `cards`, and returns { id, k } or null.
+function addComeBack(cards, modeId) {
+  if (!MODE_CHOICES.includes(modeId)) return null;
+  const now = Date.now();
+  const slotsFor = q => cards.map((_, i) => i)
+    .filter(i => i > 0 && !isCloser(cards[i]) && depthOf(cards[i]) === depthOf(q) && (!cards.includes(q) || cards[i] === q));
+  const due = allQuestions().filter(q => {
+    const e = cardLog[q.id];
+    return e?.k && now - e.k >= COMEBACK_AGE_MS && !(e.t && now - e.t < COMEBACK_UNSEEN_MS)
+      && getScore(q.id) > 0 && fits(q, modeId) && !hiddenSet.has(q.id) && !isCloser(q) && slotsFor(q).length;
+  });
+  if (!due.length) return null;
+  const q = due[Math.floor(Math.random() * due.length)];
+  const slots = slotsFor(q);
+  cards[slots[Math.floor(Math.random() * slots.length)]] = q;
+  return { id: q.id, k: cardLog[q.id].k };
+}
+
+// The line under a card that has come back
+function comeBackLine(k) {
+  const then = new Date(k);
+  const years = new Date().getFullYear() - then.getFullYear();
+  const month = then.toLocaleDateString('en-GB', { month: 'long' });
+  const when = years === 0 ? `in ${month}` : years === 1 ? `in ${month} last year` : 'a while ago';
+  return `You kept this one ${when}. Has your answer changed?`;
 }
 
 // Home asks up to three things before it deals, one tap each, and remembers the
@@ -2486,7 +2771,9 @@ function renderHome() {
   const m = MODES[mode];
   renderAsk();
   const mood = MOODS[moodNow()];
-  document.getElementById('homeTitle').textContent = mood.title ? mood.title(m.arc.length === 8 ? 'Eight' : 'Six') : m.title;
+  // A closer, when there is one for this mode, is one more card
+  const n = NUMBER_WORDS[m.arc.length + (closersFor(mode).length ? 1 : 0)];
+  document.getElementById('homeTitle').textContent = mood.title ? mood.title(n) : m.title.replace('{n}', n);
   document.getElementById('homeText').textContent = m.text;
   // A sitting in progress may have been dealt for someone else; say which it is
   const other = c && c.mode !== mode ? `${modeOf(c.mode).label} · ` : '';
@@ -2519,7 +2806,8 @@ function startSitting(modeId) {
   const moodId = MODE_CHOICES.includes(modeId) ? moodNow() : 'mix';
   const cards = dealTonight(modeId, moodId);
   if (!cards.length) return showToast('Nothing to deal. Restore hidden questions in Settings');
-  tonight.current = { ids: cards.map(q => q.id), i: 0, start: Date.now(), done: false, was: {}, mode: modeId, mood: moodId, more: 0 };
+  const back = addComeBack(cards, modeId);
+  tonight.current = { ids: cards.map(q => q.id), i: 0, start: Date.now(), done: false, was: {}, mode: modeId, mood: moodId, more: 0, shown: {}, back };
   emit('sitting:start', { mode: modeId, cards });
   openTonight();
 }
@@ -2556,6 +2844,14 @@ function renderTonight(animIn = false) {
     actedSet.add(q.id);
     saveState();
   }
+  // Once a sitting for each card, however often they go back to it
+  if (!Object.hasOwn(c.shown, q.id)) {
+    c.shown[q.id] = Date.now();
+    const entry = logOf(q.id);
+    entry.n = (entry.n || 0) + 1;
+    entry.t = c.shown[q.id];
+    saveLog();
+  }
   saveTonight();
 
   document.getElementById('tnCounter').textContent = `card ${c.i + 1} of ${cards.length}`;
@@ -2568,6 +2864,9 @@ function renderTonight(animIn = false) {
   catEl.textContent = catLabel(q.cat);
   catEl.className = 'card-cat cat-' + q.cat;
   document.getElementById('tnQ').textContent = qText(q);
+  const kept = document.getElementById('tnKept');
+  kept.hidden = c.back?.id !== q.id;
+  kept.textContent = kept.hidden ? '' : comeBackLine(c.back.k);
   decorateCard(document.getElementById('tnCard'), q);
   // Who goes first is the mode's rule; for two people it swaps every card
   document.getElementById('tnTurn').textContent = m.turn(c.i, cards.length);
@@ -2605,10 +2904,18 @@ function tonightStep(by) {
   if (!c || c.done || Date.now() < tonightLock) return;
   const to = c.i + by;
   if (to < 0) return;
+  const card = by > 0 && sittingCards()[c.i];
+  if (card && getScore(card.id) <= 0 && Date.now() - c.shown[card.id] < QUICK_PASS_MS) {
+    c.shown[card.id] = 0;
+    const entry = logOf(card.id);
+    entry.p = (entry.p || 0) + 1;
+    saveLog();
+  }
   if (to >= sittingCards().length) {
     c.done = true;
     if (!c.more) tonight.count++; // a sitting that was carried on has been counted already
     tonightLock = Date.now() + 600;
+    recordSitting();
     renderTonight(true);
     emit('sitting:end', { mode: c.mode, cards: sittingCards(), start: c.start, ms: Date.now() - c.start });
     return;
@@ -2617,6 +2924,22 @@ function tonightStep(by) {
     tonightLock = Date.now() + 350;
   }
   renderTonight(true);
+}
+
+// Writes the finished sitting to the history, or brings its entry up to date
+// after "Keep going" or a change of Keep on the end screen
+function recordSitting() {
+  const c = tonight.current;
+  if (!c?.done) return;
+  const ids = sittingCards().map(q => q.id);
+  const before = sittingLog.find(s => s.at === c.start);
+  const entry = {
+    at: c.start, mode: c.mode, mood: c.mood, ids, kept: ids.filter(id => getScore(id) > 0),
+    // A Keep changed afterwards does not make the sitting longer
+    secs: before && before.ids.length === ids.length ? before.secs : Math.round((Date.now() - c.start) / 1000)
+  };
+  sittingLog = [...sittingLog.filter(s => s !== before), entry].slice(-SITTINGS_MAX);
+  saveSittings();
 }
 
 // "Keep" puts a card in Loved. Switching it off again takes it back out.
@@ -2628,9 +2951,11 @@ function toggleKeep(id) {
     delete votes[id];
   } else {
     votes[id] = Object.hasOwn(c.was, id) ? c.was[id] : 1;
+    logKept(id, c.mode);
   }
   saveState();
   saveTonight();
+  recordSitting();
   const q = allQuestions().find(x => x.id === id);
   if (q) emit('keep', { q, kept: getScore(id) > 0 });
 }
@@ -2689,7 +3014,8 @@ function renderTonightEnd(cards) {
   const m = modeOf(c.mode);
   document.getElementById('tnLead').textContent = m.endLead;
   document.getElementById('tnAgain').hidden = !m.again;
-  const more = moreFor(c.mode, c.mood).length;
+  let more = moreFor(c.mode, c.mood).length;
+  if (more && closersFor(c.mode, new Set(c.ids)).length) more++;
   document.getElementById('tnMore').hidden = !more;
   document.getElementById('tnMoreBtn').textContent = `Keep going · ${more} more`;
   const counter = () => {
@@ -2986,6 +3312,10 @@ function resetVotes() {
   undoStack = [];
   tonight = cleanTonight(null);
   saveTonight();
+  cardLog = {};
+  saveLog();
+  sittingLog = [];
+  saveSittings();
   setCategory(currentCat);
   render();
   emit('reset');
@@ -3022,7 +3352,9 @@ function backupData() {
     about: aboutUs,
     tonight: { used: [...tonight.used], count: tonight.count },
     custom: customQuestions,
-    prefs
+    prefs,
+    log: cardLog,
+    sittings: sittingLog
   };
 }
 
@@ -3058,7 +3390,7 @@ function readBackupQuestion(item) {
   const { id, cat, q } = item;
   if (![id, cat, q].every(v => typeof v === 'string') || !id || !q.trim()) return null;
   if (id.length > 200 || cat.length > 100 || q.length > 20000) return null;
-  return { id, cat: normaliseCat(cat) || cat || 'surface', q, ai: true };
+  return { id, cat: normaliseCat(cat) || cat || 'surface', q, ai: true, ...aiTags(item) };
 }
 
 // Returns the data ready to apply, or null if the file is not a valid backup
@@ -3112,10 +3444,12 @@ async function importData(file) {
   const t = isObject(d.tonight) ? d.tonight : {};
   tonight = cleanTonight({ used: t.used, count: t.count });
   customQuestions = custom;
+  cardLog = cleanLog(d.log);
+  sittingLog = cleanSittings(d.sittings);
   prefs = isObject(d.prefs) ? d.prefs : {};
   mode = MODE_CHOICES.includes(getPref('mode')) ? getPref('mode') : 'couple';
   renderModeFilters();
-  const settingsSaved = [saveSetting('dv_years', yearsTogether), saveSetting('dv_about', aboutUs), saveTonight(),
+  const settingsSaved = [saveSetting('dv_years', yearsTogether), saveSetting('dv_about', aboutUs), saveTonight(), saveLog(), saveSittings(),
     store('dv_prefs', JSON.stringify(prefs))].every(Boolean);
   undoStack = [];
   setCategory(MODES[mode].noCats.includes(currentCat) ? 'all' : currentCat);
@@ -4297,6 +4631,8 @@ function goatRemove(id) {
   customQuestions = customQuestions.filter(q => q.id !== id);
   delete votes[id];
   [seenSet, hiddenSet, actedSet].forEach(set => set.delete(id));
+  delete cardLog[id];
+  saveLog();
   // Take it out of Browse too, leaving the rest of the round as it was
   undoStack = undoStack.filter(entry => entry.q.id !== id);
   deck = deck.filter(q => q.id !== id);
