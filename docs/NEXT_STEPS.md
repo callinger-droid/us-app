@@ -43,8 +43,20 @@ To check with the owner once it is running:
 ### 2a. Round 2 notes (`brainstorm.md`)
 Built from suggestions the owner approved, and not yet used by anyone:
 
-- **Home's three questions** replaced the row of five chips: Who's here? / What are you to each other? / What kind of night?, plus "Surprise us · six at random". To check with people: is "What kind of night?" right in daytime; should a few of us get a second question (the deck has no cards that tell old friends from people who just met); is half middle, half deep right for "Go deep", given how few deep cards suit anyone (item 7).
+- **Home's three questions** replaced the row of five chips: Who's here? / What are you two? / What kind of night?, plus "Surprise us · six at random". To check with people: is "What kind of night?" right in daytime; should a few of us get a second question (the deck has no cards that tell old friends from people who just met); is half middle, half deep right for "Deep", given how few deep cards suit anyone (item 7).
 - **Who answers first** is now a gold pill that speaks to the reader: "They answer first" / "You answer first". Check on a table that "you" is understood as whoever holds the phone.
+
+### 2b. Round 3 notes (`brainstorm.md`)
+Built on 30 December 2026 and checked in headless Chrome at 320, 375 and 390 pixels wide. Nobody has used it on a phone.
+
+- **The second question** now sits under "Who's here?" and nothing moves when the first answer changes. A few of us get their own second question, "How well do you know each other?" Old friends / Just met, where the empty space would have been.
+- **Its wording** is "What are you two?", a guess: the owner asked for new phrasing and did not give one. The answers are the owner's: Long-term relationship / Dating / Friends / Haven't decided :).
+- **What kind of night?** is now Keep it light / Deep / Bit of both / Spicy, in the owner's order.
+- **Just met** is a new mode (`met`). The owner approved the question; what the answer changes was not specified and is a guess: it leaves out ten cards that need shared history (`NEEDS_HISTORY`), and deals one deep card where old friends get two. To check: the wording of the question and both answers; whether a mixed table (some know each other, some do not) needs a third answer; whether "Old friends" is the right thing for a phone to land on the first time. The ten cards were found by reading those that mention the people present, so some may have been missed.
+- **Spicy** is every card but the closing one, with no warm-up, as the owner asked. For a long-term relationship that means the sitting opens on a middle-depth Spicy card, because none of the 40 is light; `docs/QUESTION_GUIDE.md` says never to open on a heavy card, so watch how that first card lands. The closing card is still an ordinary one, hence the title "Seven cards, mostly spicy".
+- **Spicy for people who are dating** has its own 24 cards (`fl1`–`fl24`, the `flirt` set), written in one pass on 30 December 2026 and read by nobody: flirting and attraction, nothing about sex or the past. They are dealt only on a dating Spicy night and are not in Browse or Drive. To check: the cards themselves, in the review page; whether 24 is enough (three sittings before repeats); whether "Haven't decided :)" should get a Spicy night (it does not).
+- **"15 questions to really get to know someone"** is the new wording of the button and the sitting's title. The button now takes two lines on a phone.
+- **Drive in CarPlay** was asked about and cannot be answered from a coding session: see item 6. A web app cannot draw its own CarPlay screen; it can show the question as the "now playing" title and answer next and previous, which is what Drive does.
 
 Still open:
 
@@ -53,7 +65,7 @@ Still open:
 ### 3. Product choices the first build guessed at
 Each was a default picked to get something working. None is hard to change.
 
-- **Modes:** the old "First date" chip is now the answer "Dating", but its 42 cards were written for a first date. "Not sure yet" was read as two people who have not defined what they are; it deals first-date cards with a shorter arc. Is that what was meant? Should a group sitting reach deep cards at all? Should Loved and sitting history be kept separately per mode (they are shared)?
+- **Modes:** the old "First date" chip is now the answer "Dating", but its 42 cards were written for a first date. "Haven't decided :)" (the mode `unsure`, once "Not sure yet") was read as two people who have not defined what they are; it deals first-date cards with a shorter arc. Is that what was meant? Should a group sitting reach deep cards at all? Should Loved and sitting history be kept separately per mode (they are shared)?
 - **Sound and sparkle:** every Keep and every love chimes and sparks; a goated card sizzles each time it comes up, including when stepping back to it. Too much mid-conversation? Both switches default to on.
 - **Drive:** starting it takes over the car's audio, so music or a podcast will probably stop. The question is shown, and read only when Read aloud (or the car's play / pause button) is pressed; reading every card is a setting, off by default. In "Two of us" it can show and read Spicy cards. There is no way to love or hide a card while driving, and the voice is chosen automatically.
 - **Time together:** milestones are only checked when a card comes up, so "an hour" appears on the first card after the hour. Quick skipping in Browse counts towards the card milestones. A card left up for more than 20 minutes ends the session.
@@ -137,7 +149,7 @@ Someone should edit the deck with the app in hand. Everything here was done in o
 ### 8. Read the new cards aloud
 The first 99 cards in `EXTRA_Q` have never been read to a person. The deepest are deliberately close for "any two people": `k11`, `k12`, `k14` (struggle, loneliness, what you need to hear) in the 15 questions, and `fd35`, `fd38` among the first-date cards. A first-date sitting uses 3, 3 and 2 cards by depth, so the set lasts about four sittings before base cards fill in.
 
-**92 more were added on 30 December 2026** (closing cards, guess-then-reveal, listener jobs, group-only `gr` cards and others, plus 5 older cards made closers and 8 made openers for "Go deep"). None has been reviewed by a person or read aloud. The review page's cards were rebuilt (closers and the group set are labelled), so **the hosted copy of the review page needs updating**, and `backend/deck.json` changed with it.
+**92 more were added on 30 December 2026** (closing cards, guess-then-reveal, listener jobs, group-only `gr` cards and others, plus 5 older cards made closers and 8 made openers for "Deep"). None has been reviewed by a person or read aloud. The review page's cards were rebuilt (closers and the group set are labelled), so **the hosted copy of the review page needs updating**, and `backend/deck.json` changed with it.
 
 ## Code changes, most useful first
 

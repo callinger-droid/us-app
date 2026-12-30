@@ -201,8 +201,15 @@ textarea.api-input{resize:vertical;min-height:84px;line-height:1.4;}
 .ask{width:100%;display:flex;flex-direction:column;gap:12px;}
 .ask-q{font-family:'Cormorant Garamond',serif;font-size:1.15rem;line-height:1.2;color:var(--gold-light);text-align:center;margin-bottom:8px;}
 .ask-row{display:flex;gap:6px;width:100%;}
-.ask-chip{flex:1 1 0;min-width:0;min-height:40px;padding:6px 4px;border-radius:12px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'Jost',sans-serif;font-size:.8rem;line-height:1.15;letter-spacing:.02em;cursor:pointer;transition:all .2s;}
+.ask-chip{flex:1 1 0;min-width:0;min-height:44px;padding:6px 4px;border-radius:12px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'Jost',sans-serif;font-size:.8rem;line-height:1.15;letter-spacing:.02em;cursor:pointer;transition:all .2s;}
 .ask-chip[aria-pressed="true"]{background:var(--card2);color:var(--cream);border-color:var(--gold);}
+.ask-chip[data-tone="spicy"][aria-pressed="true"]{border-color:var(--cat-spicy);}
+/* The second question. Both versions take the same room, so nothing below moves when it changes. */
+.ask-sub .ask-q{font-size:1rem;margin-bottom:6px;}
+.ask-sub .ask-chip{flex:1 1 auto;min-width:auto;}
+.ask-sub.in{animation:askIn .3s ease;}
+@keyframes askIn{from{opacity:0;}to{opacity:1;}}
+@media (prefers-reduced-motion:reduce){.ask-sub.in{animation:none;}}
 .home-card .link-btn{position:relative;display:block;width:100%;padding:14px 12px 0;}
 .home-wide{width:100%;padding:14px 18px;}
 .home-slot{width:100%;display:flex;flex-direction:column;gap:10px;}
@@ -383,7 +390,7 @@ textarea.api-input{resize:vertical;min-height:84px;line-height:1.4;}
         <button class="plain-btn" id="freshBtn" onclick="startTonight()" hidden>Deal a new evening</button>
         <button class="link-btn" id="surpriseBtn" onclick="startSitting('surprise')">Surprise us · six at random</button>
       </div>
-      <button class="plain-btn home-wide" id="know15Btn" onclick="startSitting('know15')" hidden>15 questions to really know someone</button>
+      <button class="plain-btn home-wide" id="know15Btn" onclick="startSitting('know15')" hidden>15 questions to really get to know someone</button>
 
       <!-- ▼ drive: home -->
       <button class="plain-btn home-wide" id="drOpenBtn" onclick="driveOpen()">Drive · hands-free</button>
@@ -1296,7 +1303,7 @@ const CARD_TAGS = {
   hy31: '1c', hy32: '2c', hy33: '1c', hy34: '1c'
 };
 // Warm cards a sitting opens on while any are unused, per mode: easy ones at
-// depth 1, and depth 2 ones for a sitting that starts there ("Go deep").
+// depth 1, and depth 2 ones for a sitting that starts there ("Deep").
 const OPENERS = {
   couple: ['s1', 's2', 's3', 's13', 's21', 's22', 's32', 's40', 's53', 's59', 'fv20', 'fv24', 'fv29',
     's73', 's74', 's75', 's76', 'hy32', 'd61', 'd62', 'd63', 'd64', 'd65', 'd66', 'd67', 'd68', 'd6', 'd29', 'd3', 'd46'],
@@ -1306,14 +1313,20 @@ const OPENERS = {
     's73', 's74', 's75', 'd61', 'd62', 'd63', 'd64', 'd65', 'd3', 'd46'],
   group: ['s6', 's23', 's28', 's37', 's50', 's57', 'w24', 'fv11', 'fv16', 'hy6', 'hy7', 'hy8',
     's73', 's74', 's75', 'd61', 'd62', 'd63', 'd64', 'd65', 'd3'],
+  met: ['s6', 's23', 's28', 's37', 's50', 's57', 'w24', 'fv11', 'fv16', 'hy6', 'hy7', 'hy8',
+    's73', 's74', 's75', 'd61', 'd62', 'd63', 'd64', 'd65', 'd3'],
   unsure: ['s4', 's17', 's20', 's23', 's27', 's49', 'fv9', 'fv11', 'fv16', 'fv19', 'fv22', 'hy25',
     's73', 's74', 's75', 'd61', 'd62', 'd63', 'd64', 'd65', 'd3', 'd46']
 };
+// Cards a group can be dealt that only work if the people already know each
+// other. Left out for a table that has just met (a mode with `strangers`).
+const NEEDS_HISTORY = new Set(['s25', 's46', 'so46', 'so47', 'so48', 'gr4', 'gr15', 'gr16', 'gr17', 'gr18']);
 // ▲ tags: data
 
 // ─────────────────────────────────────────────
 // EXTRA CARDS: written for a particular setting. Same shape as BASE_Q, plus
-//   set:   'date' (first dates), 'social' (friends and groups) or 'know15'
+//   set:   'date' (first dates), 'social' (friends and groups), 'know15', or
+//          'flirt' (a Spicy night for two people who are dating)
 //   depth: 1, 2 or 3      aud: 'a' or 'c'      open: true for a good first card
 //   n:     position, for the fixed 'know15' sequence only (1 to 15)
 // Any card, here or in BASE_Q, can also carry role: 'close', a card to end a
@@ -1443,6 +1456,32 @@ const EXTRA_Q = [
 {id:'gr16',cat:'surface',set:'group',depth:1,aud:'a',q:"Newest person here, ask anything about how this lot know each other. Everyone adds one detail."},
 {id:'gr17',cat:'faves',set:'group',depth:1,aud:'a',q:"Go round: recommend the person next to you one thing, and say why it suits them."},
 {id:'gr18',cat:'hypo',set:'group',depth:2,aud:'a',q:"Settle the next thing this lot should do, cosy or daft, and who's picking the date."},
+// DATING, ON A SPICY NIGHT: flirting and attraction, nothing about sex or the past.
+// Dealt only when two people who are dating choose Spicy (see moodSets).
+{id:'fl1',cat:'spicy',set:'flirt',depth:1,aud:'a',open:true,q:"What's a small thing a person can do that you find far more attractive than it has any right to be?"},
+{id:'fl2',cat:'spicy',set:'flirt',depth:1,aud:'a',open:true,q:"What nearly made the cut when you were deciding what to wear for this?"},
+{id:'fl3',cat:'spicy',set:'flirt',depth:1,aud:'a',open:true,q:"What's your idea of a romantic evening that costs almost nothing?"},
+{id:'fl4',cat:'spicy',set:'flirt',depth:1,aud:'a',q:"Guess what I noticed about you first. Then I'll tell you."},
+{id:'fl5',cat:'spicy',set:'flirt',depth:1,aud:'a',q:"What song would you put on to set a mood, and what mood is it?"},
+{id:'fl6',cat:'spicy',set:'flirt',depth:1,aud:'a',q:"Would you rather be flirted with by someone very smooth, or someone endearingly bad at it?"},
+{id:'fl7',cat:'spicy',set:'flirt',depth:1,aud:'a',q:"What's a compliment you were once given that you still think about?"},
+{id:'fl8',cat:'spicy',set:'flirt',depth:1,aud:'a',q:"What can a date do that wins you over almost at once?"},
+{id:'fl9',cat:'spicy',set:'flirt',depth:1,aud:'a',q:"On three, both say whether you're a hand-holder. Then explain yourself."},
+{id:'fl10',cat:'spicy',set:'flirt',depth:2,aud:'a',q:"What's a moment from our time so far that you've replayed since?"},
+{id:'fl11',cat:'spicy',set:'flirt',depth:2,aud:'a',q:"What do you find attractive now that you wouldn't have a few years ago?"},
+{id:'fl12',cat:'spicy',set:'flirt',depth:2,aud:'a',q:"What makes you feel wanted, as opposed to just liked?"},
+{id:'fl13',cat:'spicy',set:'flirt',depth:2,aud:'a',q:"How do you flirt when you really mean it, and how would I know?"},
+{id:'fl14',cat:'spicy',set:'flirt',depth:2,aud:'a',q:"What have I said or done that made you lean in?"},
+{id:'fl15',cat:'spicy',set:'flirt',depth:2,aud:'a',q:"What does a good kiss have that a forgettable one doesn't?"},
+{id:'fl16',cat:'spicy',set:'flirt',depth:2,aud:'a',q:"What kind of attention do you enjoy, and what kind makes you want to hide?"},
+{id:'fl17',cat:'spicy',set:'flirt',depth:2,aud:'a',q:"What romantic gesture works on you every time, even though you know better?"},
+{id:'fl18',cat:'spicy',set:'flirt',depth:2,aud:'a',q:"What do you get shy about when you like someone?"},
+{id:'fl19',cat:'spicy',set:'flirt',depth:3,aud:'a',q:"What have you wanted to say to me and haven't quite? Big or small."},
+{id:'fl20',cat:'spicy',set:'flirt',depth:3,aud:'a',q:"What about me are you drawn to right now? Be specific; small is fine."},
+{id:'fl21',cat:'spicy',set:'flirt',depth:3,aud:'a',q:"What would you like more of between us, if you were being brave about it?"},
+{id:'fl22',cat:'spicy',set:'flirt',depth:3,aud:'a',q:"What helps you feel safe enough to flirt properly with someone?"},
+{id:'fl23',cat:'spicy',set:'flirt',depth:3,aud:'a',q:"What part of yourself would you like someone to find attractive that not everyone notices?"},
+{id:'fl24',cat:'spicy',set:'flirt',depth:3,aud:'a',q:"What are you hoping I'm thinking right now?"},
 
 // 15 QUESTIONS: a fixed climb, played in order
 {id:'k1',cat:'surface',set:'know15',depth:1,aud:'a',n:1,q:"What have you done in the past week that you'd happily do again?"},
@@ -1642,7 +1681,7 @@ function lovedQuestions() {
 // ─────────────────────────────────────────────
 // WHO IS HERE: the mode decides which cards fit and how a sitting runs
 // ─────────────────────────────────────────────
-// arc:    the depth of each card of a sitting, in order (for the mood "A bit of both"; see arcFor)
+// arc:    the depth of each card of a sitting, in order (for the mood "Bit of both"; see arcFor)
 // couple: true if cards written only for a couple are allowed
 // sets:   extra-card sets that belong in this mode     prefer: the set or sets dealt first, in order
 // title:  '{n}' is the number of cards in a sitting
@@ -1650,10 +1689,13 @@ function lovedQuestions() {
 // turn(i, n): who answers card i of n first            again: offer "same time next week"
 // more:   the depths dealt by "Keep going" at the end of a sitting; none means it is not offered
 // random: depths and order are drawn at random, for the quick start
+// chip:   the wording of this mode's answer on Home, where it differs from the label
+// moodSets: { mood: [sets] }, extra-card sets dealt only on that kind of night
+// strangers: true if the people have just met, so cards in NEEDS_HISTORY are left out
 // The turn line speaks to whoever holds the phone and reads the card: "you" is the reader.
 const MODES = {
   couple: {
-    label: 'Together', eyebrow: 'Tonight', title: '{n} cards, light to deep',
+    label: 'Together', chip: 'Long-term relationship', eyebrow: 'Tonight', title: '{n} cards, light to deep',
     text: 'Whoever holds the phone reads each card aloud. The card says who answers first.',
     arc: [1, 1, 2, 2, 3, 3], more: [2, 3, 3], couple: true, sets: [], noCats: [], again: true,
     turn: i => i % 2 === 0 ? 'They answer first' : 'You answer first',
@@ -1663,6 +1705,7 @@ const MODES = {
     label: 'Dating', eyebrow: 'A date', title: '{n} cards that warm up slowly',
     text: 'Pass the phone back and forth. Whoever holds it reads the card aloud, and the card says who answers first.',
     arc: [1, 1, 1, 2, 2, 2, 3, 3], more: [2, 2, 3], couple: false, sets: ['date'], prefer: 'date', noCats: ['spicy'], again: false,
+    moodSets: { spicy: ['flirt'] },
     turn: i => i % 2 === 0 ? 'They answer first' : 'You answer first',
     pass: 'either of you can pass · no reason needed', endLead: 'That’s the set.', fresh: 'Deal a new set'
   },
@@ -1674,21 +1717,30 @@ const MODES = {
     pass: 'either of you can pass · no reason needed', endLead: 'That’s the set.', fresh: 'Deal a new set'
   },
   group: {
-    label: 'A few of us', eyebrow: 'The table', title: '{n} cards for the whole table',
+    label: 'A few of us', chip: 'Old friends', eyebrow: 'The table', title: '{n} cards for the whole table',
     text: 'Whoever holds the phone reads each card aloud. The card says who starts, then everyone gets a turn.',
     arc: [1, 1, 1, 2, 2, 2, 3, 3], more: [2, 2, 3], couple: false, sets: ['group', 'social'], prefer: ['group', 'social'], noCats: ['spicy'], again: false,
     turn: i => ['You start, then go left', 'The person on your right starts', 'Whoever has spoken least starts', 'You pick who starts'][i % 4],
     pass: 'anyone can pass · no reason needed', endLead: 'That’s the round.', fresh: 'Deal a new round'
   },
+  // A table of people who have only just met: no card needs shared history, and one deep card, not two
+  met: {
+    label: 'Just met', eyebrow: 'The table', title: '{n} cards to break the ice',
+    text: 'No card here needs you to know each other. Whoever holds the phone reads each card aloud, and the card says who starts.',
+    arc: [1, 1, 1, 1, 2, 2, 2, 3], more: [2, 2, 2], couple: false, sets: ['group', 'social'], prefer: ['group', 'social'], noCats: ['spicy'], again: false,
+    strangers: true,
+    turn: i => ['You start, then go left', 'The person on your right starts', 'Whoever has spoken least starts', 'You pick who starts'][i % 4],
+    pass: 'anyone can pass · no reason needed', endLead: 'That’s the round.', fresh: 'Deal a new round'
+  },
   unsure: {
-    label: 'Not sure yet', eyebrow: 'No labels', title: '{n} cards, nothing assumed',
+    label: 'Not sure yet', chip: 'Haven’t decided\u00A0:)', eyebrow: 'No labels', title: '{n} cards, nothing assumed',
     text: 'No card here assumes what you are to each other. Whoever holds the phone reads it aloud.',
     arc: [1, 1, 2, 2, 2, 3], more: [2, 2, 3], couple: false, sets: ['date'], prefer: 'date', noCats: ['spicy'], again: false,
     turn: i => i % 2 === 0 ? 'They answer first' : 'You answer first',
     pass: 'either of you can pass · no reason needed', endLead: 'That’s the set.', fresh: 'Deal a new set'
   },
   know15: {
-    label: '15 questions', eyebrow: '15 questions', title: 'Fifteen questions to really know someone',
+    label: '15 questions', eyebrow: '15 questions', title: 'Fifteen questions to really get to know someone',
     text: 'The same fifteen, in the same order, each a step further in than the last. Both of you answer every one.',
     fixed: 'know15', couple: false, sets: ['know15'], noCats: [], again: false,
     turn: i => i % 2 === 0 ? 'Both answer · they go first' : 'Both answer · you go first',
@@ -1705,22 +1757,43 @@ const MODES = {
   }
 };
 // The modes Home's questions can lead to. 'know15' and 'surprise' have their own buttons.
-const MODE_CHOICES = ['couple', 'date', 'friends', 'group', 'unsure'];
-// "Two of us" leads to one of these, by what the two are to each other; "A few of us" is 'group'
+const MODE_CHOICES = ['couple', 'date', 'friends', 'group', 'met', 'unsure'];
+// "Two of us" leads to one of these, by what the two are to each other
 const PAIR_MODES = ['couple', 'date', 'friends', 'unsure'];
+// "A few of us" leads to one of these, by how well they know each other
+const GROUP_MODES = ['group', 'met'];
 let mode = MODE_CHOICES.includes(getPref('mode')) ? getPref('mode') : 'couple';
 
-// "What kind of night?" changes the depths of a sitting, not which cards fit
+// "What kind of night?" changes the depths of a sitting, not which cards fit.
+// A mood with a `cat` also changes the cards: every card but the closing one comes
+// from that category. It is only offered where the mode has cards for it: the mode
+// deals that category anyway, or keeps a set for that kind of night (moodSets).
+// The order here is the order of the answers on Home.
 const MOODS = {
   light: { label: 'Keep it light', title: n => `${n} cards, kept light` },
-  mix: { label: 'A bit of both' },
-  deep: { label: 'Go deep', title: n => `${n} cards, straight to the deep end` }
+  deep: { label: 'Deep', title: n => `${n} cards, straight to the deep end` },
+  mix: { label: 'Bit of both' },
+  spicy: { label: 'Spicy', cat: 'spicy', title: n => `${n} cards, mostly spicy` }
 };
 const moodOf = id => Object.hasOwn(MOODS, id) ? id : 'mix';
-const moodNow = () => moodOf(getPref('mood'));
+const moodSuits = (moodId, modeId) => {
+  const m = modeOf(modeId);
+  const cat = MOODS[moodId].cat;
+  return !cat || !m.noCats.includes(cat) || !!(m.moodSets && m.moodSets[moodId]);
+};
+// Is this card dealt in a sitting for this mode on this kind of night?
+const fitsNight = (q, modeId, moodId) => fits(q, modeId)
+  || (!!q.set && ((modeOf(modeId).moodSets || {})[moodId] || []).includes(q.set));
+// The mood chosen on Home, or "Bit of both" where the mode has no cards for it.
+// The choice is kept, so it comes back with the mode it suits.
+const moodNow = (modeId = mode) => {
+  const id = moodOf(getPref('mood'));
+  return moodSuits(id, modeId) ? id : 'mix';
+};
 const anyDepth = () => 1 + Math.floor(Math.random() * 3);
 // The depth of each card of a sitting. Light keeps to the shallow end with a few
-// middle cards to finish; deep skips the warm-up: half middle, half deep.
+// middle cards to finish; deep skips the warm-up: half middle, half deep. Spicy
+// keeps the mode's own depths (dealTonight lifts any its cards do not reach).
 function arcFor(modeId, moodId) {
   const m = modeOf(modeId);
   if (m.fixed) return [];
@@ -1758,6 +1831,7 @@ function audOf(q) {
 // Does this card belong in this mode?
 function fits(q, modeId) {
   const m = modeOf(modeId);
+  if (m.strangers && NEEDS_HISTORY.has(q.id)) return false;
   if (q.set) return m.sets.includes(q.set);
   if (m.fixed) return false;
   if (m.noCats.includes(q.cat)) return false;
@@ -1967,6 +2041,7 @@ const AI_PEOPLE = {
   date: 'These questions are for two people who are dating and still getting to know each other.',
   friends: 'These questions are for two friends.',
   group: 'These questions are for a group of a few people sitting together. Every question has to work with all of them taking part.',
+  met: 'These questions are for a group of a few people who have only just met. Every question has to work with all of them taking part, and none may assume they know each other.',
   unsure: 'These questions are for two people who have not defined what they are to each other. Assume nothing about it.'
 };
 const AI_SAMPLE_MAX = 12;
@@ -1996,7 +2071,7 @@ function aiPrompt(who) {
       '- Ask for a story, a feeling or a reason, not a fact.',
       '- Keep each one open and broad, and ask one question at a time.',
       '- Presuppose nothing about hurt, sacrifice, age, home, children or money.',
-      `- ${who === 'group' ? 'Everyone' : 'Both people'} must be able to answer.`,
+      `- ${GROUP_MODES.includes(who) ? 'Everyone' : 'Both people'} must be able to answer.`,
       '- A hard question must still be answerable in a small way.',
       '- Of the 20, make about 8 light (depth 1), 8 middle (depth 2) and 4 deep (depth 3).',
       '- Include a few good-news or appreciation questions, a couple where one person guesses the answer before the other tells it (no scoring), a couple that give the listener a short job, and one that starts a plan for something to do away from the phone.',
@@ -2506,6 +2581,7 @@ function setMode(id) {
   mode = id;
   setPref('mode', id);
   if (PAIR_MODES.includes(id)) setPref('mode.pair', id);
+  if (GROUP_MODES.includes(id)) setPref('mode.group', id);
   undoStack = [];
   renderModeFilters();
   setCategory(MODES[mode].noCats.includes(currentCat) ? 'all' : currentCat);
@@ -2634,16 +2710,24 @@ function tidySitting() {
 // A closer, where one fits, goes after them all.
 function dealTonight(modeId = mode, moodId = 'mix', after = null) {
   const m = modeOf(modeId);
-  const fitting = allQuestions().filter(q => fits(q, modeId) && !hiddenSet.has(q.id));
+  const fitting = allQuestions().filter(q => fitsNight(q, modeId, moodId) && !hiddenSet.has(q.id));
   // A fixed set is played whole, in its own order
   if (m.fixed) return after ? [] : fitting.filter(q => q.set === m.fixed).sort((a, b) => (a.n || 0) - (b.n || 0));
   const pool = fitting.filter(q => !isCloser(q));
-  const arc = after ? moreFor(modeId, moodId) : arcFor(modeId, moodId);
+  let arc = after ? moreFor(modeId, moodId) : arcFor(modeId, moodId);
   const held = new Set((after || []).map(q => q.id));
   const tierOf = depth => pool.filter(q => depthOf(q) === depth);
-  // A depth with nothing new left starts over, and so do the closers
+  // A mood with its own category (Spicy) deals every card from it, bar the closer
+  const moodCat = moodSuits(moodOf(moodId), modeId) ? MOODS[moodOf(moodId)].cat : null;
+  const themed = from => moodCat ? from.filter(q => q.cat === moodCat) : from;
+  if (moodCat && themed(pool).length) {
+    // Where the category has no light cards, the sitting starts at its lightest
+    const lightest = Math.min(...themed(pool).map(depthOf));
+    arc = arc.map(depth => Math.max(depth, lightest));
+  }
+  // A depth with nothing new left starts over, and so do the mood's own cards and the closers
   const closers = closersFor(modeId, held);
-  [...[1, 2, 3].map(tierOf), closers].forEach(tier => {
+  [...[1, 2, 3].map(tierOf), ...(moodCat ? [1, 2, 3].map(depth => themed(tierOf(depth))) : []), closers].forEach(tier => {
     if (tier.every(q => tonight.used.has(q.id))) tier.forEach(q => tonight.used.delete(q.id));
   });
 
@@ -2676,12 +2760,12 @@ function dealTonight(modeId = mode, moodId = 'mix', after = null) {
   };
 
   arc.forEach((depth, i) => {
-    const tier = tierOf(depth);
+    const tier = themed(tierOf(depth));
     const before = picked.length ? picked[picked.length - 1] : after && after[after.length - 1];
     const lastCat = before ? before.cat : null;
     const opener = i === 0 && !after && !m.random ? pick(tier.filter(q => isOpener(q, modeId) && !tonight.used.has(q.id))) : null;
     // When a depth runs short any card will do, and no leaning, so depth is left to chance
-    const q = opener || pick(tier, lastCat) || pick(pool, lastCat, false);
+    const q = opener || pick(tier, lastCat) || pick(themed(pool), lastCat, false) || pick(pool, lastCat, false);
     if (q) picked.push(q);
   });
   if (m.random) {
@@ -2701,15 +2785,18 @@ function dealTonight(modeId = mode, moodId = 'mix', after = null) {
 // Now and then a card kept long ago comes round again. At most one to a new
 // sitting: it takes the place of a card of the same depth, never the first or
 // the closer. Changes `cards`, and returns { id, k } or null.
-function addComeBack(cards, modeId) {
+function addComeBack(cards, modeId, moodId = 'mix') {
   if (!MODE_CHOICES.includes(modeId)) return null;
   const now = Date.now();
+  // On a Spicy night only a Spicy card comes back
+  const moodCat = moodSuits(moodOf(moodId), modeId) ? MOODS[moodOf(moodId)].cat : null;
   const slotsFor = q => cards.map((_, i) => i)
     .filter(i => i > 0 && !isCloser(cards[i]) && depthOf(cards[i]) === depthOf(q) && (!cards.includes(q) || cards[i] === q));
   const due = allQuestions().filter(q => {
     const e = cardLog[q.id];
     return e?.k && now - e.k >= COMEBACK_AGE_MS && !(e.t && now - e.t < COMEBACK_UNSEEN_MS)
-      && getScore(q.id) > 0 && fits(q, modeId) && !hiddenSet.has(q.id) && !isCloser(q) && slotsFor(q).length;
+      && getScore(q.id) > 0 && fitsNight(q, modeId, moodId) && (!moodCat || q.cat === moodCat)
+      && !hiddenSet.has(q.id) && !isCloser(q) && slotsFor(q).length;
   });
   if (!due.length) return null;
   const q = due[Math.floor(Math.random() * due.length)];
@@ -2727,20 +2814,20 @@ function comeBackLine(k) {
   return `You kept this one ${when}. Has your answer changed?`;
 }
 
-// Home asks up to three things before it deals, one tap each, and remembers the
-// answers: who is here and what two people are to each other (together, the
-// mode), then the kind of night (the mood). A few of us is not asked the second.
+// Home asks three things before it deals, one tap each, and remembers the
+// answers: who is here, then what two people are to each other or how well a
+// few know each other (together, the mode), then the kind of night (the mood).
+// The second question changes with the first and always takes the same room,
+// so the page does not move.
+let askHadPair = null; // which second question was showing at the last draw
 function renderAsk() {
-  const pair = mode !== 'group';
+  const pair = PAIR_MODES.includes(mode);
   const lastPair = PAIR_MODES.includes(getPref('mode.pair')) ? getPref('mode.pair') : 'couple';
-  const asks = [
-    ['Who’s here?', [['Two of us', pair, () => setMode(lastPair)], ['A few of us', !pair, () => setMode('group')]]],
-    pair && ['What are you to each other?', PAIR_MODES.map(id => [MODES[id].label, id === mode, () => setMode(id)])],
-    ['What kind of night?', Object.keys(MOODS).map(id => [MOODS[id].label, id === moodNow(), () => setMood(id)])]
-  ].filter(Boolean);
-  const row = document.getElementById('askRow');
-  const focused = row.contains(document.activeElement) ? document.activeElement.textContent : null;
-  row.replaceChildren(...asks.map(([question, choices], n) => {
+  const lastGroup = GROUP_MODES.includes(getPref('mode.group')) ? getPref('mode.group') : 'group';
+  const mood = moodNow();
+  const answer = id => [MODES[id].chip || MODES[id].label, id === mode, () => setMode(id)];
+  // Each choice: [wording, chosen, what a tap does, tone]
+  const ask = (n, question, choices) => {
     const group = document.createElement('div');
     group.setAttribute('role', 'group');
     group.setAttribute('aria-labelledby', 'askQ' + n);
@@ -2750,17 +2837,29 @@ function renderAsk() {
     label.textContent = question;
     const chips = document.createElement('div');
     chips.className = 'ask-row';
-    chips.append(...choices.map(([text, chosen, choose]) => {
+    chips.append(...choices.map(([text, chosen, choose, tone]) => {
       const chip = document.createElement('button');
       chip.className = 'ask-chip';
       chip.textContent = text;
       chip.setAttribute('aria-pressed', chosen);
+      if (tone) chip.dataset.tone = tone;
       chip.onclick = choose;
       return chip;
     }));
     group.append(label, chips);
     return group;
-  }));
+  };
+  const who = ask(0, 'Who’s here?', [['Two of us', pair, () => setMode(lastPair)], ['A few of us', !pair, () => setMode(lastGroup)]]);
+  const what = pair ? ask(1, 'What are you two?', PAIR_MODES.map(answer))
+    : ask(1, 'How well do you know each other?', GROUP_MODES.map(answer));
+  what.classList.add('ask-sub');
+  what.classList.toggle('in', askHadPair !== null && askHadPair !== pair);
+  askHadPair = pair;
+  const night = ask(2, 'What kind of night?', Object.keys(MOODS).filter(id => moodSuits(id, mode))
+    .map(id => [MOODS[id].label, id === mood, () => setMood(id), MOODS[id].cat]));
+  const row = document.getElementById('askRow');
+  const focused = row.contains(document.activeElement) ? document.activeElement.textContent : null;
+  row.replaceChildren(who, what, night);
   // The chips were redrawn; keep the keyboard on the one that was tapped
   if (focused) [...row.querySelectorAll('.ask-chip')].find(b => b.textContent === focused)?.focus({ preventScroll: true });
 }
@@ -2803,10 +2902,10 @@ function startTonight() {
 // Deals a new sitting for the given mode, replacing any in progress
 function startSitting(modeId) {
   // The mood asked on Home belongs to the modes it leads to, not to a fixed or random set
-  const moodId = MODE_CHOICES.includes(modeId) ? moodNow() : 'mix';
+  const moodId = MODE_CHOICES.includes(modeId) ? moodNow(modeId) : 'mix';
   const cards = dealTonight(modeId, moodId);
   if (!cards.length) return showToast('Nothing to deal. Restore hidden questions in Settings');
-  const back = addComeBack(cards, modeId);
+  const back = addComeBack(cards, modeId, moodId);
   tonight.current = { ids: cards.map(q => q.id), i: 0, start: Date.now(), done: false, was: {}, mode: modeId, mood: moodId, more: 0, shown: {}, back };
   emit('sitting:start', { mode: modeId, cards });
   openTonight();

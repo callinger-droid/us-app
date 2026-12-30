@@ -32,6 +32,7 @@ const BASE_Q = value(block('BASE_Q', ']'));
 const EXTRA_Q = value(block('EXTRA_Q', ']'));
 const CARD_TAGS = value(block('CARD_TAGS', '}'));
 const OPENERS = value(block('OPENERS', '}'));
+const NEEDS_HISTORY = value(line('NEEDS_HISTORY'));
 const MODES = value(block('MODES', '}'));
 const CAT_DEPTH = value(line('CAT_DEPTH'));
 const CAT_LABELS = value(line('CAT_LABELS'));
@@ -50,8 +51,10 @@ function audOf(q) {
   if (a === 'a' || a === 'c') return a;
   return q.cat === 'spicy' ? 'c' : 'a';
 }
+// A set kept for one kind of night (moodSets) counts as fitting the mode here
 function fits(q, m) {
-  if (q.set) return m.sets.includes(q.set);
+  if (m.strangers && NEEDS_HISTORY.has(q.id)) return false;
+  if (q.set) return m.sets.includes(q.set) || Object.values(m.moodSets || {}).some(sets => sets.includes(q.set));
   if (m.fixed) return false;
   if (m.noCats.includes(q.cat)) return false;
   return m.couple || audOf(q) === 'a';

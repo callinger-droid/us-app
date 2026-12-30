@@ -53,9 +53,10 @@ Written for a setting, with `set`, `depth`, `aud` and sometimes `open` (a good f
 
 | Set | Ids | Count | Used by |
 |---|---|---|---|
-| `date` | `fd1`–`fd49` | 49 (21 light, 16 middle, 12 deep) | Dating, Not sure yet |
+| `date` | `fd1`–`fd49` | 49 (21 light, 16 middle, 12 deep) | Dating, Haven't decided |
 | `social` | `so1`–`so49` | 49 (19 / 18 / 12) | Friends, A few of us, Surprise us |
 | `group` | `gr1`–`gr18` | 18 (12 light, 6 middle, no deep), most starting "Go round", "On three" or similar | A few of us only |
+| `flirt` | `fl1`–`fl24` | 24 (9 light, 9 middle, 6 deep), category Spicy: flirting and attraction, nothing about sex or the past | Dating, and only on a Spicy night (`moodSets`). Never in Browse or Drive |
 | `know15` | `k1`–`k15` | 15, in a fixed order (`n`) | 15 questions |
 
 A card with a `set` only appears in the modes that list that set. Couples therefore never see these cards, and the `know15` cards never appear in Browse.
@@ -65,7 +66,7 @@ A card with a `set` only appears in the modes that list that set. Couples theref
 
 - Ids are letters then digits (`s61`, `so43`), unique across `BASE_Q` and `EXTRA_Q`. The backend counts only that shape, and `c` plus digits is kept for approved suggestions (`tools/review-refresh.js` checks both)
 - A base card also needs a `CARD_TAGS` entry (depth and audience, such as `'2a'`); without one it falls back to its category
-- An opener is `open: true` on the card, or its id in `OPENERS[mode]`. Its depth has to be the depth the sitting starts at: 1, or 2 for "Go deep"
+- An opener is `open: true` on the card, or its id in `OPENERS[mode]`. Its depth has to be the depth the sitting starts at: 1, or 2 for "Deep"
 
 ## Key Mechanics
 
@@ -73,22 +74,27 @@ A card with a `set` only appears in the modes that list that set. Couples theref
 Home asks up to three things, one tap each, and remembers the answers (`renderAsk()`):
 
 1. **Who's here?** Two of us / A few of us
-2. **What are you to each other?** Together / Dating / Friends / Not sure yet (not asked for a few of us)
-3. **What kind of night?** Keep it light / A bit of both / Go deep
+2. For two of us, **What are you two?** Long-term relationship / Dating / Friends / Haven't decided :). For a few of us, **How well do you know each other?** Old friends / Just met
+3. **What kind of night?** Keep it light / Deep / Bit of both / Spicy (Spicy only for a long-term relationship or dating)
 
-The first two give the `mode` (pref `mode`; the last two-person answer is kept in `mode.pair` so going to "A few of us" and back restores it). The mode decides which cards fit (`fits(q, modeId)`), what Browse shows, and how a sitting runs. All of it is in the `MODES` table:
+The second question sits under the first (`.ask-sub`) and both versions take the same room, so nothing below moves when the first answer changes. The chips are 44px high, enough for a label on two lines, so a row keeps its height whatever it holds. A mode's answer on Home is its `chip`, where that differs from its `label`: the `label` ("Together", "Not sure yet", "A few of us") is still what the Continue button shows.
 
-| Mode | Answers | Sitting ("A bit of both", before the closing card) | Cards |
+The first two give the `mode` (pref `mode`; the last two-person answer is kept in `mode.pair` and the last group answer in `mode.group`, so going from one to the other and back restores it). The mode decides which cards fit (`fits(q, modeId)`), what Browse shows, and how a sitting runs. All of it is in the `MODES` table:
+
+| Mode | Answers | Sitting ("Bit of both", before the closing card) | Cards |
 |---|---|---|---|
-| `couple` | Two of us, Together | 6 cards, depths 1 1 2 2 3 3 (Keep going adds 2 3 3) | every base card, AI questions, own and community questions |
+| `couple` | Two of us, Long-term relationship | 6 cards, depths 1 1 2 2 3 3 (Keep going adds 2 3 3) | every base card, AI questions, own and community questions |
 | `date` | Two of us, Dating | 8 cards, 1 1 1 2 2 2 3 3 | the `date` set first, then base cards tagged for anyone; no Spicy |
 | `friends` | Two of us, Friends | 6 cards, 1 1 2 2 3 3 | the `social` set first, then base cards for anyone; no Spicy |
-| `unsure` | Two of us, Not sure yet | 6 cards, 1 1 2 2 2 3 | the `date` set first, then base cards for anyone; no Spicy |
-| `group` | A few of us | 8 cards, 1 1 1 2 2 2 3 3 | the `group` set first, then `social`, then base cards for anyone; no Spicy. Who starts rotates through four rules ("You start, then go left"…) |
+| `unsure` | Two of us, Haven't decided :) | 6 cards, 1 1 2 2 2 3 | the `date` set first, then base cards for anyone; no Spicy |
+| `group` | A few of us, Old friends | 8 cards, 1 1 1 2 2 2 3 3 | the `group` set first, then `social`, then base cards for anyone; no Spicy. Who starts rotates through four rules ("You start, then go left"…) |
+| `met` | A few of us, Just met | 8 cards, 1 1 1 1 2 2 2 3 (Keep going adds 2 2 2) | as `group`, minus the ten cards in `NEEDS_HISTORY`, which only work if the people already know each other (`strangers: true`). That list came from reading the cards that mention the people present, so a card that assumes history without saying "we" or "this lot" could have been missed |
 | `know15` | its own button on Home | the 15 `know15` cards in order | only that set |
 | `surprise` | "Surprise us · six at random" on Home | 6 cards, depths and order at random, never opening on a deep card | the `social` set and base cards for anyone; no Spicy |
 
-The third answer is the **mood** (pref `mood`: `light`, `mix`, `deep`; `MOODS`). It changes the depths of a sitting, not which cards fit: `arcFor(modeId, moodId)` gives 1 1 1 1 2 2 (or 1 1 1 1 1 2 2 2) for light and 2 2 2 3 3 3 (or 2 2 2 2 3 3 3 3) for deep, and `moreFor()` makes Keep going add 1 2 2 or 3 3 3. The Home card's title follows it ("Seven cards, kept light"), and counts the closing card when there is one. The closing card's own depth is not set by the mood. A sitting remembers the mood it was dealt with. The mood does not apply to 15 questions, Surprise us, Browse or Drive.
+The third answer is the **mood** (pref `mood`: `light`, `deep`, `mix`, `spicy`; `MOODS`, in the order Home shows them). It changes the depths of a sitting, not which cards fit: `arcFor(modeId, moodId)` gives 1 1 1 1 2 2 (or 1 1 1 1 1 2 2 2) for light and 2 2 2 3 3 3 (or 2 2 2 2 3 3 3 3) for deep, and `moreFor()` makes Keep going add 1 2 2 or 3 3 3.
+
+**Spicy** is the one mood that also changes the cards. A mood with a `cat` deals every card from that category, bar the closing card, which is an ordinary one. It is offered where the mode has cards for it (`moodSuits()`): `couple`, which deals Spicy cards anyway, and `date`, which keeps the `flirt` set for that kind of night (`moodSets`; `fitsNight()` is `fits()` plus those sets). The depths are the mode's own, lifted to the lightest the category has: a couple's 40 Spicy cards have none at depth 1, so their sitting is six Spicy cards at 2 2 2 2 3 3 with no warm-up, and Keep going adds 2 3 3. A dating sitting is eight `flirt` cards at 1 1 1 2 2 2 3 3, and Keep going adds 2 2 3. A card that comes back on a Spicy night is a Spicy one. The choice stays in the pref: with a mode that has no Spicy night `moodNow()` answers "Bit of both", and Spicy comes back with a mode that has one.
 
 - `setMode(id)` changes mode: it clears undo, hides the category buttons the mode leaves out, and rebuilds the Browse deck
 - Surprise us does not change the mode: it deals for nobody in particular, so its cards suit anyone and its turn line does not assume how many people there are
@@ -207,7 +213,7 @@ Loved and Settings open from Home or Browse, and their back button returns to wh
 | `dv_sittings` | Finished sittings, newest last, at most 200: `{at, mode, mood, ids, kept, secs}`. Never sent anywhere |
 | `dv_custom_q` | The user's own questions `{id, cat, q, mine}` |
 | `dv_community` | `{at, data}`: the backend's last answer (favourites and approved questions) and when it was fetched. Not in backups |
-| `dv_prefs` | One object of small settings: `mode`, `mode.pair`, `mood`, `celebrate.sound`, `celebrate.effects`, `drive.auto`, `drive.rate`, `presence.ritual`, `presence.milestones`, `presence.session`, `presence.sitting`, `presence.totalMs`, `presence.longestMs`, `presence.sessions`, `goat.suggested`, `ai.sittingLoved`, `community.on`, `community.device`, `community.sent`, `community.told` |
+| `dv_prefs` | One object of small settings: `mode`, `mode.pair`, `mode.group`, `mood`, `celebrate.sound`, `celebrate.effects`, `drive.auto`, `drive.rate`, `presence.ritual`, `presence.milestones`, `presence.session`, `presence.sitting`, `presence.totalMs`, `presence.longestMs`, `presence.sessions`, `goat.suggested`, `ai.sittingLoved`, `community.on`, `community.device`, `community.sent`, `community.told` |
 | `<key>_corrupt` | Copy of a damaged `dv_votes`, `dv_seen`, `dv_acted`, `dv_hidden`, `dv_ai_q`, `dv_tonight`, `dv_log`, `dv_sittings`, `dv_custom_q`, `dv_community` or `dv_prefs` value |
 
 **One-time migration** (`migrate()`, when `dv_schema` is below 2): fills `dv_acted` from old votes and seen IDs, hides questions scored -4 or lower, and drops scores of 0 or below.

@@ -18,3 +18,12 @@ A conversation card PWA, begun for couples and now also for first dates, friends
 - Terminal instructions must be copy-paste friendly — the people who run them are not developers
 - This repository is public: keep names and personal details out of the code, notes and commit messages
 - Test changes can be verified via `python3 -m http.server 8888` from project root
+
+## Brainstorm notes
+`brainstorm.md` is the owner's rough ideas, not a list of work. Before building anything from it:
+
+- **Confirm.** Build nothing until the owner has said yes to that item. "Build round 3" is a yes to the items, not to your reading of them.
+- **Clarify.** Say back what you think each item means and ask about everything the note does not settle: the wording, who it applies to, what it changes, what happens in the cases it does not mention. Wait for the answers. Do not fill a gap with a guess and build on it.
+- **Challenge.** Ask the hard questions before writing code: where the idea conflicts with the app as built, with the cards that exist, with `docs/QUESTION_GUIDE.md` or with another note, what it costs, and whether something simpler does the job. Give a recommendation with each question.
+
+The same goes for a suggestion of your own that the owner approves in a few words: settle the open details before building it.

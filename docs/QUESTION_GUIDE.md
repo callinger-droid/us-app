@@ -57,8 +57,9 @@ Also:
 ### Where a card goes in the code
 
 - **Couple mode deals only from `BASE_Q`** (plus AI, community and own cards). Add the card there and give it a `CARD_TAGS` entry such as `'2c'`.
-- **Date and Not sure yet** use `EXTRA_Q` `set:'date'` first, then base `a` cards. **Friends** use `set:'social'` first, then base `a` cards. **A few of us** use `set:'group'`, then `social`, then base `a` cards.
-- **A good first card:** `open: true` on an extra card; base cards go in the `OPENERS` lists. Depth 1, or depth 2 for a "Go deep" night.
+- **Dating and Haven't decided** use `EXTRA_Q` `set:'date'` first, then base `a` cards. **Friends** use `set:'social'` first, then base `a` cards. **A few of us** use `set:'group'`, then `social`, then base `a` cards; a card that only works if they already know each other also goes in `NEEDS_HISTORY`, so a table that has just met is not dealt it.
+- **A Spicy night for people who are dating** deals only `set:'flirt'` cards (`cat:'spicy'`): flirting and attraction, with a depth-1 way in. Nothing about sex, exes or the past; section 6 still applies. A couple's Spicy night deals the base Spicy cards.
+- **A good first card:** `open: true` on an extra card; base cards go in the `OPENERS` lists. Depth 1, or depth 2 for a "Deep" night.
 - **A closing card:** `role: 'close'`, depth 1 or 2, never also an opener.
 - **Ids** are letters then digits, unique, continuing the prefix (`s`, `d`, `fd`, `so`, `gr`…). After adding, run `node tools/review-refresh.js`.
 
@@ -267,7 +268,7 @@ The app deals six cards (eight for Dating and A few of us) and then adds one clo
 7. deep 3: What do you value about people more than you used to?
 8. surface 2: Name one thing you're glad the person on your left brought to this group.
 
-For **Not sure yet**, use the date sequences.
+For **Haven't decided**, use the date sequences.
 
 ## 5. Mode by mode
 
@@ -325,7 +326,7 @@ Counts come from the built-in cards (AI, community and own cards excluded), afte
 | `friends` pool | 147 | 115 | 41 | 303 | 10 |
 | `group` pool | 159 | 121 | 41 | 321 | 15 |
 
-526 is 395 `BASE_Q`, 49 `date`, 49 `social`, 18 `group` and 15 `know15`. By category: surface 130, deep 100, thought 75, faves 55, hypo 52, spicy 40, wyr 39, wild 35.
+526 is 395 `BASE_Q`, 49 `date`, 49 `social`, 18 `group` and 15 `know15`. The 24 `flirt` cards added later that day are not in these counts. By category: surface 130, deep 100, thought 75, faves 55, hypo 52, spicy 40, wyr 39, wild 35.
 
 ### Well covered
 
@@ -364,7 +365,7 @@ Counts come from the built-in cards (AI, community and own cards excluded), afte
 
 **Assumed circumstances.** "What's something about being in your 30s/40s that surprised you?" (age), "If you could add one room to our house…" (shared home).
 
-**Sex cards are dealt without opt-in.** Spicy cards arrive in ordinary couple sittings; the only control is passing.
+**Sex cards are dealt without opt-in.** Spicy cards arrive in ordinary couple sittings; the only control is passing. (Choosing a Spicy night on Home is an opt-in, but the ordinary sittings still deal them.)
 
 ### Best places to add
 

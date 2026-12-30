@@ -22,3 +22,7 @@ Round 3 -
 - Keep it light - Deep - bit of both - Spicy 
 - change - 15 questions to really get to know someone 
 - Drive - does it actually play in car play? Need it to show and click through there
+
+Round 4 - 
+- add other languages
+- Should we add a discover part that deals with politics, right and wrong, religion, etc. ::Deal breakers::
