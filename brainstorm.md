@@ -26,3 +26,5 @@ Round 3 -
 Round 4 - 
 - add other languages
 - Should we add a discover part that deals with politics, right and wrong, religion, etc. ::Deal breakers::
+- add animation for when it hits 10 loves so people feel part of community - should there be an animatino for encouraging feedback. 
+- We should have one setting that categorizes the type of quesion they are - would you rather, hypotheticals, etc. 

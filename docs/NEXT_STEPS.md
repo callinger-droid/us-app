@@ -62,6 +62,15 @@ Still open:
 
 - **"Or prompt for paid"** at the end of a sitting. The backend has no accounts and takes no payment, so this needs a decision before any code.
 
+### 2c. Fix notes (`fix_notes.md`)
+Built on 30 December 2026 from the owner's short list, after the owner answered the open questions. Checked in headless Chrome at 390 pixels wide. Nobody has used it on a phone. Where this differs from 2a and 2b above, this is the current state.
+
+- **Home's wording:** "Who are you with?" Two of us / 3+, then "How do you know each other?" Friends / Dating / Long-term relationship / Haven't decided :), then "What kind of night?" Keep it light / Bit of both / Deep / Spicy. The Continue button says "3+" too.
+- **A new phone starts on Friends.** One that has used the app before and never answered stays a long-term couple. That second part was not asked for; it is there so an existing couple does not lose their Spicy cards without being told.
+- **Six cards and a closing card for every answer**, so nobody picks one to get more. Dating lost a light and a middle card; 3+ lost the same; Just met is three light, two middle, one deep. To check: is six enough round a table of four or more, where every card takes longer.
+- **Spicy for Haven't decided :)** deals the 24 `flirt` cards that Dating uses. They assume some interest, so on that night Home's line reads "These cards are flirty, so they do assume some interest." That wording is a guess. Dating and Haven't decided :) share the 24 cards, so they run out sooner for someone who uses both.
+- **Quick start · 6 random questions** is a button at the top of Home and replaces "Surprise us · six at random". Same cards as before: any that suit anyone, no Spicy, no closing card. So it is six cards where every other sitting is seven with its closer. It still replaces a sitting in progress without asking, and is now easier to tap by mistake.
+
 ### 3. Product choices the first build guessed at
 Each was a default picked to get something working. None is hard to change.
 
@@ -98,7 +107,7 @@ The request in `generateAIQuestions` has never been run against the real API. It
 
 - **How to test:** save a key in Settings, love 5 questions, and tap "Generate questions now". Watch for the "new questions added" toast.
 - **If it fails with a 400:** check, in this order, the `anthropic-version` header (`2026-10-21`), the `fallbacks: "default"` field with its `anthropic-beta` header, and the `output_config.format` JSON schema.
-- **Then read what it wrote**, once with "Together" chosen and once with "Friends" or "A few of us": are the cards suited to who is here, is the light / middle / deep mix about 8 / 8 / 4, is anything marked for anyone that mentions the couple?
+- **Then read what it wrote**, once with "Together" chosen and once with "Friends" or "3+": are the cards suited to who is here, is the light / middle / deep mix about 8 / 8 / 4, is anything marked for anyone that mentions the couple?
 - **Also watch:** how long it takes. The call is not streamed, and there is a 150-second timeout. After a network failure or timeout it now tries once more after 5 seconds; a request that timed out may still be billed.
 
 ### 5. Test on a real iPhone

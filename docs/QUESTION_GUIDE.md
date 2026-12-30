@@ -57,8 +57,8 @@ Also:
 ### Where a card goes in the code
 
 - **Couple mode deals only from `BASE_Q`** (plus AI, community and own cards). Add the card there and give it a `CARD_TAGS` entry such as `'2c'`.
-- **Dating and Haven't decided** use `EXTRA_Q` `set:'date'` first, then base `a` cards. **Friends** use `set:'social'` first, then base `a` cards. **A few of us** use `set:'group'`, then `social`, then base `a` cards; a card that only works if they already know each other also goes in `NEEDS_HISTORY`, so a table that has just met is not dealt it.
-- **A Spicy night for people who are dating** deals only `set:'flirt'` cards (`cat:'spicy'`): flirting and attraction, with a depth-1 way in. Nothing about sex, exes or the past; section 6 still applies. A couple's Spicy night deals the base Spicy cards.
+- **Dating and Haven't decided** use `EXTRA_Q` `set:'date'` first, then base `a` cards. **Friends** use `set:'social'` first, then base `a` cards. **3+** use `set:'group'`, then `social`, then base `a` cards; a card that only works if they already know each other also goes in `NEEDS_HISTORY`, so a table that has just met is not dealt it.
+- **A Spicy night for people who are dating, or have not decided,** deals only `set:'flirt'` cards (`cat:'spicy'`): flirting and attraction, with a depth-1 way in. Nothing about sex, exes or the past; section 6 still applies. A couple's Spicy night deals the base Spicy cards.
 - **A good first card:** `open: true` on an extra card; base cards go in the `OPENERS` lists. Depth 1, or depth 2 for a "Deep" night.
 - **A closing card:** `role: 'close'`, depth 1 or 2, never also an opener.
 - **Ids** are letters then digits, unique, continuing the prefix (`s`, `d`, `fd`, `so`, `gr`…). After adding, run `node tools/review-refresh.js`.
@@ -185,7 +185,7 @@ Follow-ups to use between cards: "What made that stick?" · "What happened next?
 
 ### Worked sequences
 
-The app deals six cards (eight for Dating and A few of us) and then adds one closer; "Keep going" adds three and another closer. Take what fits. `c` marks couple-only cards.
+The app deals six cards and then adds one closer; "Keep going" adds three and another closer. Take what fits. `c` marks couple-only cards.
 
 **Couple A: an ordinary evening**
 1. surface 1: What's one good thing from today that you nearly didn't mention?
@@ -351,9 +351,9 @@ Counts come from the built-in cards (AI, community and own cards excluded), afte
 
 ### Conflicts with this guide
 
-**Heavy or grievance cards** are no longer how a dealt sitting ends, but "Keep going" reaches them before its own closer, and Surprise us has no closer.
+**Heavy or grievance cards** are no longer how a dealt sitting ends, but "Keep going" reaches them before its own closer, and Quick start has no closer.
 
-**Heavy cards open to dates.** 29 depth-3 base cards are tagged `a` and so fit a date, friends or group, including "What does a good death look like to you?", "Would you rather know the date of your death or the cause?" and "Is there a relationship in your life you wish you'd handled differently?" (an easy route to exes). Date sittings use the `date` set first, so these arrive only after repeat play, but Browse and Surprise can show them at once.
+**Heavy cards open to dates.** 29 depth-3 base cards are tagged `a` and so fit a date, friends or group, including "What does a good death look like to you?", "Would you rather know the date of your death or the cause?" and "Is there a relationship in your life you wish you'd handled differently?" (an easy route to exes). Date sittings use the `date` set first, so these arrive only after repeat play, but Browse and Quick start can show them at once.
 
 **Debate cards in social and date pools.** `thought` holds 75 cards, many of them arguments about politics or philosophy: "What does the left get consistently wrong? What does the right occasionally get right?" is depth 2, audience anyone. They invite positions more than stories. Consider keeping them for Browse or an opt-in set.
 

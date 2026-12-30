@@ -16,8 +16,8 @@ This is a conversation card PWA: it began as a couples app and now also deals fo
 ## Current Status
 
 - GitHub repo (`origin`) set up; pushing to `main` deploys to GitHub Pages. Uncommitted changes are not live (`git status`)
-- Home asks three one-tap questions: who's here, what two people are to each other (or how well a few know each other), and what kind of night. The first two give the mode (which cards fit), the third the mood (how deep a sitting goes; Spicy, for a long-term relationship or dating, deals only Spicy cards). "Surprise us" deals six at random with nothing asked
-- A **sitting** is 6 or 8 cards, light to deep, plus a closing card, with Next / Keep and an end screen that offers **Keep going** (three more, plus a closer if one is left; not from the start). "15 questions to really get to know someone" is a fixed sequence with its own button
+- Home asks three one-tap questions: who's here, what two people are to each other (or how well a few know each other), and what kind of night. The first two give the mode (which cards fit), the third the mood (how deep a sitting goes; Spicy, for a long-term relationship, dating or two who have not decided, deals only Spicy cards). "Quick start", at the top of Home, deals six random questions with nothing asked
+- A **sitting** is 6 cards, light to deep, plus a closing card, with Next / Keep and an end screen that offers **Keep going** (three more, plus a closer if one is left; not from the start). "15 questions to really get to know someone" is a fixed sequence with its own button
 - The swipe deck is **Browse**, reached from the Home screen, and shows the cards that fit the mode
 - 395 base questions, all tagged for depth and audience, + 131 cards written for first dates, friends and groups (and the 15 questions) + AI-generated + the user's own
 - Built in late December 2026 as first versions, tested in headless Chrome only: **Drive** (hands-free, reads aloud, car buttons), **sound and sparkle**, **time together** and a quiet phones-away line on the first card, **goated** cards, **write your own question**

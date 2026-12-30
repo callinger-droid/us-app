@@ -2,7 +2,7 @@
 
 ## What It Is
 
-A conversation card app (PWA). It began as a couples app and now deals for whoever is here: a couple, a first date, friends, a group, or two people who have not put a name to it. It opens on a short guided **sitting** of six or eight cards that run light to deep and then a closing card; the full deck, with Tinder-style swipe mechanics, is one tap away as **Browse**. Dark luxe aesthetic with gold accents, designed for mobile-first use. Originally prototyped in Claude's mobile app and exported.
+A conversation card app (PWA). It began as a couples app and now deals for whoever is here: a couple, a first date, friends, a group, or two people who have not put a name to it. It opens on a short guided **sitting** of six cards that run light to deep and then a closing card; the full deck, with Tinder-style swipe mechanics, is one tap away as **Browse**. Dark luxe aesthetic with gold accents, designed for mobile-first use. Originally prototyped in Claude's mobile app and exported.
 
 ## Tech Stack
 
@@ -54,9 +54,9 @@ Written for a setting, with `set`, `depth`, `aud` and sometimes `open` (a good f
 | Set | Ids | Count | Used by |
 |---|---|---|---|
 | `date` | `fd1`–`fd49` | 49 (21 light, 16 middle, 12 deep) | Dating, Haven't decided |
-| `social` | `so1`–`so49` | 49 (19 / 18 / 12) | Friends, A few of us, Surprise us |
-| `group` | `gr1`–`gr18` | 18 (12 light, 6 middle, no deep), most starting "Go round", "On three" or similar | A few of us only |
-| `flirt` | `fl1`–`fl24` | 24 (9 light, 9 middle, 6 deep), category Spicy: flirting and attraction, nothing about sex or the past | Dating, and only on a Spicy night (`moodSets`). Never in Browse or Drive |
+| `social` | `so1`–`so49` | 49 (19 / 18 / 12) | Friends, 3+, Quick start |
+| `group` | `gr1`–`gr18` | 18 (12 light, 6 middle, no deep), most starting "Go round", "On three" or similar | 3+ only |
+| `flirt` | `fl1`–`fl24` | 24 (9 light, 9 middle, 6 deep), category Spicy: flirting and attraction, nothing about sex or the past | Dating and Haven't decided :), and only on a Spicy night (`moodSets`). Never in Browse or Drive |
 | `know15` | `k1`–`k15` | 15, in a fixed order (`n`) | 15 questions |
 
 A card with a `set` only appears in the modes that list that set. Couples therefore never see these cards, and the `know15` cards never appear in Browse.
@@ -73,42 +73,45 @@ A card with a `set` only appears in the modes that list that set. Couples theref
 ### Who is here (Home's three questions)
 Home asks up to three things, one tap each, and remembers the answers (`renderAsk()`):
 
-1. **Who's here?** Two of us / A few of us
-2. For two of us, **What are you two?** Long-term relationship / Dating / Friends / Haven't decided :). For a few of us, **How well do you know each other?** Old friends / Just met
-3. **What kind of night?** Keep it light / Deep / Bit of both / Spicy (Spicy only for a long-term relationship or dating)
+1. **Who are you with?** Two of us / 3+
+2. For two of us, **How do you know each other?** Friends / Dating / Long-term relationship / Haven't decided :). For 3+, **How well do you know each other?** Old friends / Just met
+3. **What kind of night?** Keep it light / Bit of both / Deep / Spicy (Spicy for a long-term relationship, dating or Haven't decided :); not for friends or 3+)
 
-The second question sits under the first (`.ask-sub`) and both versions take the same room, so nothing below moves when the first answer changes. The chips are 44px high, enough for a label on two lines, so a row keeps its height whatever it holds. A mode's answer on Home is its `chip`, where that differs from its `label`: the `label` ("Together", "Not sure yet", "A few of us") is still what the Continue button shows.
+The second question sits under the first (`.ask-sub`) and both versions take the same room, so nothing below moves when the first answer changes. The chips are 44px high, enough for a label on two lines, so a row keeps its height whatever it holds. A mode's answer on Home is its `chip`, where that differs from its `label`: the `label` ("Together", "Not sure yet", "3+") is still what the Continue button shows.
+
+With no answer saved, a new phone starts on Friends, the first answer. A phone that has used the app before and never answered stays a long-term couple (`defaultMode()`), since the app began for couples.
 
 The first two give the `mode` (pref `mode`; the last two-person answer is kept in `mode.pair` and the last group answer in `mode.group`, so going from one to the other and back restores it). The mode decides which cards fit (`fits(q, modeId)`), what Browse shows, and how a sitting runs. All of it is in the `MODES` table:
 
 | Mode | Answers | Sitting ("Bit of both", before the closing card) | Cards |
 |---|---|---|---|
 | `couple` | Two of us, Long-term relationship | 6 cards, depths 1 1 2 2 3 3 (Keep going adds 2 3 3) | every base card, AI questions, own and community questions |
-| `date` | Two of us, Dating | 8 cards, 1 1 1 2 2 2 3 3 | the `date` set first, then base cards tagged for anyone; no Spicy |
+| `date` | Two of us, Dating | 6 cards, 1 1 2 2 3 3 (Keep going adds 2 2 3) | the `date` set first, then base cards tagged for anyone; no Spicy |
 | `friends` | Two of us, Friends | 6 cards, 1 1 2 2 3 3 | the `social` set first, then base cards for anyone; no Spicy |
-| `unsure` | Two of us, Haven't decided :) | 6 cards, 1 1 2 2 2 3 | the `date` set first, then base cards for anyone; no Spicy |
-| `group` | A few of us, Old friends | 8 cards, 1 1 1 2 2 2 3 3 | the `group` set first, then `social`, then base cards for anyone; no Spicy. Who starts rotates through four rules ("You start, then go left"…) |
-| `met` | A few of us, Just met | 8 cards, 1 1 1 1 2 2 2 3 (Keep going adds 2 2 2) | as `group`, minus the ten cards in `NEEDS_HISTORY`, which only work if the people already know each other (`strangers: true`). That list came from reading the cards that mention the people present, so a card that assumes history without saying "we" or "this lot" could have been missed |
+| `unsure` | Two of us, Haven't decided :) | 6 cards, 1 1 2 2 2 3 | the `date` set first, then base cards for anyone; no Spicy except on a Spicy night |
+| `group` | 3+, Old friends | 6 cards, 1 1 2 2 3 3 (Keep going adds 2 2 3) | the `group` set first, then `social`, then base cards for anyone; no Spicy. Who starts rotates through four rules ("You start, then go left"…) |
+| `met` | 3+, Just met | 6 cards, 1 1 1 2 2 3 (Keep going adds 2 2 2) | as `group`, minus the ten cards in `NEEDS_HISTORY`, which only work if the people already know each other (`strangers: true`). That list came from reading the cards that mention the people present, so a card that assumes history without saying "we" or "this lot" could have been missed |
 | `know15` | its own button on Home | the 15 `know15` cards in order | only that set |
-| `surprise` | "Surprise us · six at random" on Home | 6 cards, depths and order at random, never opening on a deep card | the `social` set and base cards for anyone; no Spicy |
+| `surprise` | "Quick start · 6 random questions", the button at the top of Home | 6 cards, depths and order at random, never opening on a deep card | the `social` set and base cards for anyone; no Spicy |
 
 The third answer is the **mood** (pref `mood`: `light`, `deep`, `mix`, `spicy`; `MOODS`, in the order Home shows them). It changes the depths of a sitting, not which cards fit: `arcFor(modeId, moodId)` gives 1 1 1 1 2 2 (or 1 1 1 1 1 2 2 2) for light and 2 2 2 3 3 3 (or 2 2 2 2 3 3 3 3) for deep, and `moreFor()` makes Keep going add 1 2 2 or 3 3 3.
 
-**Spicy** is the one mood that also changes the cards. A mood with a `cat` deals every card from that category, bar the closing card, which is an ordinary one. It is offered where the mode has cards for it (`moodSuits()`): `couple`, which deals Spicy cards anyway, and `date`, which keeps the `flirt` set for that kind of night (`moodSets`; `fitsNight()` is `fits()` plus those sets). The depths are the mode's own, lifted to the lightest the category has: a couple's 40 Spicy cards have none at depth 1, so their sitting is six Spicy cards at 2 2 2 2 3 3 with no warm-up, and Keep going adds 2 3 3. A dating sitting is eight `flirt` cards at 1 1 1 2 2 2 3 3, and Keep going adds 2 2 3. A card that comes back on a Spicy night is a Spicy one. The choice stays in the pref: with a mode that has no Spicy night `moodNow()` answers "Bit of both", and Spicy comes back with a mode that has one.
+**Spicy** is the one mood that also changes the cards. A mood with a `cat` deals every card from that category, bar the closing card, which is an ordinary one. It is offered where the mode has cards for it (`moodSuits()`): `couple`, which deals Spicy cards anyway, and `date` and `unsure`, which keep the `flirt` set for that kind of night (`moodSets`; `fitsNight()` is `fits()` plus those sets). The depths are the mode's own, lifted to the lightest the category has: a couple's 40 Spicy cards have none at depth 1, so their sitting is six Spicy cards at 2 2 2 2 3 3 with no warm-up, and Keep going adds 2 3 3. A dating sitting is six `flirt` cards at 1 1 2 2 3 3, and one for Haven't decided :) is six at 1 1 2 2 2 3; Keep going adds 2 2 3. The `flirt` cards assume some interest, so on a Spicy night Home's line for `unsure` changes from "No card here assumes what you are to each other" to its `moodText`. A card that comes back on a Spicy night is a Spicy one. The choice stays in the pref: with a mode that has no Spicy night `moodNow()` answers "Bit of both", and Spicy comes back with a mode that has one.
 
 - `setMode(id)` changes mode: it clears undo, hides the category buttons the mode leaves out, and rebuilds the Browse deck
-- Surprise us does not change the mode: it deals for nobody in particular, so its cards suit anyone and its turn line does not assume how many people there are
+- Every mode Home's questions lead to deals the same number, six cards and a closing card, so nobody picks an answer to get more cards
+- Quick start (mode id `surprise`, kept from when the button read "Surprise us") does not change the mode: it deals for nobody in particular, so its cards suit anyone and its turn line does not assume how many people there are
 - Loved, hidden and sitting history are shared across modes
 - AI questions are written for whoever is here and carry their own depth and audience, so they appear in the modes they fit. Older ones, which carry neither, appear only in `couple`
 
 ### The sitting ("Tonight")
 - The app opens on the Home screen: **Begin** deals a sitting for the chosen mode and mood; "Browse the whole deck" opens the swipe deck
 - A sitting runs light to deep along the mode's `arc`, then stops. Dealt by `dealTonight(modeId, moodId)`; started by `startSitting(modeId)`
-- **The first card** is one of the mode's openers (`OPENERS[mode]`, or a card with `open: true`) at the arc's first depth, while any are unused. Surprise us does not use openers (it only avoids opening on a depth 3 card)
+- **The first card** is one of the mode's openers (`OPENERS[mode]`, or a card with `open: true`) at the arc's first depth, while any are unused. Quick start does not use openers (it only avoids opening on a depth 3 card)
 - **Order of preference** within a depth: not yet dealt in a sitting; then the mode's preferred set or sets, in order (`prefer`); then cards that are not stale. A card is stale if it has been met before (+1), or was passed quickly twice or more (+1 again). A loved card is never stale. Neighbouring cards come from different categories where possible. Hidden ("Not for us") cards are never dealt
 - **Leaning:** from 8 loved cards, the draw among equally placed cards is weighted by category, 1 + 2 × (loved in that category ÷ all loved). It does not change depths
-- **Closing card:** in the five modes Home leads to, one `role: 'close'` card follows the arc (so 7 or 9 cards), chosen by the same preference and not repeated until the others that fit have been used. Closers never fill an ordinary slot; in Browse and Drive they are ordinary cards. With none that fits, the sitting is as before. Not in 15 questions or Surprise us
-- **Come-back card:** at most one in a newly dealt sitting. A card still loved, kept at least 90 days ago and not shown in a sitting for 90 days, takes the place of a card of the same depth (never the first or the closer), with the line "You kept this one in March. Has your answer changed?" (`addComeBack()`, `comeBackLine()`). Not in Keep going, 15 questions or Surprise us
+- **Closing card:** in the five modes Home leads to, one `role: 'close'` card follows the arc (so 7 cards), chosen by the same preference and not repeated until the others that fit have been used. Closers never fill an ordinary slot; in Browse and Drive they are ordinary cards. With none that fits, the sitting is as before. Not in 15 questions or Quick start
+- **Come-back card:** at most one in a newly dealt sitting. A card still loved, kept at least 90 days ago and not shown in a sitting for 90 days, takes the place of a card of the same depth (never the first or the closer), with the line "You kept this one in March. Has your answer changed?" (`addComeBack()`, `comeBackLine()`). Not in Keep going, 15 questions or Quick start
 - **What is remembered** (`dv_log`): for each card, times and last time shown in a sitting, quick passes (Next within 8 seconds of it first appearing in that sitting, without Keep; `QUICK_PASS_MS`), and when and in which mode it was last loved or kept. Finished sittings go to `dv_sittings`; no screen shows them yet. Both stay on the phone
 - Controls: **Next** (**Finish** on the last card), an optional **Keep**, and a small previous-card arrow. Nobody rates a card
 - Each card says who answers first (the mode's `turn` rule) in a gold pill under the question. The line speaks to whoever holds the phone and reads: "They answer first" / "You answer first", swapping every card for two people
@@ -128,7 +131,7 @@ Each feature keeps its styles, markup and script between `▼ name:` and `▲ na
 
 **Presence** (`presence`): time together, and going offline. A *session* starts when a card first comes up (sitting or Browse) and ends after 20 minutes with no new card or 5 minutes in the background; time between cards counts, capped at 20 minutes a card. Milestones at 15, 30, 45, 60, 90, 120 minutes and 10, 20, 30, 50 cards show one toast worded for the mode and emit `presence:milestone`. A new sitting shows one quiet line over its first card ("Other phones can rest, if you like. This one is the deck."); nothing has to be tapped, it goes when the card changes, and it can be switched off. It replaced a full-screen "Phones down" dialog that the owner found too assertive. The sitting holds a wake lock, shows "N min together" after ten minutes, and its end screen sums up minutes, cards and whether the phone stayed in the app. Home shows lifetime time once there is some. Settings: "Time together".
 
-**Goated and own questions** (`goat`): `GOAT` is a hand-picked starter list of 16 base cards standing in for real votes. A goated card gets a gold border, glow and a "★ Goated · an all-time favourite" badge in Browse and sittings, and a star in Loved. "Write your own question" (Home and Settings) opens a screen to add, list and remove the user's own questions (`customQuestions`); they join the deck of every mode Home leads to, and Surprise us, with a "Yours" mark (not 15 questions; own Spicy ones are couple-only, so they appear only for "Together"). "Suggest for everyone" shares the question as text; once `COMMUNITY_API` is set it sends the question to the backend instead.
+**Goated and own questions** (`goat`): `GOAT` is a hand-picked starter list of 16 base cards standing in for real votes. A goated card gets a gold border, glow and a "★ Goated · an all-time favourite" badge in Browse and sittings, and a star in Loved. "Write your own question" (Home and Settings) opens a screen to add, list and remove the user's own questions (`customQuestions`); they join the deck of every mode Home leads to, and Quick start, with a "Yours" mark (not 15 questions; own Spicy ones are couple-only, so they appear only for "Together"). "Suggest for everyone" shares the question as text; once `COMMUNITY_API` is set it sends the question to the backend instead.
 
 **Community** (`community`): the app's side of the backend, and switched off entirely while `COMMUNITY_API` (in the goat block) is empty. With an address set it does three things. (1) It sends the list of cards this phone loves, a few seconds after the list changes, on leaving the app and at launch: card ids and a random code made on the phone (`community.device`), never wording, and never the user's own or AI questions. Spicy cards are included, at the owner's request. Loves change in many places, so it compares the whole list with the one last sent (`community.sent`) and never relies on catching each change. (2) It fetches `/api/community` at most every six hours and keeps the answer in `dv_community`: cards loved on enough phones go into `GOAT_VOTES` and get the gold treatment with "loved N times" under the badge (a hand-picked card keeps "an all-time favourite"), and approved suggestions become `communityQuestions`, marked "From the community" and dealt in every mode their category and audience fit. A person's own question that was approved stays "Yours" on their phone, and loving it counts for the shared card. (3) It sends a suggestion. Settings: "Everyone's favourites" has the switch "Count our loves", on by default; switching it off removes the phone's loves from the count. The first time a love is counted a one-time toast says so.
 
@@ -165,7 +168,7 @@ Each feature keeps its styles, markup and script between `▼ name:` and `▲ na
 - Three base questions (`s3`, `sp36`, `w20`) contain `{after}` or `{last}`, filled in by `qText()`, with generic wording if years is blank. Always display base questions through `qText()`
 
 ### Screens
-1. **Home** (`homeScreen`) — the three questions, Begin or continue a sitting, Surprise us, 15 questions, Drive, write your own, Browse, Loved, Settings
+1. **Home** (`homeScreen`) — Quick start, the three questions, Begin or continue a sitting, 15 questions, Drive, write your own, Browse, Loved, Settings
 2. **Sitting** (`tonightScreen`) — the sitting, then its end screen
 3. **Browse** (`mainScreen`) — category filters, card stack, undo / skip / love / not for us. ← returns to Home
 4. **Loved** — sorted by score; tap a question to open its card, ✕ to remove it, ⇪ to share the list (share sheet, or copy to clipboard)

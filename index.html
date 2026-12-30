@@ -382,13 +382,13 @@ textarea.api-input{resize:vertical;min-height:84px;line-height:1.4;}
   <div class="div"></div>
   <div class="home-body">
     <div class="home-inner">
+      <button class="plain-btn home-wide" id="quickBtn" onclick="startSitting('surprise')">Quick start · 6 random questions</button>
       <div class="ask" id="askRow"></div>
       <div class="home-card">
         <div class="home-title" id="homeTitle">Six cards, light to deep</div>
         <p class="home-text" id="homeText">Whoever holds the phone reads each card aloud. The card says who answers first.</p>
         <button class="save-btn" id="beginBtn" onclick="beginTonight()">Begin</button>
         <button class="plain-btn" id="freshBtn" onclick="startTonight()" hidden>Deal a new evening</button>
-        <button class="link-btn" id="surpriseBtn" onclick="startSitting('surprise')">Surprise us · six at random</button>
       </div>
       <button class="plain-btn home-wide" id="know15Btn" onclick="startSitting('know15')" hidden>15 questions to really get to know someone</button>
 
@@ -1456,8 +1456,8 @@ const EXTRA_Q = [
 {id:'gr16',cat:'surface',set:'group',depth:1,aud:'a',q:"Newest person here, ask anything about how this lot know each other. Everyone adds one detail."},
 {id:'gr17',cat:'faves',set:'group',depth:1,aud:'a',q:"Go round: recommend the person next to you one thing, and say why it suits them."},
 {id:'gr18',cat:'hypo',set:'group',depth:2,aud:'a',q:"Settle the next thing this lot should do, cosy or daft, and who's picking the date."},
-// DATING, ON A SPICY NIGHT: flirting and attraction, nothing about sex or the past.
-// Dealt only when two people who are dating choose Spicy (see moodSets).
+// DATING OR NOT SURE YET, ON A SPICY NIGHT: flirting and attraction, nothing about sex or the past.
+// Dealt only when two people who are dating, or have not decided, choose Spicy (see moodSets).
 {id:'fl1',cat:'spicy',set:'flirt',depth:1,aud:'a',open:true,q:"What's a small thing a person can do that you find far more attractive than it has any right to be?"},
 {id:'fl2',cat:'spicy',set:'flirt',depth:1,aud:'a',open:true,q:"What nearly made the cut when you were deciding what to wear for this?"},
 {id:'fl3',cat:'spicy',set:'flirt',depth:1,aud:'a',open:true,q:"What's your idea of a romantic evening that costs almost nothing?"},
@@ -1691,6 +1691,7 @@ function lovedQuestions() {
 // random: depths and order are drawn at random, for the quick start
 // chip:   the wording of this mode's answer on Home, where it differs from the label
 // moodSets: { mood: [sets] }, extra-card sets dealt only on that kind of night
+// moodText: { mood: text }, the line on Home on that kind of night, where `text` would not be true
 // strangers: true if the people have just met, so cards in NEEDS_HISTORY are left out
 // The turn line speaks to whoever holds the phone and reads the card: "you" is the reader.
 const MODES = {
@@ -1704,7 +1705,7 @@ const MODES = {
   date: {
     label: 'Dating', eyebrow: 'A date', title: '{n} cards that warm up slowly',
     text: 'Pass the phone back and forth. Whoever holds it reads the card aloud, and the card says who answers first.',
-    arc: [1, 1, 1, 2, 2, 2, 3, 3], more: [2, 2, 3], couple: false, sets: ['date'], prefer: 'date', noCats: ['spicy'], again: false,
+    arc: [1, 1, 2, 2, 3, 3], more: [2, 2, 3], couple: false, sets: ['date'], prefer: 'date', noCats: ['spicy'], again: false,
     moodSets: { spicy: ['flirt'] },
     turn: i => i % 2 === 0 ? 'They answer first' : 'You answer first',
     pass: 'either of you can pass · no reason needed', endLead: 'That’s the set.', fresh: 'Deal a new set'
@@ -1717,9 +1718,9 @@ const MODES = {
     pass: 'either of you can pass · no reason needed', endLead: 'That’s the set.', fresh: 'Deal a new set'
   },
   group: {
-    label: 'A few of us', chip: 'Old friends', eyebrow: 'The table', title: '{n} cards for the whole table',
+    label: '3+', chip: 'Old friends', eyebrow: 'The table', title: '{n} cards for the whole table',
     text: 'Whoever holds the phone reads each card aloud. The card says who starts, then everyone gets a turn.',
-    arc: [1, 1, 1, 2, 2, 2, 3, 3], more: [2, 2, 3], couple: false, sets: ['group', 'social'], prefer: ['group', 'social'], noCats: ['spicy'], again: false,
+    arc: [1, 1, 2, 2, 3, 3], more: [2, 2, 3], couple: false, sets: ['group', 'social'], prefer: ['group', 'social'], noCats: ['spicy'], again: false,
     turn: i => ['You start, then go left', 'The person on your right starts', 'Whoever has spoken least starts', 'You pick who starts'][i % 4],
     pass: 'anyone can pass · no reason needed', endLead: 'That’s the round.', fresh: 'Deal a new round'
   },
@@ -1727,7 +1728,7 @@ const MODES = {
   met: {
     label: 'Just met', eyebrow: 'The table', title: '{n} cards to break the ice',
     text: 'No card here needs you to know each other. Whoever holds the phone reads each card aloud, and the card says who starts.',
-    arc: [1, 1, 1, 1, 2, 2, 2, 3], more: [2, 2, 2], couple: false, sets: ['group', 'social'], prefer: ['group', 'social'], noCats: ['spicy'], again: false,
+    arc: [1, 1, 1, 2, 2, 3], more: [2, 2, 2], couple: false, sets: ['group', 'social'], prefer: ['group', 'social'], noCats: ['spicy'], again: false,
     strangers: true,
     turn: i => ['You start, then go left', 'The person on your right starts', 'Whoever has spoken least starts', 'You pick who starts'][i % 4],
     pass: 'anyone can pass · no reason needed', endLead: 'That’s the round.', fresh: 'Deal a new round'
@@ -1736,6 +1737,8 @@ const MODES = {
     label: 'Not sure yet', chip: 'Haven’t decided\u00A0:)', eyebrow: 'No labels', title: '{n} cards, nothing assumed',
     text: 'No card here assumes what you are to each other. Whoever holds the phone reads it aloud.',
     arc: [1, 1, 2, 2, 2, 3], more: [2, 2, 3], couple: false, sets: ['date'], prefer: 'date', noCats: ['spicy'], again: false,
+    moodSets: { spicy: ['flirt'] },
+    moodText: { spicy: 'These cards are flirty, so they do assume some interest. Whoever holds the phone reads it aloud.' },
     turn: i => i % 2 === 0 ? 'They answer first' : 'You answer first',
     pass: 'either of you can pass · no reason needed', endLead: 'That’s the set.', fresh: 'Deal a new set'
   },
@@ -1749,20 +1752,23 @@ const MODES = {
   // The quick start: nothing is asked, so every card has to suit whoever is here,
   // and the turn line cannot assume how many that is
   surprise: {
-    label: 'Surprise', eyebrow: 'Surprise', title: 'Six cards at random',
-    text: 'Six cards at random that suit anyone.',
+    label: 'Quick start', eyebrow: 'Quick start', title: 'Six random questions',
+    text: 'Six random questions that suit anyone.',
     arc: [1, 2, 3, 1, 2, 3], more: [1, 2, 3], random: true, couple: false, sets: ['social'], noCats: ['spicy'], again: false,
     turn: i => i % 2 === 0 ? 'You pick who answers first' : 'You answer first',
     pass: 'anyone can pass · no reason needed', endLead: 'That’s the six.', fresh: 'Deal a new set'
   }
 };
-// The modes Home's questions can lead to. 'know15' and 'surprise' have their own buttons.
+// The modes Home's questions can lead to. 'know15' and 'surprise' (the quick start) have their own buttons.
 const MODE_CHOICES = ['couple', 'date', 'friends', 'group', 'met', 'unsure'];
 // "Two of us" leads to one of these, by what the two are to each other
-const PAIR_MODES = ['couple', 'date', 'friends', 'unsure'];
-// "A few of us" leads to one of these, by how well they know each other
+const PAIR_MODES = ['friends', 'date', 'couple', 'unsure'];
+// "3+" leads to one of these, by how well they know each other
 const GROUP_MODES = ['group', 'met'];
-let mode = MODE_CHOICES.includes(getPref('mode')) ? getPref('mode') : 'couple';
+// With no answer saved: a new phone starts on the first answer, Friends. One that has
+// used the app and never answered dates from when it was only for couples, and stays one.
+const defaultMode = () => actedSet.size ? 'couple' : 'friends';
+let mode = MODE_CHOICES.includes(getPref('mode')) ? getPref('mode') : defaultMode();
 
 // "What kind of night?" changes the depths of a sitting, not which cards fit.
 // A mood with a `cat` also changes the cards: every card but the closing one comes
@@ -1771,8 +1777,8 @@ let mode = MODE_CHOICES.includes(getPref('mode')) ? getPref('mode') : 'couple';
 // The order here is the order of the answers on Home.
 const MOODS = {
   light: { label: 'Keep it light', title: n => `${n} cards, kept light` },
-  deep: { label: 'Deep', title: n => `${n} cards, straight to the deep end` },
   mix: { label: 'Bit of both' },
+  deep: { label: 'Deep', title: n => `${n} cards, straight to the deep end` },
   spicy: { label: 'Spicy', cat: 'spicy', title: n => `${n} cards, mostly spicy` }
 };
 const moodOf = id => Object.hasOwn(MOODS, id) ? id : 'mix';
@@ -2822,7 +2828,7 @@ function comeBackLine(k) {
 let askHadPair = null; // which second question was showing at the last draw
 function renderAsk() {
   const pair = PAIR_MODES.includes(mode);
-  const lastPair = PAIR_MODES.includes(getPref('mode.pair')) ? getPref('mode.pair') : 'couple';
+  const lastPair = PAIR_MODES.includes(getPref('mode.pair')) ? getPref('mode.pair') : defaultMode();
   const lastGroup = GROUP_MODES.includes(getPref('mode.group')) ? getPref('mode.group') : 'group';
   const mood = moodNow();
   const answer = id => [MODES[id].chip || MODES[id].label, id === mode, () => setMode(id)];
@@ -2849,8 +2855,8 @@ function renderAsk() {
     group.append(label, chips);
     return group;
   };
-  const who = ask(0, 'Who’s here?', [['Two of us', pair, () => setMode(lastPair)], ['A few of us', !pair, () => setMode(lastGroup)]]);
-  const what = pair ? ask(1, 'What are you two?', PAIR_MODES.map(answer))
+  const who = ask(0, 'Who are you with?', [['Two of us', pair, () => setMode(lastPair)], ['3+', !pair, () => setMode(lastGroup)]]);
+  const what = pair ? ask(1, 'How do you know each other?', PAIR_MODES.map(answer))
     : ask(1, 'How well do you know each other?', GROUP_MODES.map(answer));
   what.classList.add('ask-sub');
   what.classList.toggle('in', askHadPair !== null && askHadPair !== pair);
@@ -2873,7 +2879,7 @@ function renderHome() {
   // A closer, when there is one for this mode, is one more card
   const n = NUMBER_WORDS[m.arc.length + (closersFor(mode).length ? 1 : 0)];
   document.getElementById('homeTitle').textContent = mood.title ? mood.title(n) : m.title.replace('{n}', n);
-  document.getElementById('homeText').textContent = m.text;
+  document.getElementById('homeText').textContent = (m.moodText || {})[moodNow()] || m.text;
   // A sitting in progress may have been dealt for someone else; say which it is
   const other = c && c.mode !== mode ? `${modeOf(c.mode).label} · ` : '';
   document.getElementById('beginBtn').textContent = c ? `Continue · ${other}card ${c.i + 1} of ${c.ids.length}` : 'Begin';
@@ -3546,7 +3552,7 @@ async function importData(file) {
   cardLog = cleanLog(d.log);
   sittingLog = cleanSittings(d.sittings);
   prefs = isObject(d.prefs) ? d.prefs : {};
-  mode = MODE_CHOICES.includes(getPref('mode')) ? getPref('mode') : 'couple';
+  mode = MODE_CHOICES.includes(getPref('mode')) ? getPref('mode') : defaultMode();
   renderModeFilters();
   const settingsSaved = [saveSetting('dv_years', yearsTogether), saveSetting('dv_about', aboutUs), saveTonight(), saveLog(), saveSittings(),
     store('dv_prefs', JSON.stringify(prefs))].every(Boolean);
