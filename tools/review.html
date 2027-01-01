@@ -154,6 +154,9 @@ button.chip.changed { border-color: var(--amend); color: var(--amend); }
 .act[data-act="keep"][aria-pressed="true"] { background: var(--keep); border-color: var(--keep); color: var(--panel); }
 .act[data-act="kick"][aria-pressed="true"] { background: var(--kick); border-color: var(--kick); color: var(--panel); }
 .act[data-act="note"][aria-pressed="true"] { background: var(--amend); border-color: var(--amend); color: var(--panel); }
+.group { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin: 22px 0 0; font-family: var(--display); font-weight: 600; font-size: 1.55rem; line-height: 1.15; }
+.group:first-child { margin-top: 4px; }
+.group small { font-family: var(--body); font-weight: 400; font-size: .87rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .empty { padding: 40px 0; color: var(--muted); display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
 
 /* Copy fallback */
@@ -190,9 +193,9 @@ button.chip.changed { border-color: var(--amend); color: var(--amend); }
         <div class="legend" id="progressLegend"></div>
       </section>
       <section class="panel" aria-label="The deck after your kicks">
-        <h2>The deck after your kicks</h2>
+        <h2 id="balanceTitle">The deck after your kicks</h2>
         <table class="balance" id="balance"></table>
-        <p class="fine">Counts use your depth and audience corrections. The fixed 15 questions are left out.</p>
+        <p class="fine">Counts follow the filters below, and your depth and audience corrections. The fixed 15 questions are left out.</p>
       </section>
     </div>
   </header>
@@ -744,30 +747,30 @@ button.chip.changed { border-color: var(--amend); color: var(--amend); }
 {"id":"gr16","cat":"surface","set":"group","depth":1,"aud":"a","q":"Newest person here, ask anything about how this lot know each other. Everyone adds one detail.","open":[],"goat":false,"modes":["group"]},
 {"id":"gr17","cat":"faves","set":"group","depth":1,"aud":"a","q":"Go round: recommend the person next to you one thing, and say why it suits them.","open":[],"goat":false,"modes":["group"]},
 {"id":"gr18","cat":"hypo","set":"group","depth":2,"aud":"a","q":"Settle the next thing this lot should do, cosy or daft, and who's picking the date.","open":[],"goat":false,"modes":["group"]},
-{"id":"fl1","cat":"spicy","set":"flirt","depth":1,"aud":"a","q":"What's a small thing a person can do that you find far more attractive than it has any right to be?","open":["date"],"goat":false,"modes":["date"]},
-{"id":"fl2","cat":"spicy","set":"flirt","depth":1,"aud":"a","q":"What nearly made the cut when you were deciding what to wear for this?","open":["date"],"goat":false,"modes":["date"]},
-{"id":"fl3","cat":"spicy","set":"flirt","depth":1,"aud":"a","q":"What's your idea of a romantic evening that costs almost nothing?","open":["date"],"goat":false,"modes":["date"]},
-{"id":"fl4","cat":"spicy","set":"flirt","depth":1,"aud":"a","q":"Guess what I noticed about you first. Then I'll tell you.","open":[],"goat":false,"modes":["date"]},
-{"id":"fl5","cat":"spicy","set":"flirt","depth":1,"aud":"a","q":"What song would you put on to set a mood, and what mood is it?","open":[],"goat":false,"modes":["date"]},
-{"id":"fl6","cat":"spicy","set":"flirt","depth":1,"aud":"a","q":"Would you rather be flirted with by someone very smooth, or someone endearingly bad at it?","open":[],"goat":false,"modes":["date"]},
-{"id":"fl7","cat":"spicy","set":"flirt","depth":1,"aud":"a","q":"What's a compliment you were once given that you still think about?","open":[],"goat":false,"modes":["date"]},
-{"id":"fl8","cat":"spicy","set":"flirt","depth":1,"aud":"a","q":"What can a date do that wins you over almost at once?","open":[],"goat":false,"modes":["date"]},
-{"id":"fl9","cat":"spicy","set":"flirt","depth":1,"aud":"a","q":"On three, both say whether you're a hand-holder. Then explain yourself.","open":[],"goat":false,"modes":["date"]},
-{"id":"fl10","cat":"spicy","set":"flirt","depth":2,"aud":"a","q":"What's a moment from our time so far that you've replayed since?","open":[],"goat":false,"modes":["date"]},
-{"id":"fl11","cat":"spicy","set":"flirt","depth":2,"aud":"a","q":"What do you find attractive now that you wouldn't have a few years ago?","open":[],"goat":false,"modes":["date"]},
-{"id":"fl12","cat":"spicy","set":"flirt","depth":2,"aud":"a","q":"What makes you feel wanted, as opposed to just liked?","open":[],"goat":false,"modes":["date"]},
-{"id":"fl13","cat":"spicy","set":"flirt","depth":2,"aud":"a","q":"How do you flirt when you really mean it, and how would I know?","open":[],"goat":false,"modes":["date"]},
-{"id":"fl14","cat":"spicy","set":"flirt","depth":2,"aud":"a","q":"What have I said or done that made you lean in?","open":[],"goat":false,"modes":["date"]},
-{"id":"fl15","cat":"spicy","set":"flirt","depth":2,"aud":"a","q":"What does a good kiss have that a forgettable one doesn't?","open":[],"goat":false,"modes":["date"]},
-{"id":"fl16","cat":"spicy","set":"flirt","depth":2,"aud":"a","q":"What kind of attention do you enjoy, and what kind makes you want to hide?","open":[],"goat":false,"modes":["date"]},
-{"id":"fl17","cat":"spicy","set":"flirt","depth":2,"aud":"a","q":"What romantic gesture works on you every time, even though you know better?","open":[],"goat":false,"modes":["date"]},
-{"id":"fl18","cat":"spicy","set":"flirt","depth":2,"aud":"a","q":"What do you get shy about when you like someone?","open":[],"goat":false,"modes":["date"]},
-{"id":"fl19","cat":"spicy","set":"flirt","depth":3,"aud":"a","q":"What have you wanted to say to me and haven't quite? Big or small.","open":[],"goat":false,"modes":["date"]},
-{"id":"fl20","cat":"spicy","set":"flirt","depth":3,"aud":"a","q":"What about me are you drawn to right now? Be specific; small is fine.","open":[],"goat":false,"modes":["date"]},
-{"id":"fl21","cat":"spicy","set":"flirt","depth":3,"aud":"a","q":"What would you like more of between us, if you were being brave about it?","open":[],"goat":false,"modes":["date"]},
-{"id":"fl22","cat":"spicy","set":"flirt","depth":3,"aud":"a","q":"What helps you feel safe enough to flirt properly with someone?","open":[],"goat":false,"modes":["date"]},
-{"id":"fl23","cat":"spicy","set":"flirt","depth":3,"aud":"a","q":"What part of yourself would you like someone to find attractive that not everyone notices?","open":[],"goat":false,"modes":["date"]},
-{"id":"fl24","cat":"spicy","set":"flirt","depth":3,"aud":"a","q":"What are you hoping I'm thinking right now?","open":[],"goat":false,"modes":["date"]},
+{"id":"fl1","cat":"spicy","set":"flirt","depth":1,"aud":"a","q":"What's a small thing a person can do that you find far more attractive than it has any right to be?","open":["date","unsure"],"goat":false,"modes":["date","unsure"]},
+{"id":"fl2","cat":"spicy","set":"flirt","depth":1,"aud":"a","q":"What nearly made the cut when you were deciding what to wear for this?","open":["date","unsure"],"goat":false,"modes":["date","unsure"]},
+{"id":"fl3","cat":"spicy","set":"flirt","depth":1,"aud":"a","q":"What's your idea of a romantic evening that costs almost nothing?","open":["date","unsure"],"goat":false,"modes":["date","unsure"]},
+{"id":"fl4","cat":"spicy","set":"flirt","depth":1,"aud":"a","q":"Guess what I noticed about you first. Then I'll tell you.","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fl5","cat":"spicy","set":"flirt","depth":1,"aud":"a","q":"What song would you put on to set a mood, and what mood is it?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fl6","cat":"spicy","set":"flirt","depth":1,"aud":"a","q":"Would you rather be flirted with by someone very smooth, or someone endearingly bad at it?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fl7","cat":"spicy","set":"flirt","depth":1,"aud":"a","q":"What's a compliment you were once given that you still think about?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fl8","cat":"spicy","set":"flirt","depth":1,"aud":"a","q":"What can a date do that wins you over almost at once?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fl9","cat":"spicy","set":"flirt","depth":1,"aud":"a","q":"On three, both say whether you're a hand-holder. Then explain yourself.","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fl10","cat":"spicy","set":"flirt","depth":2,"aud":"a","q":"What's a moment from our time so far that you've replayed since?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fl11","cat":"spicy","set":"flirt","depth":2,"aud":"a","q":"What do you find attractive now that you wouldn't have a few years ago?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fl12","cat":"spicy","set":"flirt","depth":2,"aud":"a","q":"What makes you feel wanted, as opposed to just liked?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fl13","cat":"spicy","set":"flirt","depth":2,"aud":"a","q":"How do you flirt when you really mean it, and how would I know?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fl14","cat":"spicy","set":"flirt","depth":2,"aud":"a","q":"What have I said or done that made you lean in?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fl15","cat":"spicy","set":"flirt","depth":2,"aud":"a","q":"What does a good kiss have that a forgettable one doesn't?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fl16","cat":"spicy","set":"flirt","depth":2,"aud":"a","q":"What kind of attention do you enjoy, and what kind makes you want to hide?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fl17","cat":"spicy","set":"flirt","depth":2,"aud":"a","q":"What romantic gesture works on you every time, even though you know better?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fl18","cat":"spicy","set":"flirt","depth":2,"aud":"a","q":"What do you get shy about when you like someone?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fl19","cat":"spicy","set":"flirt","depth":3,"aud":"a","q":"What have you wanted to say to me and haven't quite? Big or small.","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fl20","cat":"spicy","set":"flirt","depth":3,"aud":"a","q":"What about me are you drawn to right now? Be specific; small is fine.","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fl21","cat":"spicy","set":"flirt","depth":3,"aud":"a","q":"What would you like more of between us, if you were being brave about it?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fl22","cat":"spicy","set":"flirt","depth":3,"aud":"a","q":"What helps you feel safe enough to flirt properly with someone?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fl23","cat":"spicy","set":"flirt","depth":3,"aud":"a","q":"What part of yourself would you like someone to find attractive that not everyone notices?","open":[],"goat":false,"modes":["date","unsure"]},
+{"id":"fl24","cat":"spicy","set":"flirt","depth":3,"aud":"a","q":"What are you hoping I'm thinking right now?","open":[],"goat":false,"modes":["date","unsure"]},
 {"id":"k1","cat":"surface","set":"know15","depth":1,"aud":"a","q":"What have you done in the past week that you'd happily do again?","open":[],"goat":false,"modes":["know15"],"n":1},
 {"id":"k2","cat":"surface","set":"know15","depth":1,"aud":"a","q":"What were you like when you were ten?","open":[],"goat":false,"modes":["know15"],"n":2},
 {"id":"k3","cat":"faves","set":"know15","depth":1,"aud":"a","q":"What do you love that most people around you don't quite get?","open":[],"goat":false,"modes":["know15"],"n":3},
@@ -784,8 +787,8 @@ button.chip.changed { border-color: var(--amend); color: var(--amend); }
 {"id":"k14","cat":"deep","set":"know15","depth":3,"aud":"a","q":"What do you most need to hear at the moment, and why is it hard to believe?","open":[],"goat":false,"modes":["know15"],"n":14},
 {"id":"k15","cat":"surface","set":"know15","depth":3,"aud":"a","q":"What have you noticed about the person opposite during these questions that you want them to know?","open":[],"goat":false,"modes":["know15"],"n":15}
 ],
-"modes":{"couple":"Together","date":"Dating","friends":"Friends","group":"A few of us","met":"Just met","unsure":"Not sure yet","know15":"15 questions","surprise":"Surprise"},
-"cats":{"surface":"Surface","deep":"Deep","thought":"Thought","spicy":"Spicy","wild":"Wild","wyr":"Would You Rather","faves":"Faves","hypo":"Hypothetical"}}</script>
+"modes":{"couple":"Together","date":"Dating","friends":"Friends","group":"3+","met":"Just met","unsure":"Not sure yet","know15":"15 questions","surprise":"Quick start"},
+"cats":{"surface":"Surface","deep":"Personal","thought":"Thought","spicy":"Spicy","wild":"Wild","wyr":"Would You Rather","faves":"Faves","hypo":"Hypothetical"}}</script>
 
 <script>
 // ───────────── The deck ─────────────
@@ -811,7 +814,7 @@ const FLAGS = {
   d8: 'A private fear, marked for anyone, so it can come up on a first date.',
   t16: ROW_CALL, t21: ROW_CALL, t34: ROW_CALL,
   w18: 'Sits in Wild but reads as Spicy.',
-  w20: 'Sits in Wild but reads as Deep.',
+  w20: 'Sits in Wild but reads as Personal.',
   w17: 'Clunky wording.',
   k11: CLOSE_CALL, k12: CLOSE_CALL, k14: CLOSE_CALL, fd35: CLOSE_CALL, fd38: CLOSE_CALL
 };
@@ -1008,7 +1011,7 @@ function renderSync() {
 }
 
 // ───────────── View: filters and sort ─────────────
-const view = { q: '', status: 'all', depth: '', aud: '', cat: '', set: '', mode: '', look: '', sort: 'deck', seed: 1 };
+const view = { q: '', status: 'all', depth: '', aud: '', cat: '', set: '', mode: '', look: '', sort: 'who', seed: 1 };
 let cur = null;
 function loadView() {
   try { Object.assign(view, JSON.parse(localStorage.getItem(LS_VIEW) || '{}')); } catch (e) { /* defaults */ }
@@ -1020,24 +1023,40 @@ function saveView() {
 const flagged = c => !!(FLAGS[c.id] || pairMate[c.id]);
 const reworded = c => { const d = decisions[c.id]; return !!(d && d.q && d.q !== c.q); };
 
-function matches(c) {
-  if (view.q) {
+const LOOKS = { flag: flagged, alike: c => !!(sim[c.id] || pairMate[c.id]), reworded };
+// What choosing a value in each menu asks of a card
+const PICKS = {
+  depth: (c, v) => depthNow(c) === Number(v),
+  aud: (c, v) => audNow(c) === v,
+  cat: (c, v) => c.cat === v,
+  set: (c, v) => c.set === v,
+  mode: (c, v) => c.modes.includes(v),
+  look: (c, v) => !LOOKS[v] || LOOKS[v](c)
+};
+// `skip` leaves one filter out, to count what each of its own choices would show
+function matches(c, skip) {
+  if (skip !== 'q' && view.q) {
     const needle = view.q.toLowerCase();
     if (!c.q.toLowerCase().includes(needle) && c.id.toLowerCase() !== needle) return false;
   }
-  const st = stateOf(c.id);
-  if (view.status === 'todo' && st) return false;
-  if (['keep', 'amend', 'kick'].includes(view.status) && st !== view.status) return false;
-  if (view.depth && depthNow(c) !== Number(view.depth)) return false;
-  if (view.aud && audNow(c) !== view.aud) return false;
-  if (view.cat && c.cat !== view.cat) return false;
-  if (view.set && c.set !== view.set) return false;
-  if (view.mode && !c.modes.includes(view.mode)) return false;
-  if (view.look === 'flag' && !flagged(c)) return false;
-  if (view.look === 'alike' && !sim[c.id] && !pairMate[c.id]) return false;
-  if (view.look === 'reworded' && !reworded(c)) return false;
-  return true;
+  if (skip !== 'status') {
+    const st = stateOf(c.id);
+    if (view.status === 'todo' && st) return false;
+    if (['keep', 'amend', 'kick'].includes(view.status) && st !== view.status) return false;
+  }
+  return Object.keys(PICKS).every(key => key === skip || !view[key] || PICKS[key](c, view[key]));
 }
+const filtered = () => !!(view.q || view.status !== 'all' || Object.keys(PICKS).some(key => view[key]));
+
+// Who sees a card, for "Sort: by who sees them". The sets written for one kind of
+// table come first, as the cards least looked at, then the base deck.
+const WHO = [
+  ...['date', 'flirt', 'social', 'group', 'know15'].map(set => ({ name: SETS[set], test: c => c.set === set })),
+  { name: 'Base deck, for anyone', test: c => c.set === 'base' && audNow(c) === 'a' },
+  { name: 'Base deck, couples only', test: c => c.set === 'base' && audNow(c) === 'c' },
+  { name: 'Other cards', test: () => true }
+];
+const whoOf = c => WHO.findIndex(g => g.test(c));
 
 function shuffledRank(seed) {
   let s = seed >>> 0;
@@ -1051,6 +1070,7 @@ function shuffledRank(seed) {
 function sorted(list) {
   const by = (...keys) => (a, b) => { for (const k of keys) { const x = k(a), y = k(b); if (x < y) return -1; if (x > y) return 1; } return 0; };
   const deck = c => c.i;
+  if (view.sort === 'who') return list.sort(by(whoOf, deck));
   if (view.sort === 'shuffle') { const rank = shuffledRank(view.seed); return list.sort(by(c => rank[c.i])); }
   if (view.sort === 'light') return list.sort(by(depthNow, deck));
   if (view.sort === 'deep') return list.sort(by(c => -depthNow(c), deck));
@@ -1145,9 +1165,11 @@ function patchRow(id) {
 }
 
 let shownIds = [];
+let groupOf = {};   // id -> its group in WHO, as the list was drawn
 function renderList() {
-  const list = sorted(CARDS.filter(matches));
+  const list = sorted(CARDS.filter(c => matches(c)));
   shownIds = list.map(c => c.id);
+  groupOf = {};
   const box = document.getElementById('list');
   if (!list.length) {
     box.replaceChildren(h('div', { class: 'empty' },
@@ -1155,10 +1177,44 @@ function renderList() {
       h('button', { class: 'btn', type: 'button', id: 'clearFilters', text: 'Clear the filters' })));
   } else {
     if (!shownIds.includes(cur)) cur = null;
-    box.replaceChildren(...list.map(makeRow));
+    const nodes = [];
+    let last = -1;
+    list.forEach(c => {
+      if (view.sort === 'who') {
+        const g = whoOf(c);
+        if (g !== last) nodes.push(h('h2', { class: 'group', 'data-group': String(g) }, WHO[g].name, h('small')));
+        groupOf[c.id] = last = g;
+      }
+      nodes.push(makeRow(c));
+    });
+    box.replaceChildren(...nodes);
   }
   document.getElementById('showing').textContent = `Showing ${list.length} of ${CARDS.length}`;
   document.getElementById('reshuffleBtn').hidden = view.sort !== 'shuffle';
+}
+
+// Under each heading: who is dealt these cards, how many are shown and how many are left to review
+function renderGroups() {
+  document.querySelectorAll('#list .group').forEach(head => {
+    const cards = shownIds.filter(id => groupOf[id] === Number(head.dataset.group)).map(id => byId.get(id));
+    const seen = Object.keys(DATA.modes).filter(m => cards.some(c => !decisionOf(c.id).aud && c.modes.includes(m)));
+    const todo = cards.filter(c => !stateOf(c.id)).length;
+    head.querySelector('small').textContent = [
+      seen.length ? 'Seen by: ' + seen.map(m => DATA.modes[m]).join(', ') : '',
+      cards.length === 1 ? '1 card' : cards.length + ' cards',
+      todo ? todo + ' to review' : 'all reviewed'
+    ].filter(Boolean).join(' · ');
+  });
+}
+// The number beside each choice in a menu is what choosing it would show, with the other filters as they are
+function renderCounts() {
+  Object.entries(FIELDS).forEach(([id, key]) => {
+    if (!PICKS[key]) return;
+    const pool = CARDS.filter(c => matches(c, key));
+    document.getElementById(id).querySelectorAll('option').forEach(o => {
+      if (o.value) o.textContent = `${o.dataset.label} (${pool.filter(c => PICKS[key](c, o.value)).length})`;
+    });
+  });
 }
 
 function renderSummary() {
@@ -1174,15 +1230,20 @@ function renderSummary() {
   document.getElementById('progressLegend').replaceChildren(...Object.keys(names).map(k =>
     h('span', { class: k }, h('i'), `${names[k]} ${all[k]}`)));
 
-  // What would be left, by depth and audience
+  // What would be left of the cards the filters show, by depth and audience
   const left = { a: [0, 0, 0], c: [0, 0, 0] };
-  CARDS.forEach(c => { if (c.set === 'know15' || stateOf(c.id) === 'kick') return; left[audNow(c)][depthNow(c) - 1]++; });
+  CARDS.forEach(c => { if (c.set === 'know15' || stateOf(c.id) === 'kick' || !matches(c)) return; left[audNow(c)][depthNow(c) - 1]++; });
+  document.getElementById('balanceTitle').textContent = filtered() ? 'The cards shown, after your kicks' : 'The deck after your kicks';
   const line = (label, arr) => h('tr', null, h('td', { text: label }), ...arr.map(v => h('td', { text: String(v) })), h('td', { text: String(arr.reduce((a, b) => a + b, 0)) }));
   document.getElementById('balance').replaceChildren(
     h('tr', null, h('th'), h('th', { text: 'Light' }), h('th', { text: 'Middle' }), h('th', { text: 'Deep' }), h('th', { text: 'All' })),
     line('Anyone', left.a), line('Couples only', left.c));
 
-  const counts = { all: total, todo, keep: n.keep, amend: n.amend, kick: n.kick };
+  // The decision buttons count within the other filters
+  const counts = { all: 0, todo: 0, keep: 0, amend: 0, kick: 0 };
+  CARDS.forEach(c => { if (!matches(c, 'status')) return; counts.all++; counts[stateOf(c.id) || 'todo']++; });
+  renderCounts();
+  renderGroups();
   document.querySelectorAll('#statusSeg button').forEach(b => {
     b.setAttribute('aria-pressed', String(b.dataset.status === view.status));
     b.querySelector('small').textContent = counts[b.dataset.status];
@@ -1194,24 +1255,23 @@ function buildControls() {
   [['all', 'All'], ['todo', 'To review'], ['keep', 'Keep'], ['amend', 'Amend'], ['kick', 'Kick']].forEach(([id, label]) => {
     seg.append(h('button', { type: 'button', 'data-status': id, 'aria-pressed': 'false' }, label, h('small')));
   });
-  const count = test => CARDS.filter(test).length;
   const fill = (id, first, options) => {
     const sel = document.getElementById(id);
-    sel.replaceChildren(h('option', { value: '', text: first }), ...options.map(([value, label]) => h('option', { value, text: label })));
+    sel.replaceChildren(h('option', { value: '', text: first }), ...options.map(([value, label]) => h('option', { value, 'data-label': label, text: label })));
   };
-  fill('f-depth', 'Any depth', [1, 2, 3].map(d => [String(d), `${DEPTH[d]} (${count(c => c.depth === d)})`]));
-  fill('f-aud', 'Any audience', ['a', 'c'].map(a => [a, `${AUD[a]} (${count(c => c.aud === a)})`]));
-  fill('f-cat', 'Any category', Object.entries(DATA.cats).map(([id, label]) => [id, `${label} (${count(c => c.cat === id)})`]));
-  fill('f-set', 'Written for: any', Object.keys(SETS).map(s => [s, `${SETS[s]} (${count(c => c.set === s)})`]));
-  fill('f-mode', 'Shows up for: any', Object.entries(DATA.modes).map(([id, label]) => [id, `${label} (${count(c => c.modes.includes(id))})`]));
+  fill('f-depth', 'Any depth', [1, 2, 3].map(d => [String(d), DEPTH[d]]));
+  fill('f-aud', 'Any audience', ['a', 'c'].map(a => [a, AUD[a]]));
+  fill('f-cat', 'Any category', Object.entries(DATA.cats));
+  fill('f-set', 'Written for: any', Object.entries(SETS));
+  fill('f-mode', 'Shows up for: any', Object.entries(DATA.modes));
   fill('f-look', 'Second look: off', [
-    ['flag', `Flagged in the notes (${count(flagged)})`],
-    ['alike', `Share wording (${count(c => sim[c.id] || pairMate[c.id])})`],
+    ['flag', 'Flagged in the notes'],
+    ['alike', 'Share wording'],
     ['reworded', 'Reworded since review']
   ]);
   const sort = document.getElementById('f-sort');
   sort.replaceChildren(...[
-    ['deck', 'Sort: deck order'], ['shuffle', 'Sort: shuffled'], ['todo', 'Sort: to review first'], ['recent', 'Sort: latest reviewed first'],
+    ['who', 'Sort: by who sees them'], ['deck', 'Sort: deck order'], ['shuffle', 'Sort: shuffled'], ['todo', 'Sort: to review first'], ['recent', 'Sort: latest reviewed first'],
     ['light', 'Sort: light first'], ['deep', 'Sort: deep first'], ['cat', 'Sort: by category'],
     ['alike', 'Sort: shared wording together'], ['short', 'Sort: shortest first'], ['long', 'Sort: longest first']
   ].map(([value, label]) => h('option', { value, text: label })));
@@ -1374,6 +1434,8 @@ function start(carried) {
     pending.add(id);
   });
   if (kept.view) Object.assign(view, kept.view);
+  // Once: open on "by who sees them", even where an older sort was saved
+  if (!view.whoSort) { view.sort = 'who'; view.whoSort = 1; }
   buildControls();
   wire();
   renderList();

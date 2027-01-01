@@ -490,7 +490,7 @@ textarea.api-input{resize:vertical;min-height:84px;line-height:1.4;}
   <div class="filters" id="filters">
     <button class="f-btn on" data-c="all" aria-pressed="true">All</button>
     <button class="f-btn" data-c="surface" aria-pressed="false">Surface</button>
-    <button class="f-btn" data-c="deep" aria-pressed="false">Deep</button>
+    <button class="f-btn" data-c="deep" aria-pressed="false">Personal</button>
     <button class="f-btn" data-c="thought" aria-pressed="false">Thought</button>
     <button class="f-btn" data-c="spicy" aria-pressed="false">Spicy</button>
     <button class="f-btn" data-c="wild" aria-pressed="false">Wild</button>
@@ -918,7 +918,7 @@ const BASE_Q = [
 {id:'s86',cat:'surface',q:"What have you started doing differently lately? Listener: find out what tipped it."},
 {id:'s87',cat:'surface',q:"What have you been enjoying that I might have missed? Listener: ask when it started."},
 
-// DEEP
+// PERSONAL (the id stays 'deep': saved questions carry it)
 {id:'d1',cat:'deep',q:"What's something about yourself you're still genuinely figuring out?"},
 {id:'d2',cat:'deep',q:"Is there a version of the life we didn't choose that you still quietly mourn?"},
 {id:'d3',cat:'deep',q:"When do you feel most like yourself lately?"},
@@ -1261,7 +1261,7 @@ const CARD_TAGS = {
   s61: '1a', s62: '1a', s63: '2a', s64: '2a', s65: '1a', s66: '1c', s67: '2c', s68: '2c', s69: '2c', s70: '1c',
   s71: '2c', s72: '1c', s73: '2a', s74: '1a', s75: '1a', s76: '1c', s77: '1c', s78: '2c', s79: '1c', s80: '2c',
   s81: '2c', s82: '2c', s83: '2c', s84: '2c', s85: '1c', s86: '2a', s87: '2c',
-  // Deep
+  // Personal
   d1: '2a', d2: '3c', d3: '2a', d4: '3c', d5: '2a', d6: '2c', d7: '2a', d8: '3a', d9: '3a', d10: '2c',
   d11: '2a', d12: '3c', d13: '2a', d14: '3a', d15: '3c', d16: '3c', d17: '3a', d18: '3c', d19: '2a', d20: '3c',
   d21: '3a', d22: '2a', d23: '3c', d24: '3a', d25: '2a', d26: '3c', d27: '2a', d28: '3a', d29: '2c', d30: '3c',
@@ -2086,7 +2086,7 @@ function aiPrompt(who) {
     ].filter(Boolean).join('\n'),
     [
       'For each question give:',
-      `- cat: surface, deep, thought, ${couple ? 'spicy, ' : ''}wild, wyr (would you rather), faves (favourites) or hypo (hypotheticals)`,
+      `- cat: surface, deep (personal: feelings, fears, what matters to someone), thought, ${couple ? 'spicy, ' : ''}wild, wyr (would you rather), faves (favourites) or hypo (hypotheticals)`,
       '- depth: 1 light, 2 middle, 3 deep',
       couple
         ? '- aud: "a" if it would suit any people at all, "c" if only a couple: it says "us", "our" or "we" about a shared life, is about attraction, or draws on anything said above about this couple'
@@ -2283,7 +2283,7 @@ function validateAIQuestions(parsed, who = 'couple') {
 // ─────────────────────────────────────────────
 // CARD DISPLAY
 // ─────────────────────────────────────────────
-const CAT_LABELS = { surface:'Surface', deep:'Deep', thought:'Thought', spicy:'Spicy', wild:'Wild', wyr:'Would You Rather', faves:'Faves', hypo:'Hypothetical' };
+const CAT_LABELS = { surface:'Surface', deep:'Personal', thought:'Thought', spicy:'Spicy', wild:'Wild', wyr:'Would You Rather', faves:'Faves', hypo:'Hypothetical' };
 
 const catLabel = cat => Object.hasOwn(CAT_LABELS, cat) ? CAT_LABELS[cat] : cat;
 

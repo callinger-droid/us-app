@@ -37,7 +37,7 @@ A conversation card app (PWA). It began as a couples app and now deals for whoev
 | Category | ID | Count | Colour | Description |
 |---|---|---|---|---|
 | Surface | `surface` | 87 | `#7aaa7a` | Light, fun, easy openers |
-| Deep | `deep` | 80 | `#c87a6a` | Emotional, vulnerable, introspective |
+| Personal | `deep` | 80 | `#c87a6a` | Emotional, vulnerable, introspective |
 | Thought | `thought` | 60 | `#7a8ec8` | Philosophy, politics, big ideas |
 | Spicy | `spicy` | 40 | `#d06080` | Intimacy, attraction, relationship edges |
 | Wild | `wild` | 25 | `#a870c8` | Chaotic, absurd, no-rules |
