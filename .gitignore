@@ -1,3 +1,7 @@
 .DS_Store
 # The backend's local database, made when it is run on this computer
 backend/data/
+# The iPhone app: the Apple team, and what Xcode makes on this computer
+ios/Signing.xcconfig
+ios/build/
+xcuserdata/

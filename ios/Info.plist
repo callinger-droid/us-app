@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Drive: lets the question keep being read aloud, and the car's next and
+	     previous buttons keep working, while the phone is locked -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
+	<!-- The app uses only the ordinary https built into iOS, which answers
+	     Apple's export question for every upload -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<!-- A plain dark screen while the app opens, the colour of the page -->
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchBackground</string>
+	</dict>
+</dict>
+</plist>

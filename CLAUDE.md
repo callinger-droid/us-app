@@ -6,6 +6,7 @@ A conversation card PWA, begun for couples and now also for first dates, friends
 ## Key files
 - `index.html` — the entire app (~4600 lines: HTML + CSS + JS)
 - `manifest.json` + `sw.js` — PWA support
+- `ios/` — the iPhone app for TestFlight and the App Store: a small Xcode project that shows `index.html` in a full-screen web view. `ios/README.md` says how to build and upload it
 - `backend/` — the optional server (one Node file, no npm packages) and its admin page; `backend/README.md` says where it is hosted and how to deploy it
 - `docs/PROJECT_STATE.md` — full architecture, hosting instructions, known issues
 - `docs/SESSION_KICKOFF.md` — quick context for new sessions
@@ -14,6 +15,9 @@ A conversation card PWA, begun for couples and now also for first dates, friends
 ## Rules
 - Keep it as a single `index.html` — do not split into separate files
 - No build tools, no npm, no frameworks. The backend follows the same rule: one file, nothing to install
+- `ios/` is the one exception, agreed with the owner on 1 January 2027: Xcode builds it. It stays a shell. App behaviour goes in `index.html`, never in Swift, and the shell takes `index.html` as it is
+- The Apple Team ID stays out of the repository, in `ios/Signing.xcconfig` (ignored by Git). Never choose a team on Xcode's Signing screen: that writes it into the project file
+- Never change the page's address in the iPhone app (`us-app://local/`): saved data is stored against it
 - Never write the backend's admin key or any other secret into the repository
 - Terminal instructions must be copy-paste friendly — the people who run them are not developers
 - This repository is public: keep names and personal details out of the code, notes and commit messages

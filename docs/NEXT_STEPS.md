@@ -102,6 +102,15 @@ These cannot be done from a coding session. Give the owner short, copy-paste-fre
 
 The updated deploy workflow (`checkout@v7`, `configure-pages@v6`, `upload-pages-artifact@v5`, `deploy-pages@v5`, a manual "Run workflow" button, the artifact named per attempt) ran cleanly on its first push. The one-off failure seen before it ("No artifacts named github-pages were found") has no known cause; re-running a failed deploy should now be safe.
 
+### 3b. The iPhone app: first TestFlight build
+`ios/` was added on 1 January 2027 and has run only in the simulator. The owner's steps are in `ios/README.md`: make `ios/Signing.xcconfig`, archive in Xcode, upload as TestFlight Internal Only, add themselves as an internal tester.
+
+- **First upload.** Watch for Xcode refusing the identifier `com.uscards.app` (someone else may hold it). It must be settled before the first upload, because it cannot change after. The agreed fallback is `com.uscards.ios`.
+- **On the phone, check first** what the simulator could not show: the share sheet (Export backup, Share on Loved, Add to calendar), Import backup's file picker, sounds with the silent switch both ways, Read aloud in Drive, and Drive's lock-screen controls with the phone locked. Then everything in item 5, which applies to this app as much as to the Home Screen one.
+- **Known fault.** The calendar entry made at the end of a sitting carries the page's address as its link, and in the iPhone app that is `us-app://local/index.html`. Fix in `calendarFile`: use the website's address when the page is not on http(s). Ask the owner whether the entry should link to the website at all.
+- **Decide with the owner before the App Store:** the public name ("Us" alone will be taken); that an individual membership shows the owner's legal name as the seller; a privacy policy page and the privacy answers (loved card ids and a random device code go to the backend); the age rating, given the Spicy cards; how suggestions are moderated and reported, which Apple asks of apps with content from users; whether to bundle the two fonts so the app never opens in plain ones; and the reason given for background audio. A CarPlay screen needs Apple's permission, requested by form, and may be refused.
+- **Friends as testers** need an upload of the "App Store Connect" kind, not "TestFlight Internal Only", and Apple's beta review, with a description and a contact email that testers see.
+
 ### 4. Try AI generation with a real key
 The request in `generateAIQuestions` has never been run against the real API. It matches Anthropic's reference, and the browser preflight accepts its headers, but nothing more is proven. On 30 December 2026 its prompt (`aiPrompt`), schema (`depth` and `aud` on each question) and checks changed so that it writes for whoever is here; the rest of the request was left alone. That was tested with a stubbed reply only.
 

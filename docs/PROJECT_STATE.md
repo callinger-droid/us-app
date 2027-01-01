@@ -13,6 +13,7 @@ A conversation card app (PWA). It began as a couples app and now deals for whoev
 - All of a phone's state in `localStorage`
 - An optional backend (`backend/`: one Node file with SQLite, no packages) counts loved cards and collects suggested questions. It is hosted on Railway (30 December 2026), and `COMMUNITY_API` in `index.html` holds its address; emptied, the app sends nothing anywhere. See `backend/README.md`
 - Hosted on GitHub Pages, deployed by GitHub Actions on push to `main`
+- An iPhone app (`ios/`, 1 January 2027): a Swift shell of about 150 lines that shows `index.html` in a web view. Xcode builds it; it is the only part of the project with a build step. See "iPhone app" under Hosting
 
 ## File Structure
 
@@ -24,6 +25,7 @@ A conversation card app (PWA). It began as a couples app and now deals for whoev
 ├── icon.svg                    ← vector app icon (gold "Us" on dark)
 ├── icon-192.png, icon-512.png  ← PWA icons
 ├── .github/workflows/pages.yml ← deploys the app files (not the notes) to GitHub Pages
+├── ios/                        ← the iPhone app: Us.xcodeproj, two Swift files, the app icon, README.md (not on the live site)
 ├── backend/                    ← the optional server: server.js, admin.html, deck.json, README.md (not on the live site)
 ├── tools/                      ← the deck review page and review-refresh.js, which also rebuilds backend/deck.json
 ├── CLAUDE.md                   ← rules for AI coding sessions
@@ -276,10 +278,22 @@ The local address is for testing only: on a phone it doesn't work offline, and i
 - iOS (Safari): **Share button** (square with up arrow) > **Add to Home Screen** > **Add**
 - Android (Chrome): three-dot menu > **Add to Home Screen**
 
+### iPhone app (`ios/`, for TestFlight and the App Store)
+
+Added on 1 January 2027, after the owner joined the Apple Developer Program. The owner chose: TestFlight before the App Store; the app's files built into the app, not loaded from the website; the identifier `com.uscards.app`; the owner as the only tester at first; iPhone only.
+
+- **What it is.** `UsApp.swift` fills the screen with `WebViewController`, a `WKWebView`. Xcode copies `index.html`, `icon.svg` and `icon-192.png` from the repository root into the app at build time (they are references in the project, not copies in `ios/`), and `BundledFiles` serves them to the web view at `us-app://local/`. `index.html` is not changed for the shell and does not know it is in one.
+- **What the shell adds.** It appends `viewport-fit=cover` to the page's viewport tag, so the page's own safe-area padding applies; draws `confirm()` and `alert()`, which a web view otherwise ignores (the app has five `confirm()` calls); opens links to anywhere else in Safari; reloads the page if iOS stopped it in the background; and declares background audio for Drive.
+- **Updates.** A push updates the website only. The iPhone app changes when a new build is uploaded (`ios/README.md`).
+- **Saved data** lives in the web view's `localStorage` under `us-app://local`, separate from Safari and from a Home Screen copy. Backup export and import carries it across. A phone that has both sends its loves to the backend under two device codes, so one person can count twice.
+- **Signing.** The Team ID is read from `ios/Signing.xcconfig`, which Git ignores. Automatic signing does the rest.
+- **Checked** in the iPhone 17 simulator (iOS 27.3): it opens on Home, a sitting starts, Drive starts, a `confirm()` shows, data survives a relaunch, and the community fetch reaches the backend. The page reports a secure context with `navigator.share`, `canShare` for files, `wakeLock`, `speechSynthesis`, `mediaSession` and the clipboard all present. A release build for a real iPhone compiles unsigned. **Not checked:** anything on a real phone, signing, the upload, the share sheet (it needs a real tap), sound, speech, the lock screen and a car.
+
 ## Known Issues / Future Work
 
 Details, context and suggested fixes for each open item are in `docs/NEXT_STEPS.md`.
 
+- [ ] The iPhone app (`ios/`) has run only in the simulator; no build has been signed or uploaded. In it, the calendar entry's link is `us-app://local/index.html`, which opens nothing (`calendarFile` uses `location.href`)
 - [ ] Not tested on a real iPhone (swipe on the new card stack, sharing files, file picker, clipboard, pinch-zoom, the calendar entry, sounds, wake lock, resume reload)
 - [ ] Nothing built in the late-December 2026 round has been used by people: modes, new cards, Drive, sound, time together, own questions
 - [ ] Drive has never been tried in a car, or with a real headset or lock screen

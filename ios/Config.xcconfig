@@ -1,0 +1,5 @@
+// Settings for the iPhone app that are safe to publish.
+//
+// The Apple developer team is set in Signing.xcconfig, a file beside this one
+// that is deliberately not in the repository. See README.md.
+#include? "Signing.xcconfig"

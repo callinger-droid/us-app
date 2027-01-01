@@ -26,6 +26,7 @@ This is a conversation card PWA: it began as a couples app and now also deals fo
 - Loved screen (open, remove, share), personal settings, backup export/import
 - AI generation has a "Generate questions now" button and one retry; still not tried with a live key
 - PWA with manifest, service worker (network-first app page), icons; reloads itself when reopened after an hour
+- An **iPhone app** (`ios/`, 1 January 2027) wraps `index.html` in a web view for TestFlight. It runs in the simulator; nothing has been signed or uploaded. `ios/README.md` has the owner's steps
 - Not yet tested on a real iPhone, in a car, or with a live API key (see Known Issues)
 
 ## User Notes
